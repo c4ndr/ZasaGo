@@ -23,13 +23,14 @@ export const SVC = {
   wallet:   { bg: 'var(--k-wallet-bg)',   fg: 'var(--k-wallet-fg)',   rgb: 'var(--k-wallet-rgb)',   sub: 'var(--k-wallet-sub)',   accent: 'var(--k-wallet-accent)',   decor: 'var(--k-wallet-decor)' },
 }
 
-/* Shadow neumorphic — [kontak] + [ambient menyebar,
-   bikin kartu MELAYANG] + [sorot atas & cekung bawah,
-   bikin kartu kerasa EMBOS/timbul]. */
+/* Dulu neumorphic (kontak + ambient + inset emboss) — kit
+   redesign minta flat ("kartu biasa pakai border 1px, bukan
+   bayangan tebal"), jadi diringankan jauh. Signature (rgb, strong)
+   dipertahankan supaya 73 file pemanggil lama tidak perlu diubah. */
 export function svcShadow(rgb, strong = false) {
   return strong
-    ? `0 6px 14px rgba(${rgb},0.24), 0 28px 46px -12px rgba(${rgb},0.42), inset 0 1.5px 0 rgba(255,255,255,0.7), inset 0 -8px 14px -10px rgba(${rgb},0.35)`
-    : `0 5px 12px rgba(${rgb},0.18), 0 22px 36px -12px rgba(${rgb},0.34), inset 0 1.5px 0 rgba(255,255,255,0.65), inset 0 -6px 11px -8px rgba(${rgb},0.32)`
+    ? `0 4px 10px rgba(${rgb},0.18), 0 1px 2px rgba(${rgb},0.1)`
+    : `0 2px 5px rgba(${rgb},0.12)`
 }
 
 /* Dulu ada highlight glossy (sorot atas + garis kilat

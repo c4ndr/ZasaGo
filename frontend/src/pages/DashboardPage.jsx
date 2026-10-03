@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { Moon, Sun, Bell, MapPin, ChevronDown, Search, ChevronRight, Receipt } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import BottomNav from '../components/BottomNav'
 import ActiveOrdersCard from '../components/ActiveOrdersCard'
@@ -11,7 +12,14 @@ import useActiveOrders from '../hooks/useActiveOrders'
 import useMitraAvailableOrders from '../hooks/useMitraAvailableOrders'
 import { useTheme } from '../hooks/useTheme'
 import useAppInfo from '../hooks/useAppInfo'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC } from '../utils/svcTheme'
+import IconButton from '../components/shared/IconButton'
+import BalanceStrip from '../components/shared/BalanceStrip'
+import SectionTitle from '../components/shared/SectionTitle'
+import BottomSheet from '../components/shared/BottomSheet'
+import ListTile from '../components/shared/ListTile'
+import { ServiceHeroCard, ServiceCompactCard } from '../components/shared/ServiceHeroCard'
+import ServiceIconLink from '../components/shared/ServiceIconLink'
 
 const ROLE_LABELS = {
   pelanggan: 'Pelanggan', mitra_motor: 'Mitra Motor',
@@ -39,137 +47,41 @@ const STORAGE_URL = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_A
 
 function getGreeting() {
   const h = new Date().getHours()
-  if (h < 11) return { text: 'Selamat Pagi', emoji: '☀️' }
-  if (h < 15) return { text: 'Selamat Siang', emoji: '🌤️' }
-  if (h < 18) return { text: 'Selamat Sore', emoji: '🌇' }
-  return { text: 'Selamat Malam', emoji: '🌙' }
-}
-
-function getDateStr() {
-  return new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+  if (h < 11) return { text: 'Selamat Pagi' }
+  if (h < 15) return { text: 'Selamat Siang' }
+  if (h < 18) return { text: 'Selamat Sore' }
+  return { text: 'Selamat Malam' }
 }
 
 function formatRp(v) {
   return new Intl.NumberFormat('id-ID').format(Number(v || 0))
 }
 
-const IconArrowRight = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-    <line x1="5" y1="12" x2="19" y2="12"/>
-    <polyline points="12 5 19 12 12 19"/>
-  </svg>
-)
-
-/* ── Kartu layanan — warna solid per layanan (mode terang) atau
-   dark neumorphic teal (mode gelap, khusus pelanggan) ── */
-function ServiceCard({ to, emoji, title, desc, badge, badgeActive = true, svc, active = true, neu = false }) {
-  const { bg, fg, rgb } = svc
-  const cardBg     = neu ? 'var(--k-card)' : bg
-  const cardShadow = neu ? 'var(--k-shadow)' : svcShadow(rgb)
-  const iconBg     = neu ? 'linear-gradient(145deg, #232a42, #171c2b)' : 'var(--k-surface)'
-  const iconShadow = neu ? 'var(--k-shadow-sm)' : `0 3px 8px rgba(${rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${rgb},0.4)`
-  const textColor  = neu ? 'var(--k-text)' : fg
-  const descColor  = neu ? 'var(--k-sub)' : fg
-  const descOpacity = neu ? 1 : 0.72
-  const badgeBg    = badgeActive ? (neu ? 'var(--k-primary-bg)' : 'var(--k-primary)') : (neu ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.55)')
-  const badgeColor = badgeActive ? (neu ? 'var(--k-accent)' : '#fff') : (neu ? 'var(--k-sub)' : fg)
-
-  const inner = (
-    <div style={{
-      background: cardBg,
-      borderRadius: neu ? 20 : 18, padding: '12px 11px',
-      position: 'relative', overflow: 'hidden',
-      opacity: active ? 1 : 0.55,
-      transition: 'transform 0.15s, box-shadow 0.15s',
-      cursor: active ? 'pointer' : 'default',
-      minHeight: 101,
-      boxShadow: cardShadow,
-    }}>
-      {!neu && <Gloss />}
-      {/* Bubble ikon */}
-      <div style={{
-        position: 'relative', width: 32, height: 32, borderRadius: neu ? 14 : 11,
-        background: iconBg,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 16, marginBottom: 7,
-        boxShadow: iconShadow,
-      }}>{emoji}</div>
-      <p style={{ position: 'relative', fontSize: 12, fontWeight: 800, color: textColor, marginBottom: 2 }}>{title}</p>
-      <p style={{ position: 'relative', fontSize: 9.5, color: descColor, opacity: descOpacity, marginBottom: 7, lineHeight: 1.3 }}>{desc}</p>
-      <span style={{
-        position: 'relative', fontSize: 8.5, fontWeight: 700, padding: '2px 8px',
-        borderRadius: 100,
-        background: badgeBg,
-        color: badgeColor,
-        letterSpacing: '0.04em',
-      }}>{badge}</span>
-    </div>
-  )
-
-  if (!active || !to) return inner
-  return <Link to={to} style={{ textDecoration: 'none', display: 'block' }}>{inner}</Link>
-}
-
-/* ── Kartu aksi utama (besar) ── */
-function MainCard({ to, emoji, title, desc, svc, neu = false }) {
-  const { bg, fg, rgb } = svc
-  const cardBg     = neu ? 'var(--k-card)' : bg
-  const cardShadow = neu ? 'var(--k-shadow-lg)' : svcShadow(rgb, true)
-  const iconBg     = neu ? 'linear-gradient(145deg, #232a42, #171c2b)' : 'var(--k-surface)'
-  const iconShadow = neu ? 'var(--k-shadow-sm)' : `0 3px 8px rgba(${rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${rgb},0.4)`
-  const textColor  = neu ? 'var(--k-text)' : fg
-  const descColor  = neu ? 'var(--k-sub)' : fg
-  const descOpacity = neu ? 1 : 0.72
-
-  return (
-    <Link to={to} style={{ textDecoration: 'none', flex: 1 }}>
-      <div style={{
-        background: cardBg,
-        borderRadius: neu ? 20 : 18, padding: '13px 13px',
-        position: 'relative', overflow: 'hidden',
-        transition: 'transform 0.15s',
-        boxShadow: cardShadow,
-      }}>
-        {!neu && <Gloss />}
-        <div style={{
-          position: 'relative', width: 38, height: 38, borderRadius: neu ? 14 : 13,
-          background: iconBg,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 19,
-          boxShadow: iconShadow,
-        }}>{emoji}</div>
-        <p style={{ position: 'relative', fontSize: 12, fontWeight: 800, color: textColor, marginTop: 8, marginBottom: 3 }}>{title}</p>
-        <p style={{ position: 'relative', fontSize: 9.5, color: descColor, opacity: descOpacity, lineHeight: 1.3 }}>{desc}</p>
-      </div>
-    </Link>
-  )
-}
-
 export default function DashboardPage() {
   const { user } = useAuth()
-  const navigate  = useNavigate()
-  const isMitra      = user?.role?.startsWith('mitra')
-  const vehicleType  = user?.role === 'mitra_motor' ? 'motor' : user?.role === 'mitra_mobil' ? 'mobil' : null
+  const navigate = useNavigate()
+  const isMitra = user?.role?.startsWith('mitra')
 
-  const [walletData,       setWalletData]       = useState(null)
-  const [locationName,     setLocationName]     = useState(null)
-  const [bannerIdx,        setBannerIdx]        = useState(0)
-  const [promos,           setPromos]           = useState(DEFAULT_BANNERS)
+  const [walletData, setWalletData] = useState(null)
+  const [locationName, setLocationName] = useState(null)
+  const [bannerIdx, setBannerIdx] = useState(0)
+  const [promos, setPromos] = useState(DEFAULT_BANNERS)
+  const [showAllSheet, setShowAllSheet] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
   const touchStartX = useRef(null)
   const { count: notifCount } = useNotifCount()
   const { isDark, toggle: toggleTheme } = useTheme()
   const { app_logo_url, app_name, features } = useAppInfo()
   const feat = features ?? {}
-  const neu = !isMitra && isDark // dark neumorphic teal — cuma pelanggan + mode gelap
   const greeting = getGreeting()
-  const { orders: activeOrders }    = useActiveOrders(!isMitra, feat)
+  const { orders: activeOrders } = useActiveOrders(!isMitra, feat)
   const { orders: availableOrders } = useMitraAvailableOrders(isMitra, feat)
 
   useEffect(() => {
     if (user?.role === 'admin') return
     api.get('/wallet/summary').then(r => setWalletData(r.data)).catch(() => {})
   }, [user])
-
 
   useEffect(() => {
     if (user?.role === 'admin') navigate('/admin', { replace: true })
@@ -209,258 +121,124 @@ export default function DashboardPage() {
     return () => clearInterval(t)
   }, [promos.length])
 
+  // Toast "segera hadir" auto-dismiss
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 2000)
+    return () => clearTimeout(t)
+  }, [toast])
+
   if (user?.role === 'admin') return null
 
+  const showSoon = (name) => setToast(`${name} — segera hadir`)
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    if (!searchQuery.trim()) return
+    navigate(feat.zasamart !== false ? '/mart' : '/food')
+  }
+
+  const lockedBalance = walletData?.locked_balance ?? user?.wallet?.locked_balance
+
   return (
-    <div className={neu ? 'zq-neu' : ''} style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
-      <style>{`@keyframes dashPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}`}</style>
+    <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 120, position: 'relative', overflow: 'hidden' }}>
+      {/* Blob dekor */}
+      <div style={{ position: 'absolute', top: -120, right: -90, width: 300, height: 300, borderRadius: '50%', background: 'var(--k-zasaride-decor)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 40, right: 70, width: 90, height: 90, borderRadius: '50%', background: 'var(--k-zasashop-decor)', pointerEvents: 'none' }} />
 
-      {/* ── Header ─────────────────────────────────── */}
-      <div style={{ background: 'var(--k-header-bg)', position: 'relative' }}>
-        {/* Strip atas: sapaan + lokasi */}
-        <div style={{
-          paddingTop: 48, paddingLeft: 20, paddingRight: 20, paddingBottom: 0,
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--k-sub)' }}>
-            {greeting.emoji} {greeting.text}
-          </span>
-          {locationName && (
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--k-sub)', display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ fontSize: 13 }}>📍</span>{locationName}
-            </span>
-          )}
-        </div>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 22, padding: '20px 20px 0' }}>
 
-        {/* Baris logo kiri + tombol kanan */}
-        <div style={{
-          padding: '10px 20px 4px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        }}>
+        {/* ── Header: logo + aksi ─────────────────── */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <img src={app_logo_url || '/logo-zasaqu.png'} alt={app_name || 'ZasaQu'}
             onError={e => { e.currentTarget.src = '/logo-zasaqu.png' }}
-            style={{ height: 50, display: 'block' }} />
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {/* Toggle mode gelap/terang */}
-            <button
-              onClick={toggleTheme}
-              style={{
-                width: 40, height: 40, borderRadius: 14,
-                background: 'var(--k-surface)', border: 'none',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                cursor: 'pointer', fontSize: 18,
-                boxShadow: 'var(--k-shadow), var(--k-inset-hi)',
-              }}
-              aria-label="Ganti tema"
-            >
-              {isDark ? '☀️' : '🌙'}
-            </button>
-
-            {/* Notifikasi */}
-            <Link to="/notifications" style={{
-              position: 'relative',
-              width: 40, height: 40, borderRadius: 14,
-              background: 'var(--k-surface)', border: 'none',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              textDecoration: 'none', fontSize: 18,
-              boxShadow: 'var(--k-shadow), var(--k-inset-hi)',
-            }}>
-              🔔
-              {notifCount > 0 && (
-                <span style={{
-                  position: 'absolute', top: -4, right: -4,
-                  background: 'var(--k-primary)', color: '#fff',
-                  fontSize: 9, fontWeight: 900, minWidth: 16, height: 16,
-                  borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  border: '2px solid var(--k-surface)', padding: '0 2px',
-                }}>
-                  {notifCount > 99 ? '99+' : notifCount}
-                </span>
-              )}
-            </Link>
+            style={{ height: 34, display: 'block' }} />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <IconButton aria-label="Ganti tema" onClick={toggleTheme}>
+              {isDark
+                ? <Sun size={20} color="var(--k-text)" strokeWidth={1.8} />
+                : <Moon size={20} color="var(--k-text)" strokeWidth={1.8} />}
+            </IconButton>
+            <IconButton aria-label="Notifikasi" onClick={() => navigate('/notifications')} badge={notifCount > 0}>
+              <Bell size={20} color="var(--k-text)" strokeWidth={1.8} />
+            </IconButton>
           </div>
         </div>
 
-        {/* Nama + role badge */}
-        <div style={{ padding: '0 20px 18px' }}>
-          <h1 style={{ fontSize: 21, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.25, marginBottom: 8 }}>
-            Halo, {user?.name?.split(' ')[0]} 👋
-          </h1>
-          <span style={{
-            display: 'inline-block', padding: '4px 12px', borderRadius: 100,
-            background: neu ? 'transparent' : 'var(--k-zasago-bg)',
-            border: neu ? '1.5px solid var(--k-accent)' : 'none',
-            color: neu ? 'var(--k-accent)' : 'var(--k-zasago-fg)',
-            fontSize: 11, fontWeight: 700, letterSpacing: '0.04em',
+        {/* ── Sapaan + role + chip alamat ─────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.6px', lineHeight: 1.15, color: 'var(--k-text)' }}>
+            Halo, {user?.name?.split(' ')[0]}!
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 15, color: 'var(--k-sub)' }}>{greeting.text}</span>
+            <span style={{
+              display: 'inline-block', padding: '3px 10px', borderRadius: 100,
+              background: 'var(--k-zasago-bg)', color: 'var(--k-zasago-fg)',
+              fontSize: 10, fontWeight: 700, letterSpacing: '0.04em',
+            }}>{ROLE_LABELS[user?.role]}</span>
+          </div>
+          <button type="button" onClick={() => navigate('/addresses')} style={{
+            alignSelf: 'flex-start', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6,
+            padding: '8px 12px', minHeight: 36, borderRadius: 999, border: 'none',
+            background: 'var(--k-surface)', boxShadow: 'var(--k-shadow)', fontSize: 13, fontWeight: 600,
+            color: 'var(--k-text)', cursor: 'pointer', fontFamily: 'inherit',
           }}>
-            {ROLE_LABELS[user?.role]}
-          </span>
+            <MapPin size={16} strokeWidth={2} color="var(--k-primary-accent)" />
+            {locationName || 'Pilih alamat'}
+            <ChevronDown size={14} strokeWidth={2} color="var(--k-sub)" />
+          </button>
         </div>
-      </div>
 
-      {/* ── Banner Promo Slide ──────────────────────── */}
-      <div style={{ padding: '16px 16px 0' }}>
-        <div
-          style={{ borderRadius: 18, overflow: 'hidden', position: 'relative', cursor: 'pointer' }}
-          onTouchStart={e => { touchStartX.current = e.touches[0].clientX }}
-          onTouchEnd={e => {
-            if (touchStartX.current === null) return
-            const dx = e.changedTouches[0].clientX - touchStartX.current
-            if (dx < -40) setBannerIdx(i => (i + 1) % promos.length)
-            else if (dx > 40) setBannerIdx(i => (i - 1 + promos.length) % promos.length)
-            touchStartX.current = null
-          }}
-        >
-          {/* Slide aktif */}
-          {promos.map((b, i) => {
-            const svc = b.svc ? SVC[b.svc] : null
-            const isCustom = !!b.gradient /* promo dari admin API, pola lama tetap dihormati */
-            const bgStyle = b.gradient || svc?.bg || 'var(--k-zasago-bg)'
-            const fgColor = isCustom ? '#fff' : (svc?.fg || 'var(--k-text)')
-            const slideContent = (
-              <div key={b.id ?? i} style={{
-                display: i === bannerIdx ? 'flex' : 'none',
-                background: bgStyle,
-                padding: '18px 20px',
-                alignItems: 'center', gap: 14,
-                minHeight: 88,
-                boxShadow: isCustom ? undefined : (neu ? 'var(--k-shadow)' : (svc ? svcShadow(svc.rgb) : undefined)),
-              }}>
-                {(b.image_data_url || b.image_path) ? (
-                  <img src={b.image_data_url || `${STORAGE_URL}/${b.image_path}`} alt="" style={{ width: 52, height: 52, borderRadius: 14, objectFit: 'cover', flexShrink: 0 }} />
-                ) : (
-                  <div style={{
-                    width: 52, height: 52, borderRadius: 16, flexShrink: 0,
-                    background: isCustom ? 'rgba(255,255,255,0.22)' : (neu ? 'linear-gradient(145deg, #232a42, #171c2b)' : 'var(--k-surface)'),
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 26,
-                    boxShadow: isCustom ? undefined : (neu ? 'var(--k-shadow-sm)' : `0 3px 8px rgba(${svc?.rgb ?? '0,0,0'},0.25)`),
-                  }}>{b.emoji ?? '🎉'}</div>
-                )}
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: 14, color: fgColor, marginBottom: 3 }}>{b.title}</div>
-                  <div style={{ fontSize: 12, color: fgColor, opacity: isCustom ? 0.82 : 0.75, lineHeight: 1.4 }}>{b.subtitle ?? b.description ?? b.desc}</div>
-                </div>
-              </div>
-            )
-            if (b.link_url) {
-              return <a key={b.id ?? i} href={b.link_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block' }}>{slideContent}</a>
-            }
-            return slideContent
-          })}
-
-          {/* Dot indikator */}
-          {promos.length > 1 && (
-            <div style={{
-              position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)',
-              display: 'flex', gap: 5, zIndex: 2,
-            }}>
-              {promos.map((_, i) => {
-                const dotDark = !promos[bannerIdx]?.gradient
-                return (
-                  <span
-                    key={i}
-                    onClick={() => setBannerIdx(i)}
-                    style={{
-                      width: i === bannerIdx ? 18 : 6, height: 6, borderRadius: 3,
-                      background: i === bannerIdx
-                        ? (dotDark ? 'var(--k-text)' : '#fff')
-                        : (dotDark ? (neu ? 'rgba(255,255,255,0.18)' : 'rgba(30,34,51,0.25)') : 'rgba(255,255,255,0.45)'),
-                      transition: 'width 0.25s ease, background 0.25s',
-                      cursor: 'pointer',
-                    }}
-                  />
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div style={{ padding: '12px 16px 0' }}>
-
-        {/* ── Kartu Saldo ──────────────────────────── */}
-        <div style={{
-          borderRadius: 22,
-          background: 'var(--k-wallet-bg)',
-          padding: '18px 18px 16px',
-          marginBottom: 13,
-          position: 'relative', overflow: 'hidden',
-          boxShadow: neu ? 'var(--k-shadow-lg)' : svcShadow(SVC.wallet.rgb, true),
+        {/* ── Pencarian ────────────────────────────── */}
+        <form onSubmit={handleSearchSubmit} style={{
+          display: 'flex', alignItems: 'center', gap: 10, height: 52, padding: '0 16px',
+          borderRadius: 18, background: 'var(--k-surface)', border: '1px solid var(--k-border)',
         }}>
-          <Gloss />
-          <div style={{ position: 'relative' }}>
-          <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.8, fontSize: 10, fontWeight: 700,
-            letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 7 }}>
-            Saldo Tersedia
-          </p>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 4 }}>
-            <span style={{ color: 'var(--k-wallet-fg)', opacity: 0.75, fontSize: 16, fontWeight: 600 }}>Rp</span>
-            <span style={{ color: 'var(--k-wallet-fg)', fontSize: 32, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.02em' }}>
-              {formatRp(walletData?.available ?? user?.wallet?.balance)}
-            </span>
-          </div>
-          {(walletData?.locked_balance ?? user?.wallet?.locked_balance) > 0 && (
-            <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.65, fontSize: 11, marginBottom: 4 }}>
-              🔒 Terkunci: Rp {formatRp(walletData?.locked_balance ?? user?.wallet?.locked_balance)}
-            </p>
-          )}
+          <Search size={20} strokeWidth={2} color="var(--k-sub)" />
+          <input
+            type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Cari produk, makanan, atau tujuan"
+            style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 15, color: 'var(--k-text)' }}
+          />
+        </form>
 
-          {/* Quick actions */}
-          <div style={{ display: 'flex', gap: 9, marginTop: 18 }}>
-            <Link to="/topup" style={{
-              flex: 1, textAlign: 'center', padding: '9px 7px',
-              background: neu ? 'linear-gradient(135deg, #4ECDC4, #3fb6ad)' : 'var(--k-primary)',
-              borderRadius: 999,
-              color: neu ? '#0E2624' : '#fff', fontWeight: 700, fontSize: 12, textDecoration: 'none',
-              boxShadow: neu
-                ? 'var(--k-shadow-sm)'
-                : '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
-            }}>Top Up</Link>
-            {isMitra && (
+        {/* ── Strip Saldo ──────────────────────────── */}
+        <div>
+          <BalanceStrip
+            balance={`Rp ${formatRp(walletData?.available ?? user?.wallet?.balance)}`}
+            onTopUp={() => navigate('/topup')}
+            onHistory={() => navigate('/wallet')}
+            extra={isMitra && (
               <Link to="/withdraw" style={{
-                flex: 1, textAlign: 'center', padding: '9px 7px',
-                background: 'var(--k-surface)', borderRadius: 999,
-                color: 'var(--k-wallet-fg)', fontWeight: 700, fontSize: 12, textDecoration: 'none',
-                boxShadow: '0 3px 8px rgba(122,74,34,0.18), inset 0 1px 0 rgba(255,255,255,0.7)',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: 64, padding: '8px 0',
+                border: '1px solid rgba(255,255,255,0.45)', borderRadius: 14, background: 'transparent', color: '#fff',
+                fontSize: 12, fontWeight: 700, textDecoration: 'none',
               }}>Withdraw</Link>
             )}
-            <Link to="/wallet" style={{
-              flex: 1, textAlign: 'center', padding: '9px 7px',
-              background: neu ? 'var(--k-input)' : 'var(--k-surface)',
-              borderRadius: 999,
-              color: 'var(--k-wallet-fg)', fontWeight: 700, fontSize: 12, textDecoration: 'none',
-              boxShadow: neu
-                ? 'var(--k-shadow-inset)'
-                : '0 3px 8px rgba(122,74,34,0.18), inset 0 1px 0 rgba(255,255,255,0.7)',
-            }}>Riwayat</Link>
-          </div>
-          </div>
+          />
+          {lockedBalance > 0 && (
+            <p style={{ fontSize: 11, color: 'var(--k-sub)', marginTop: 8, paddingLeft: 4 }}>
+              🔒 Terkunci: Rp {formatRp(lockedBalance)}
+            </p>
+          )}
         </div>
 
-        {/* ── Aksi Utama Mitra ─────────────────────── */}
-        {isMitra && (
+        {isMitra ? (
           <>
-            <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)',
-              letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>
-              Menu Utama
-            </p>
-
-            {/* Card order tersedia — semua modul digabung */}
+            {/* ── Menu Utama Mitra ─────────────────── */}
+            <SectionTitle>Menu Utama</SectionTitle>
             <MitraAvailableOrdersCard orders={availableOrders} />
-
-            {/* Shortcut ke masing-masing halaman mitra */}
-            <div style={{ display: 'flex', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/mitra/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
-                <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 14, padding: '11px 9px', textAlign: 'center', boxShadow: svcShadow(SVC.zasago.rgb) }}>
+                <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
                   <div style={{ fontSize: 22, marginBottom: 4 }}>🛵</div>
                   <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasago-fg)' }}>ZasaGo</p>
                 </div>
               </Link>
               {feat.zasafood !== false && (
                 <Link to="/mitra/food/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
-                  <div style={{ background: 'var(--k-zasafood-bg)', borderRadius: 14, padding: '11px 9px', textAlign: 'center', boxShadow: svcShadow(SVC.zasafood.rgb) }}>
+                  <div style={{ background: 'var(--k-zasafood-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
                     <div style={{ fontSize: 22, marginBottom: 4 }}>🍜</div>
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasafood-fg)' }}>ZasaFood</p>
                   </div>
@@ -468,7 +246,7 @@ export default function DashboardPage() {
               )}
               {feat.zasamart !== false && (
                 <Link to="/mitra/mart/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
-                  <div style={{ background: 'var(--k-zasashop-bg)', borderRadius: 14, padding: '11px 9px', textAlign: 'center', boxShadow: svcShadow(SVC.zasashop.rgb) }}>
+                  <div style={{ background: 'var(--k-zasashop-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
                     <div style={{ fontSize: 22, marginBottom: 4 }}>🛒</div>
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasashop-fg)' }}>ZasaShop</p>
                   </div>
@@ -476,138 +254,172 @@ export default function DashboardPage() {
               )}
               {feat.zasaride === true && (
                 <Link to="/mitra/ride" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
-                  <div style={{ background: 'var(--k-zasaride-bg)', borderRadius: 14, padding: '11px 9px', textAlign: 'center', boxShadow: svcShadow(SVC.zasaride.rgb) }}>
+                  <div style={{ background: 'var(--k-zasaride-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
                     <div style={{ fontSize: 22, marginBottom: 4 }}>🚗</div>
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasaride-fg)' }}>ZasaRide</p>
                   </div>
                 </Link>
               )}
               <Link to="/mitra/gps" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
-                <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 14, padding: '11px 9px', textAlign: 'center', boxShadow: svcShadow(SVC.zasago.rgb) }}>
+                <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
                   <div style={{ fontSize: 22, marginBottom: 4 }}>📍</div>
                   <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasago-fg)' }}>GPS</p>
                 </div>
               </Link>
             </div>
           </>
-        )}
-
-        {/* ── Pesanan Aktif Pelanggan ──────────────── */}
-        {!isMitra && <ActiveOrdersCard orders={activeOrders} />}
-
-        {/* ── Aksi Utama Pelanggan ─────────────────── */}
-        {!isMitra && (
+        ) : (
           <>
-            <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)',
-              letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>
-              Menu Utama
-            </p>
-            <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-              <MainCard
-                to="/orders/create"
-                emoji="🚀"
-                title="Kirim Sekarang"
-                desc="Buat order pengiriman baru"
-                svc={SVC.zasago}
-                neu={neu}
-              />
-              <MainCard
-                to="/orders"
-                emoji="📋"
-                title="Order Saya"
-                desc="Lacak status pengiriman"
-                svc={SVC.zasago}
-                neu={neu}
-              />
+            {/* ── Pesanan Aktif ────────────────────── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <SectionTitle size={16} actionLabel="Lihat semua" onAction={() => navigate('/orders')}>Pesanan Aktif</SectionTitle>
+              {activeOrders && activeOrders.length > 0 ? (
+                <ActiveOrdersCard orders={activeOrders} />
+              ) : (
+                <ListTile
+                  icon={<Receipt size={22} color="var(--k-primary-accent)" strokeWidth={1.9} />}
+                  iconBg="var(--k-primary-bg)"
+                  title="Belum ada pesanan"
+                  subtitle="Pesanan yang sedang berjalan akan muncul di sini."
+                />
+              )}
+            </div>
+
+            {/* ── Layanan Utama ────────────────────── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <SectionTitle size={18}>Layanan Utama</SectionTitle>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '172px 172px', gap: 12 }}>
+                <ServiceHeroCard
+                  to="/mart" illustration="/illustrations/zasashop.svg" ctaLabel="Belanja"
+                  title="ZasaShop" description="Belanja kebutuhan harian, diantar ke rumah"
+                  bg={SVC.zasashop.bg} fg={SVC.zasashop.fg} decor={SVC.zasashop.decor}
+                  disabled={feat.zasamart === false} onDisabledClick={() => showSoon('ZasaShop')}
+                />
+                <ServiceCompactCard
+                  to="/ride" illustration="/illustrations/zasaride.svg"
+                  title="ZasaRide" description="Antar jemput aman"
+                  bg={SVC.zasaride.bg} fg={SVC.zasaride.fg} decor={SVC.zasaride.decor}
+                  disabled={feat.zasaride !== true} onDisabledClick={() => showSoon('ZasaRide')}
+                />
+                <ServiceCompactCard
+                  to="/food" illustration="/illustrations/zasafood.svg"
+                  title="ZasaFood" description="Makanan & minuman"
+                  bg={SVC.zasafood.bg} fg={SVC.zasafood.fg} decor={SVC.zasafood.decor}
+                  disabled={feat.zasafood === false} onDisabledClick={() => showSoon('ZasaFood')}
+                />
+              </div>
+            </div>
+
+            {/* ── Layanan Lainnya ──────────────────── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <SectionTitle size={16}>Layanan Lainnya</SectionTitle>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
+                <ServiceIconLink to="/orders/create" illustration="/illustrations/kirim_barang.svg" label="Kirim Barang" />
+                <ServiceIconLink
+                  to={feat.zasago !== false ? '/jastip' : null} illustration="/illustrations/jastip.svg" label="Jastip"
+                  disabled={feat.zasago === false} onClick={() => showSoon('Jastip')}
+                />
+                <ServiceIconLink
+                  to={feat.zasahome !== false ? '/home' : null} illustration="/illustrations/zasahome.svg" label="ZasaHome"
+                  disabled={feat.zasahome === false} onClick={() => showSoon('ZasaHome')}
+                />
+                <ServiceIconLink illustration="/illustrations/semua.svg" label="Semua" onClick={() => setShowAllSheet(true)} />
+              </div>
+            </div>
+
+            {/* ── Banner Promo ─────────────────────── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div
+                style={{ borderRadius: 24, overflow: 'hidden', position: 'relative', cursor: 'pointer' }}
+                onTouchStart={e => { touchStartX.current = e.touches[0].clientX }}
+                onTouchEnd={e => {
+                  if (touchStartX.current === null) return
+                  const dx = e.changedTouches[0].clientX - touchStartX.current
+                  if (dx < -40) setBannerIdx(i => (i + 1) % promos.length)
+                  else if (dx > 40) setBannerIdx(i => (i - 1 + promos.length) % promos.length)
+                  touchStartX.current = null
+                }}
+              >
+                {promos.map((b, i) => {
+                  const svc = b.svc ? SVC[b.svc] : null
+                  const isCustom = !!b.gradient
+                  const bgStyle = b.gradient || svc?.bg || 'var(--k-text)'
+                  const fgColor = isCustom ? '#fff' : (svc?.fg || '#fff')
+                  const badgeBg = isCustom ? 'rgba(255,255,255,0.25)' : (svc?.decor || 'var(--k-zasashop-bg)')
+                  const badgeFg = isCustom ? '#fff' : (svc?.fg || 'var(--k-zasashop-fg)')
+                  const slideContent = (
+                    <div key={b.id ?? i} style={{
+                      display: i === bannerIdx ? 'flex' : 'none',
+                      position: 'relative', overflow: 'hidden',
+                      background: bgStyle, color: fgColor,
+                      padding: 18, alignItems: 'center', gap: 14, minHeight: 88,
+                    }}>
+                      <div style={{ position: 'absolute', right: -40, top: -40, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+                      {(b.image_data_url || b.image_path) ? (
+                        <img src={b.image_data_url || `${STORAGE_URL}/${b.image_path}`} alt="" style={{ position: 'relative', width: 52, height: 52, borderRadius: 14, objectFit: 'cover', flexShrink: 0 }} />
+                      ) : (
+                        <div style={{
+                          position: 'relative', width: 52, height: 52, borderRadius: 16, flexShrink: 0,
+                          background: 'rgba(255,255,255,0.18)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26,
+                        }}>{b.emoji ?? '🎉'}</div>
+                      )}
+                      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                        <span style={{ alignSelf: 'flex-start', padding: '4px 10px', borderRadius: 999, background: badgeBg, color: badgeFg, fontSize: 11, fontWeight: 800 }}>PROMO</span>
+                        <span style={{ fontWeight: 800, fontSize: 15 }}>{b.title}</span>
+                        <span style={{ fontSize: 12, opacity: 0.85, lineHeight: 1.4 }}>{b.subtitle ?? b.description ?? b.desc}</span>
+                      </div>
+                    </div>
+                  )
+                  if (b.link_url) {
+                    return <a key={b.id ?? i} href={b.link_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block' }}>{slideContent}</a>
+                  }
+                  return slideContent
+                })}
+              </div>
+              {promos.length > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
+                  {promos.map((_, i) => (
+                    <span key={i} onClick={() => setBannerIdx(i)} style={{
+                      width: i === bannerIdx ? 20 : 6, height: 6, borderRadius: 3,
+                      background: i === bannerIdx ? 'var(--k-text)' : 'var(--k-border2)',
+                      transition: 'width 0.25s ease, background 0.25s', cursor: 'pointer',
+                    }} />
+                  ))}
+                </div>
+              )}
             </div>
           </>
         )}
-
-        {/* ── Layanan ZasaQu ───────────────────────── */}
-        {!isMitra && (
-          <>
-            <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)',
-              letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>
-              Layanan ZasaQu
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 8 }}>
-
-              {/* Jastip */}
-              <ServiceCard
-                to={feat.zasago ? '/jastip' : null}
-                emoji="🛍️"
-                title="Jastip" desc="Titip beli barang"
-                badge={feat.zasago ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasago !== false}
-                svc={SVC.jastip}
-                neu={neu}
-                active={feat.zasago !== false}
-              />
-
-              {/* ZasaFood */}
-              <ServiceCard
-                to={feat.zasafood ? '/food' : null}
-                emoji="🍜"
-                title="ZasaFood" desc="Makanan & minuman"
-                badge={feat.zasafood ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasafood !== false}
-                svc={SVC.zasafood}
-                neu={neu}
-                active={feat.zasafood !== false}
-              />
-
-              {/* ZasaHome */}
-              <ServiceCard
-                to={feat.zasahome ? '/home' : null}
-                emoji="🏠"
-                title="ZasaHome" desc="Laundry & jasa rumah"
-                badge={feat.zasahome ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasahome !== false}
-                svc={SVC.zasahome}
-                neu={neu}
-                active={feat.zasahome !== false}
-              />
-
-              {/* ZasaShop */}
-              <ServiceCard
-                to={feat.zasamart ? '/mart' : null}
-                emoji="🛒"
-                title="ZasaShop" desc="Produk UMKM lokal"
-                badge={feat.zasamart ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasamart !== false}
-                svc={SVC.zasashop}
-                neu={neu}
-                active={feat.zasamart !== false}
-              />
-
-              {/* ZasaRide */}
-              <ServiceCard
-                to={feat.zasaride ? '/ride' : null}
-                emoji="🛵"
-                title="ZasaRide" desc="Ojek & antar jemput"
-                badge={feat.zasaride ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasaride === true}
-                svc={SVC.zasaride}
-                neu={neu}
-                active={feat.zasaride === true}
-              />
-
-              {/* ZasaServ */}
-              <ServiceCard
-                to={feat.zasaserv ? '/serv' : null}
-                emoji="🔧"
-                title="ZasaServis" desc="Servis & perbaikan"
-                badge={feat.zasaserv ? 'AKTIF' : 'SEGERA'}
-                badgeActive={feat.zasaserv === true}
-                svc={SVC.zasaserv}
-                neu={neu}
-                active={feat.zasaserv === true}
-              />
-            </div>
-          </>
-        )}
-
       </div>
+
+      {/* ── Sheet "Semua Layanan" ──────────────────── */}
+      <BottomSheet open={showAllSheet} onClose={() => setShowAllSheet(false)} title="Semua Layanan">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <ListTile
+            icon={<span style={{ fontSize: 20 }}>📋</span>} iconBg="var(--k-zasago-bg)"
+            title="Order Saya" subtitle="Lacak status pengiriman"
+            onClick={() => { setShowAllSheet(false); navigate('/orders') }}
+            right={<ChevronRight size={18} color="var(--k-sub)" />}
+          />
+          {feat.zasaserv === true && (
+            <ListTile
+              icon={<span style={{ fontSize: 20 }}>🔧</span>} iconBg="var(--k-zasaserv-bg)"
+              title="ZasaServis" subtitle="Servis & perbaikan"
+              onClick={() => { setShowAllSheet(false); navigate('/serv') }}
+              right={<ChevronRight size={18} color="var(--k-sub)" />}
+            />
+          )}
+        </div>
+      </BottomSheet>
+
+      {toast && (
+        <div style={{
+          position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)',
+          background: 'var(--k-text)', color: '#fff', padding: '10px 18px', borderRadius: 14,
+          fontSize: 13, fontWeight: 600, zIndex: 60, boxShadow: 'var(--k-shadow-lg)', whiteSpace: 'nowrap',
+        }}>{toast}</div>
+      )}
 
       <BottomNav />
     </div>
