@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
+/* Warna disamakan dgn registry status terpusat (statusTones.js) */
 const STATUS_LABEL = {
-  pending:     { label: 'Menunggu',   color: '#F59E0B', bg: 'rgba(245,158,11,0.1)' },
-  confirmed:   { label: 'Dikonfirmasi', color: '#3B82F6', bg: 'rgba(59,130,246,0.1)' },
-  traveling:   { label: 'Dalam Perjalanan', color: '#8B5CF6', bg: 'rgba(139,92,246,0.1)' },
-  in_progress: { label: 'Sedang Dikerjakan', color: '#EC4899', bg: 'rgba(236,72,153,0.1)' },
-  completed:   { label: 'Selesai',    color: '#22C55E', bg: 'rgba(34,197,94,0.1)' },
-  cancelled:   { label: 'Dibatalkan', color: '#EF4444', bg: 'rgba(239,68,68,0.1)' },
+  pending:     { label: 'Menunggu',          color: '#6B3410', bg: '#FBE3C9' },
+  confirmed:   { label: 'Dikonfirmasi',      color: '#1B3F63', bg: '#D6E8F7' },
+  traveling:   { label: 'Dalam Perjalanan',  color: '#3F2A80', bg: '#E6DCFA' },
+  in_progress: { label: 'Sedang Dikerjakan', color: '#3F2A80', bg: '#E6DCFA' },
+  completed:   { label: 'Selesai',           color: '#1F4A36', bg: '#CDEBD7' },
+  cancelled:   { label: 'Dibatalkan',        color: '#8A2A21', bg: '#F9D6D2' },
 }
 
 function fmt(n) { return 'Rp ' + Number(n).toLocaleString('id') }
@@ -64,7 +65,7 @@ function ServRatingModal({ order, onClose, onDone }) {
           style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1.5px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 13, resize: 'none', boxSizing: 'border-box', marginBottom: 12 }}
         />
 
-        {error && <p style={{ color: '#EF4444', fontSize: 12, marginBottom: 10 }}>{error}</p>}
+        {error && <p style={{ color: 'var(--k-danger)', fontSize: 12, marginBottom: 10 }}>{error}</p>}
 
         <button onClick={submit} disabled={loading} style={{ width: '100%', padding: '13px', borderRadius: 999, border: 'none', background: loading ? 'var(--k-border)' : 'var(--k-primary)', color: '#fff', fontWeight: 700, fontSize: 15, cursor: loading ? 'default' : 'pointer', boxShadow: loading ? 'none' : '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
           {loading ? 'Mengirim...' : 'Kirim Ulasan'}
@@ -99,7 +100,6 @@ export default function ServMyOrdersPage() {
       )}
 
       <div style={{ background: SVC.zasaserv.bg, padding: '52px 16px 20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasaserv.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasaserv.fg, borderRadius: 999, padding: '6px 14px', fontSize: 13, cursor: 'pointer', marginBottom: 12, boxShadow: `0 3px 8px rgba(${SVC.zasaserv.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>← Kembali</button>
           <div style={{ fontWeight: 800, fontSize: 20, color: SVC.zasaserv.fg }}>Pesanan Servis Saya</div>
@@ -135,7 +135,7 @@ export default function ServMyOrdersPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ fontSize: 12, color: 'var(--k-muted)' }}>{fmtDate(order.created_at)}</div>
-                  <div style={{ fontWeight: 700, color: '#059669' }}>{fmt(order.total_price)}</div>
+                  <div style={{ fontWeight: 700, color: 'var(--k-accent)' }}>{fmt(order.total_price)}</div>
                 </div>
               </div>
 

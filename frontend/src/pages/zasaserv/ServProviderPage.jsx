@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import api, { storageUrl } from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC } from '../../utils/svcTheme'
 
 const SKILL_LV = {
   pemula: 'Pemula', terlatih: 'Terlatih', berpengalaman: 'Berpengalaman',
@@ -81,13 +81,13 @@ export default function ServProviderPage() {
               {provider.experience_years > 0 && (
                 <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 10, background: 'var(--k-input)', color: 'var(--k-muted)', fontWeight: 500 }}>{provider.experience_years}th pengalaman</span>
               )}
-              <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 10, fontWeight: 700, color: provider.is_open ? '#22C55E' : '#94A3B8', background: provider.is_open ? 'rgba(34,197,94,0.1)' : 'var(--k-input)' }}>
+              <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 10, fontWeight: 700, color: provider.is_open ? 'var(--k-accent)' : 'var(--k-muted)', background: provider.is_open ? 'rgba(var(--k-accent-rgb),0.1)' : 'var(--k-input)' }}>
                 {provider.is_open ? '● Buka' : '○ Tutup'}
               </span>
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#F59E0B' }}>★ {provider.average_rating > 0 ? provider.average_rating.toFixed(1) : '–'}</div>
+            <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--k-warn)' }}>★ {provider.average_rating > 0 ? provider.average_rating.toFixed(1) : '–'}</div>
             <div style={{ fontSize: 10, color: 'var(--k-muted)' }}>{provider.total_ratings} ulasan</div>
           </div>
         </div>
@@ -117,17 +117,17 @@ export default function ServProviderPage() {
             onClick={() => navigate(`/serv/providers/${provider.id}/consult`, { state: { otherName: provider.name } })}
             style={{
               width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12,
-              background: 'linear-gradient(135deg,rgba(99,102,241,0.1),rgba(99,102,241,0.05))',
-              border: '1.5px solid rgba(99,102,241,0.3)',
+              background: 'linear-gradient(135deg,rgba(var(--k-info-rgb),0.1),rgba(var(--k-info-rgb),0.05))',
+              border: '1.5px solid rgba(var(--k-info-rgb),0.3)',
               borderRadius: 14, padding: '14px 16px', marginBottom: 14, cursor: 'pointer',
             }}
           >
             <span style={{ fontSize: 28, flexShrink: 0 }}>💬</span>
             <div style={{ flex: 1, textAlign: 'left' }}>
-              <p style={{ fontWeight: 700, fontSize: 14, color: '#6366F1' }}>Konsultasi Sebelum Order</p>
+              <p style={{ fontWeight: 700, fontSize: 14, color: 'var(--k-info)' }}>Konsultasi Sebelum Order</p>
               <p style={{ fontSize: 12, color: 'var(--k-muted)', marginTop: 2 }}>Tanya ketersediaan, estimasi biaya, atau jadwal</p>
             </div>
-            <span style={{ fontSize: 18, color: '#6366F1', flexShrink: 0 }}>›</span>
+            <span style={{ fontSize: 18, color: 'var(--k-info)', flexShrink: 0 }}>›</span>
           </button>
         )}
 
@@ -139,13 +139,13 @@ export default function ServProviderPage() {
               <div style={{ fontWeight: 700, fontSize: 14 }}>{sv.name}</div>
               {sv.description && <div style={{ fontSize: 11, color: 'var(--k-muted)', marginTop: 2 }}>{sv.description}</div>}
               <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
-                <span style={{ fontWeight: 700, color: '#059669', fontSize: 14 }}>Rp {sv.price.toLocaleString('id')}</span>
+                <span style={{ fontWeight: 700, color: 'var(--k-accent)', fontSize: 14 }}>Rp {sv.price.toLocaleString('id')}</span>
                 <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>/{UNIT_LABEL[sv.unit] ?? sv.unit}</span>
                 {sv.estimated_hours && <span style={{ fontSize: 10, color: 'var(--k-muted)' }}>~{sv.estimated_hours}jam</span>}
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button onClick={() => changeQty(sv.id, -1)} disabled={!selected[sv.id]} style={{ width: 30, height: 30, borderRadius: '50%', border: 'none', cursor: 'pointer', background: selected[sv.id] ? '#EF4444' : 'var(--k-input)', color: selected[sv.id] ? '#fff' : 'var(--k-muted)', fontWeight: 700, fontSize: 16 }}>−</button>
+              <button onClick={() => changeQty(sv.id, -1)} disabled={!selected[sv.id]} style={{ width: 30, height: 30, borderRadius: '50%', border: 'none', cursor: 'pointer', background: selected[sv.id] ? 'var(--k-danger)' : 'var(--k-input)', color: selected[sv.id] ? '#fff' : 'var(--k-muted)', fontWeight: 700, fontSize: 16 }}>−</button>
               <span style={{ fontWeight: 700, fontSize: 15, minWidth: 20, textAlign: 'center' }}>{selected[sv.id] ?? 0}</span>
               <button onClick={() => changeQty(sv.id, 1)} style={{ width: 30, height: 30, borderRadius: '50%', border: 'none', cursor: 'pointer', background: SVC.zasaserv.bg, color: SVC.zasaserv.fg, fontWeight: 700, fontSize: 16 }}>+</button>
             </div>
@@ -158,7 +158,7 @@ export default function ServProviderPage() {
         <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, padding: '12px 16px', background: 'var(--k-card)', borderTop: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, color: 'var(--k-muted)' }}>{totalItems} layanan dipilih</div>
-            <div style={{ fontWeight: 800, fontSize: 16, color: '#059669' }}>Rp {totalPrice.toLocaleString('id')}</div>
+            <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-accent)' }}>Rp {totalPrice.toLocaleString('id')}</div>
           </div>
           <button onClick={handleBooking} disabled={booking} style={{ padding: '12px 24px', background: 'var(--k-primary)', color: '#fff', border: 'none', borderRadius: 999, fontWeight: 700, fontSize: 14, cursor: 'pointer', boxShadow: '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
             Pesan Sekarang

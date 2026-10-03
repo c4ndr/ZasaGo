@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { storageUrl } from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const CATEGORIES = [
   { value: '',          label: 'Semua',        emoji: '🔧', grad: 'linear-gradient(135deg,var(--k-accent),#10B981)' },
@@ -54,7 +54,6 @@ export default function ZasaServPage() {
 
       {/* Hero */}
       <div style={{ background: SVC.zasaserv.bg, padding: '52px 20px 28px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasaserv.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasaserv.fg, fontSize: 13, cursor: 'pointer', marginBottom: 20, padding: '6px 14px', borderRadius: 20, boxShadow: `0 3px 8px rgba(${SVC.zasaserv.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Kembali
@@ -141,7 +140,7 @@ export default function ZasaServPage() {
                     </span>
                   </div>
                 )}
-                <div style={{ fontSize: 10, marginTop: 4, color: p.is_open ? '#22C55E' : '#94A3B8', fontWeight: 600 }}>
+                <div style={{ fontSize: 10, marginTop: 4, color: p.is_open ? 'var(--k-accent)' : 'var(--k-muted)', fontWeight: 600 }}>
                   {p.is_open ? '● Buka' : '○ Tutup'}
                 </div>
               </div>

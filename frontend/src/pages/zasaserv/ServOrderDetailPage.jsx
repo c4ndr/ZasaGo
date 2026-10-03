@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../services/api'
 import ReportComplaintModal from '../../components/ReportComplaintModal'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const COMPLAINT_WINDOW_HOURS = 24
 
@@ -45,7 +45,7 @@ function ServRatingModal({ order, onClose, onDone }) {
           placeholder="Komentar (opsional)" rows={3}
           style={{ width: '100%', marginTop: 14, background: 'var(--k-input)', color: 'var(--k-text)', border: '1.5px solid var(--k-border)', borderRadius: 12, padding: '10px 12px', fontSize: 13, outline: 'none', resize: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
         />
-        {error && <p style={{ fontSize: 13, color: '#EF4444', marginTop: 8 }}>{error}</p>}
+        {error && <p style={{ fontSize: 13, color: 'var(--k-danger)', marginTop: 8 }}>{error}</p>}
         <button onClick={submit} disabled={loading} style={{
           marginTop: 18, width: '100%', padding: '14px', borderRadius: 999,
           background: 'var(--k-primary)', color: '#fff', fontSize: 15, fontWeight: 800,
@@ -66,9 +66,10 @@ const STATUS_LABEL = {
   completed:   '🎉 Selesai',
   cancelled:   '❌ Dibatalkan',
 }
+/* Warna disamakan dgn registry status terpusat (statusTones.js) */
 const STATUS_COLOR = {
-  pending: '#F59E0B', confirmed: '#3B82F6', traveling: '#8B5CF6',
-  in_progress: '#EC4899', completed: '#22C55E', cancelled: '#EF4444',
+  pending: '#6B3410', confirmed: '#1B3F63', traveling: '#3F2A80',
+  in_progress: '#3F2A80', completed: '#1F4A36', cancelled: '#8A2A21',
 }
 
 function fmt(n) { return 'Rp ' + Number(n).toLocaleString('id') }
@@ -133,7 +134,6 @@ export default function ServOrderDetailPage() {
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
       {/* Header */}
       <div style={{ background: SVC.zasaserv.bg, padding: '52px 16px 20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasaserv.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasaserv.fg, borderRadius: 999, padding: '6px 14px', fontSize: 13, cursor: 'pointer', marginBottom: 12, boxShadow: `0 3px 8px rgba(${SVC.zasaserv.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>← Kembali</button>
           <div style={{ fontWeight: 800, fontSize: 18, color: SVC.zasaserv.fg }}>Detail Pesanan</div>
@@ -145,18 +145,18 @@ export default function ServOrderDetailPage() {
         {/* Status */}
         <div style={{ background: 'var(--k-card)', borderRadius: 18, padding: 16, marginBottom: 14 }}>
           <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10 }}>Status Pesanan</div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: STATUS_COLOR[order.status] ?? '#059669', marginBottom: 14 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: STATUS_COLOR[order.status] ?? 'var(--k-accent)', marginBottom: 14 }}>
             {STATUS_LABEL[order.status] ?? order.status}
           </div>
           {order.status !== 'cancelled' && (
             <div style={{ display: 'flex', gap: 0 }}>
               {STATUS_STEPS.map((s, i) => (
                 <div key={s} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div style={{ width: 12, height: 12, borderRadius: '50%', background: i <= stepIdx ? '#059669' : 'var(--k-input)', border: `2px solid ${i <= stepIdx ? '#059669' : 'var(--k-border)'}`, zIndex: 1 }} />
+                  <div style={{ width: 12, height: 12, borderRadius: '50%', background: i <= stepIdx ? 'var(--k-accent)' : 'var(--k-input)', border: `2px solid ${i <= stepIdx ? 'var(--k-accent)' : 'var(--k-border)'}`, zIndex: 1 }} />
                   {i < STATUS_STEPS.length - 1 && (
-                    <div style={{ position: 'relative', top: -8, width: '100%', height: 2, background: i < stepIdx ? '#059669' : 'var(--k-input)', marginLeft: '50%' }} />
+                    <div style={{ position: 'relative', top: -8, width: '100%', height: 2, background: i < stepIdx ? 'var(--k-accent)' : 'var(--k-input)', marginLeft: '50%' }} />
                   )}
-                  <div style={{ fontSize: 9, color: i <= stepIdx ? '#059669' : 'var(--k-muted)', marginTop: 4, textAlign: 'center', fontWeight: i === stepIdx ? 700 : 400 }}>
+                  <div style={{ fontSize: 9, color: i <= stepIdx ? 'var(--k-accent)' : 'var(--k-muted)', marginTop: 4, textAlign: 'center', fontWeight: i === stepIdx ? 700 : 400 }}>
                     {s === 'in_progress' ? 'Kerja' : s.charAt(0).toUpperCase() + s.slice(1)}
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export default function ServOrderDetailPage() {
             </div>
           )}
           {order.cancel_reason && (
-            <div style={{ marginTop: 10, fontSize: 12, color: '#EF4444', background: 'rgba(239,68,68,0.08)', borderRadius: 8, padding: '8px 12px' }}>
+            <div style={{ marginTop: 10, fontSize: 12, color: 'var(--k-danger)', background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 8, padding: '8px 12px' }}>
               Alasan: {order.cancel_reason}
             </div>
           )}
@@ -176,7 +176,7 @@ export default function ServOrderDetailPage() {
           <div style={{ fontWeight: 700, fontSize: 15 }}>{order.provider?.name}</div>
           <div style={{ fontSize: 12, color: 'var(--k-muted)', marginTop: 2 }}>{order.provider?.address}</div>
           {order.provider?.phone && (
-            <a href={`tel:${order.provider.phone}`} style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: '#059669', fontWeight: 600 }}>📞 {order.provider.phone}</a>
+            <a href={`tel:${order.provider.phone}`} style={{ display: 'inline-block', marginTop: 8, fontSize: 12, color: 'var(--k-accent)', fontWeight: 600 }}>📞 {order.provider.phone}</a>
           )}
           {order.status !== 'cancelled' && (
             <button
@@ -213,12 +213,12 @@ export default function ServOrderDetailPage() {
                 <div style={{ fontSize: 13, fontWeight: 600 }}>{item.service_name}</div>
                 <div style={{ fontSize: 11, color: 'var(--k-muted)' }}>{item.quantity} {UNIT_LABEL[item.unit] ?? item.unit} × {fmt(item.price)}</div>
               </div>
-              <div style={{ fontWeight: 700, fontSize: 13, color: '#059669' }}>{fmt(item.subtotal)}</div>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--k-accent)' }}>{fmt(item.subtotal)}</div>
             </div>
           ))}
           <div style={{ borderTop: '1px solid var(--k-border)', paddingTop: 10, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ fontWeight: 700 }}>Total</span>
-            <span style={{ fontWeight: 800, color: '#059669', fontSize: 16 }}>{fmt(order.total_price)}</span>
+            <span style={{ fontWeight: 800, color: 'var(--k-accent)', fontSize: 16 }}>{fmt(order.total_price)}</span>
           </div>
         </div>
 
@@ -238,13 +238,13 @@ export default function ServOrderDetailPage() {
 
         {canComplain && (
           <button onClick={() => setShowComplaint(true)} style={{
-            width: '100%', padding: 14, borderRadius: 14, border: '1.5px solid rgba(246,173,85,0.4)',
-            background: 'rgba(246,173,85,0.06)', color: '#F6AD55',
+            width: '100%', padding: 14, borderRadius: 14, border: '1.5px solid rgba(var(--k-warn-rgb),0.4)',
+            background: 'rgba(var(--k-warn-rgb),0.06)', color: 'var(--k-warn)',
             fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 14,
           }}>⚠️ Laporkan Masalah</button>
         )}
         {complaintSent && (
-          <p style={{ textAlign: 'center', fontSize: 13, color: '#059669', fontWeight: 700, marginBottom: 14 }}>✓ Laporan sudah dikirim</p>
+          <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--k-accent)', fontWeight: 700, marginBottom: 14 }}>✓ Laporan sudah dikirim</p>
         )}
       </div>
 
@@ -257,7 +257,7 @@ export default function ServOrderDetailPage() {
               style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1.5px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 13, boxSizing: 'border-box', resize: 'none' }} />
             <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
               <button onClick={() => setShowCancel(false)} style={{ flex: 1, padding: 12, borderRadius: 12, border: '1.5px solid var(--k-border)', background: 'transparent', cursor: 'pointer', fontWeight: 600 }}>Tidak</button>
-              <button onClick={cancel} disabled={canceling} style={{ flex: 1, padding: 12, borderRadius: 12, background: '#EF4444', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700 }}>
+              <button onClick={cancel} disabled={canceling} style={{ flex: 1, padding: 12, borderRadius: 12, background: 'var(--k-danger)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700 }}>
                 {canceling ? 'Membatalkan...' : 'Ya, Batalkan'}
               </button>
             </div>
@@ -268,7 +268,7 @@ export default function ServOrderDetailPage() {
       {/* Footer button */}
       {!isDone && order.status !== 'in_progress' && order.status !== 'traveling' && (
         <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, padding: '12px 16px', background: 'var(--k-card)', borderTop: '1px solid var(--k-border)' }}>
-          <button onClick={() => setShowCancel(true)} style={{ width: '100%', padding: 12, background: 'rgba(239,68,68,0.1)', color: '#EF4444', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={() => setShowCancel(true)} style={{ width: '100%', padding: 12, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)', border: '1px solid rgba(var(--k-danger-rgb),0.3)', borderRadius: 12, fontWeight: 700, cursor: 'pointer' }}>
             Batalkan Pesanan
           </button>
         </div>
