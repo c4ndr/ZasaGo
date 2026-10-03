@@ -69,7 +69,7 @@ export default function LoginPage() {
         <div style={{ width: 84, height: 84, background: '#fff', borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, boxShadow: '0 16px 48px rgba(0,0,0,0.25), 0 0 0 14px rgba(255,255,255,0.08)' }}>
           <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 56, height: 56, objectFit: 'contain' }} />
         </div>
-        <h1 style={{ fontSize: 34, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 8, textShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>ZasaQu</h1>
+        <h1 style={{ fontSize: 34, fontWeight: 900, color: '#00FF00', letterSpacing: -0.5, marginBottom: 8, textShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>ZasaQu</h1>
         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, letterSpacing: 0.2 }}>Platform layanan lokal terpercaya</p>
       </div>
 
