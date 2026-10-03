@@ -254,7 +254,7 @@ class CustomerController extends Controller
         });
 
         if ($validatedPromo) {
-            app(PromoService::class)->use($validatedPromo);
+            app(PromoService::class)->use($validatedPromo, $user, 'zasamart', $order, $promoDiscount);
         }
 
         $order->loadMissing(['seller.user', 'items']);
