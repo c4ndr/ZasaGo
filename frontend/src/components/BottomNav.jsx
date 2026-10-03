@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext'
 import useMartCartCount from '../hooks/useMartCartCount'
 import useAppInfo from '../hooks/useAppInfo'
 import useUnreadNotifCount from '../hooks/useUnreadNotifCount'
-import { useTheme } from '../hooks/useTheme'
 
 function parsePreset(preset) {
   if (!preset) return null
@@ -173,13 +172,11 @@ export default function BottomNav() {
   const { count: cartCount } = useMartCartCount()
   const { features } = useAppInfo()
   const notifCount = useUnreadNotifCount()
-  const { isDark } = useTheme()
   const feat = features ?? {}
 
   if (!user || user.role === 'admin' || user.role === 'merchant' || user.role === 'home_provider' || user.role === 'serv_provider' || user.role === 'seller') return null
 
   const isMitra = user.role?.startsWith('mitra')
-  const neu = !isMitra && isDark // dark neumorphic teal — cuma pelanggan + mode gelap
 
   // Filter item berdasarkan feature flags
   const allPelanggan = PELANGGAN_ITEMS(user.name)
@@ -202,18 +199,16 @@ export default function BottomNav() {
     <div style={{
       position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
       width: '100%', maxWidth: 480, zIndex: 50,
-      padding: '0 16px calc(14px + env(safe-area-inset-bottom, 0px))',
+      padding: '0 12px calc(16px + env(safe-area-inset-bottom, 0px))',
       pointerEvents: 'none',
     }}>
-      <nav className={neu ? 'zq-neu' : ''} style={{
+      <nav style={{
         pointerEvents: 'auto',
-        background: neu ? 'var(--k-card)' : 'var(--k-primary)',
-        borderRadius: 999,
-        boxShadow: neu
-          ? '6px 6px 14px rgba(0,0,0,0.55), -6px -6px 14px rgba(255,255,255,0.03)'
-          : '0 3px 8px rgba(20,28,40,0.3), 0 14px 28px -8px rgba(20,28,40,0.5), inset 0 1px 0 rgba(255,255,255,0.08)',
-        display: 'flex', alignItems: 'stretch', height: 64,
-        padding: '0 4px',
+        background: 'var(--k-surface)',
+        borderRadius: 26,
+        boxShadow: 'var(--k-shadow-lg)',
+        display: 'flex', alignItems: 'stretch', gap: 4,
+        padding: 8,
       }}>
         {items.map(({ to, Icon, label, exact, avatar }) => {
           const badgeNum   = to === '/mart' && cartCount > 0 ? cartCount
@@ -228,44 +223,32 @@ export default function BottomNav() {
             >
               {({ isActive }) => (
                 <div style={{
+                  position: 'relative',
                   display: 'flex', flexDirection: 'column', alignItems: 'center',
-                  justifyContent: 'center', height: '100%', gap: 3,
+                  justifyContent: 'center', gap: 3, padding: '8px 0',
+                  borderRadius: 18,
+                  background: isActive ? 'var(--k-primary-bg)' : 'transparent',
+                  color: isActive ? 'var(--k-primary-accent)' : 'var(--k-sub)',
+                  transition: 'background 0.18s, color 0.18s',
                 }}>
-                  <span style={{
-                    position: 'relative',
-                    width: 34, height: 34, borderRadius: '50%',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: isActive
-                      ? (neu ? 'linear-gradient(135deg, #4ECDC4, #3fb6ad)' : 'var(--k-wallet-bg)')
-                      : 'transparent',
-                    color: isActive
-                      ? (neu ? '#0E2624' : 'var(--k-primary)')
-                      : (neu ? '#8992A8' : 'rgba(255,255,255,0.55)'),
-                    boxShadow: isActive
-                      ? (neu ? '0 3px 8px rgba(0,0,0,0.4), 0 0 0 1px rgba(78,205,196,0.3)' : '0 3px 8px rgba(0,0,0,0.25)')
-                      : 'none',
-                    transition: 'background 0.18s, color 0.18s',
-                  }}>
+                  <span style={{ position: 'relative', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {avatar
                       ? <AvatarIcon name={user.name} photoUrl={user.photo_url} avatarPreset={user.avatar_preset} isActive={isActive} />
                       : <Icon filled={isActive} />
                     }
                     {badgeNum > 0 && (
                       <span style={{
-                        position: 'absolute', top: -4, right: -4,
-                        background: '#EF4444', color: '#fff',
+                        position: 'absolute', top: -6, right: -8,
+                        background: 'var(--k-danger)', color: '#fff',
                         fontSize: 9, fontWeight: 900,
                         minWidth: 16, height: 16, borderRadius: 8,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        border: `1.5px solid ${neu ? '#1c2236' : 'var(--k-primary)'}`, padding: '0 2px', lineHeight: 1,
+                        border: '1.5px solid var(--k-surface)', padding: '0 2px', lineHeight: 1,
                       }}>{badgeLabel}</span>
                     )}
                   </span>
                   <span style={{
-                    fontSize: 9.5, fontWeight: isActive ? 700 : 600,
-                    color: isActive
-                      ? (neu ? '#F4F6F8' : '#fff')
-                      : (neu ? '#8992A8' : 'rgba(255,255,255,0.55)'),
+                    fontSize: 11, fontWeight: isActive ? 800 : 600,
                     transition: 'color 0.18s', lineHeight: 1,
                   }}>{label}</span>
                 </div>

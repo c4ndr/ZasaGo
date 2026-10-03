@@ -350,6 +350,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 }
 .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
 
+@keyframes zqShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Fokus input shared TextField (Fase 2) ───── */
+.zq-input:focus {
+  border-color: var(--k-primary) !important;
+  box-shadow: 0 0 0 3px var(--k-glow);
+}
+
 /* ── Badge status ────────────────────────────── */
 .badge {
   display: inline-flex;
