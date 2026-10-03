@@ -63,7 +63,7 @@ const STATUS_COLOR_MAP = {
   on_delivery: { bg: '#1a1a3a', border: '#B794F4', text: '#B794F4' },
   delivered:   { bg: '#1a3a2a', border: '#2E7D5B', text: '#2E7D5B' },
   completed:   { bg: '#1a3a2a', border: '#2E7D5B', text: '#2E7D5B' },
-  cancelled:   { bg: '#3a1a1a', border: '#C0435C', text: '#C0435C' },
+  cancelled:   { bg: '#3a1a1a', border: 'var(--k-danger)', text: 'var(--k-danger)' },
 }
 
 function StatusNotif({ update, onDismiss }) {

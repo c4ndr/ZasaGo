@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { GoogleMap, OverlayView } from '@react-google-maps/api'
 import { getPosition } from '../utils/geo'
 import { reverseGeocodeGoogle } from '../utils/googleMaps'
@@ -9,6 +9,7 @@ import useAppInfo from '../hooks/useAppInfo'
 import api from '../services/api'
 import useAddresses from '../hooks/useAddresses'
 import VoucherInput from '../components/VoucherInput'
+import PageHeader from '../components/shared/PageHeader'
 
 // ── SVG Pin marker ───────────────────────────────────────────────────────────
 function PinMarker({ color }) {
@@ -277,13 +278,15 @@ export default function CreateOrderPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 32 }}>
 
-      <nav style={{ background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14, position: 'sticky', top: 0, zIndex: 30 }}>
-        <Link to="/orders" style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--k-card)', border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--k-muted)', textDecoration: 'none', fontSize: 18 }}>←</Link>
-        <div>
-          <h1 style={{ fontSize: 16, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>Buat Order</h1>
-          <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>Ketuk peta atau gunakan GPS otomatis</p>
-        </div>
-      </nav>
+      <PageHeader
+        onBack={() => navigate('/orders')}
+        title={
+          <div>
+            <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>Buat Order</p>
+            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>Ketuk peta atau gunakan GPS otomatis</p>
+          </div>
+        }
+      />
 
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '20px 16px' }}>
 

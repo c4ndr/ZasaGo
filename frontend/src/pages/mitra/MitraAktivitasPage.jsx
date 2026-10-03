@@ -23,10 +23,10 @@ const STATUS_LABEL = {
 
 const STATUS_COLOR = {
   pending: 'var(--k-warn)', accepted: 'var(--k-accent)', picking_up: 'var(--k-primary)', on_pickup: 'var(--k-primary)',
-  picked_up: 'var(--k-primary)', on_delivery: 'var(--k-primary)', delivered: 'var(--k-accent)', completed: '#10B981',
+  picked_up: 'var(--k-primary)', on_delivery: 'var(--k-primary)', delivered: 'var(--k-accent)', completed: 'var(--k-accent)',
   merchant_accepted: 'var(--k-accent)', preparing: 'var(--k-primary)', ready_for_pickup: 'var(--k-accent)',
   mitra_on_pickup: 'var(--k-primary)', confirmed: 'var(--k-primary)', packed: 'var(--k-primary)',
-  cancelled: '#9CA3AF', rejected: '#9CA3AF', active: 'var(--k-accent)',
+  cancelled: 'var(--k-muted)', rejected: 'var(--k-muted)', active: 'var(--k-accent)',
 }
 
 const GO_DONE   = ['completed', 'cancelled']
@@ -214,7 +214,7 @@ export default function MitraAktivitasPage() {
             const sub    = getSub(order)
             const income = getIncome(order)
             const status = order.status ?? 'active'
-            const sColor = STATUS_COLOR[status] ?? '#9CA3AF'
+            const sColor = STATUS_COLOR[status] ?? 'var(--k-muted)'
             const sLabel = STATUS_LABEL[status] ?? status
             const time   = order.updated_at || order.created_at
 

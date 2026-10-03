@@ -45,6 +45,11 @@ const STATUS_LABELS = {
   picked_up: 'Diambil', on_delivery: 'Dikirim', delivered: 'Sampai',
   completed: 'Selesai', cancelled: 'Batal',
 }
+/* Dipakai sebagai teks solid + `${color}XX` alpha-blend buat bg
+   badge secara dinamis (lihat pemakaian di bawah) di atas var(--k-card)
+   apa adanya -- jadi harus warna medium-brightness yang kebaca di
+   light MAUPUN dark mode, bukan warna fg gelap dari statusTones.js
+   (itu dirancang khusus di atas bg pastelnya sendiri). */
 const STATUS_COLOR = {
   pending: '#A0A0BC', accepted: '#63B3ED', on_pickup: '#F6AD55',
   picked_up: '#F6AD55', on_delivery: '#B794F4', delivered: '#00C896',
@@ -162,7 +167,7 @@ function MapModal({ order, onClose }) {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 3 }}>
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--k-accent)' }} />
             <div style={{ width: 2, height: 22, background: 'var(--k-border)', margin: '3px 0' }} />
-            <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#F56565' }} />
+            <div style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--k-danger)' }} />
           </div>
           <div style={{ flex: 1 }}>
             <MapsLink lat={order.pickup_lat} lng={order.pickup_lng} address={order.pickup_address} color="var(--k-text)" style={{ marginBottom: 12 }} />
@@ -224,7 +229,7 @@ function AvailableCard({ order, onAccept, loading, blocked, blockedReason }) {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 4 }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--k-accent)', flexShrink: 0 }} />
               <div style={{ width: 1.5, height: 18, background: 'var(--k-border)', margin: '3px 0' }} />
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#F56565', flexShrink: 0 }} />
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--k-danger)', flexShrink: 0 }} />
             </div>
             <div style={{ flex: 1 }}>
               <MapsLink lat={order.pickup_lat} lng={order.pickup_lng} address={order.pickup_address}
@@ -658,7 +663,7 @@ function ActiveCard({ order, onUpdate, onRefresh, loading, hasUnreadChat, gpsLoc
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 4 }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--k-accent)' }} />
               <div style={{ width: 1.5, height: 18, background: 'var(--k-border)', margin: '3px 0' }} />
-              <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#F56565' }} />
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--k-danger)' }} />
             </div>
             <div style={{ flex: 1 }}>
               <MapsLink lat={order.pickup_lat} lng={order.pickup_lng} address={order.pickup_address}

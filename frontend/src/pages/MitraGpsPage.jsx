@@ -268,8 +268,8 @@ export default function MitraGpsPage() {
         {/* Follow toggle */}
         <button onClick={() => setFollow(f => !f)} style={{
           width: 40, height: 40, borderRadius: 12,
-          background: follow ? 'rgba(0,200,150,0.2)' : 'rgba(25,25,39,0.92)',
-          border: `1px solid ${follow ? 'rgba(0,200,150,0.4)' : 'rgba(37,37,56,0.8)'}`,
+          background: follow ? 'rgba(var(--k-accent-rgb),0.2)' : 'rgba(25,25,39,0.92)',
+          border: `1px solid ${follow ? 'rgba(var(--k-accent-rgb),0.4)' : 'rgba(37,37,56,0.8)'}`,
           backdropFilter: 'blur(12px)', boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer', fontSize: 18, color: follow ? 'var(--k-accent)' : 'var(--k-muted)',
@@ -285,7 +285,7 @@ export default function MitraGpsPage() {
         display: 'flex', alignItems: 'center', gap: 8,
         padding: '7px 16px', borderRadius: 100,
         background: 'rgba(25,25,39,0.92)',
-        border: `1px solid ${active ? 'rgba(0,200,150,0.35)' : 'rgba(37,37,56,0.8)'}`,
+        border: `1px solid ${active ? 'rgba(var(--k-accent-rgb),0.35)' : 'rgba(37,37,56,0.8)'}`,
         backdropFilter: 'blur(12px)', boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
         whiteSpace: 'nowrap',
       }}>
@@ -321,9 +321,9 @@ export default function MitraGpsPage() {
           {location && (
             <OverlayView position={{ lat: location.lat, lng: location.lng }} mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}>
               <div style={{ position: 'relative', width: 52, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'translate(-50%,-50%)' }}>
-                <div style={{ position: 'absolute', width: 52, height: 52, borderRadius: '50%', background: 'rgba(0,200,150,0.15)', animation: 'gps-ring 2s ease-out infinite' }} />
-                <div style={{ position: 'absolute', width: 36, height: 36, borderRadius: '50%', background: 'rgba(0,200,150,0.25)', animation: 'gps-ring 2s ease-out infinite 0.4s' }} />
-                <div style={{ width: 20, height: 20, borderRadius: '50%', background: '#00C896', border: '3px solid #fff', boxShadow: '0 2px 12px rgba(0,200,150,.6)', position: 'relative', zIndex: 1 }} />
+                <div style={{ position: 'absolute', width: 52, height: 52, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.15)', animation: 'gps-ring 2s ease-out infinite' }} />
+                <div style={{ position: 'absolute', width: 36, height: 36, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.25)', animation: 'gps-ring 2s ease-out infinite 0.4s' }} />
+                <div style={{ width: 20, height: 20, borderRadius: '50%', background: '#00C896', border: '3px solid #fff', boxShadow: '0 2px 12px rgba(var(--k-accent-rgb),.6)', position: 'relative', zIndex: 1 }} />
               </div>
             </OverlayView>
           )}
@@ -419,14 +419,14 @@ export default function MitraGpsPage() {
 
           {/* Kartu status lokasi */}
           <div style={{
-            background: 'var(--k-card)', border: `1px solid ${active ? 'rgba(0,200,150,0.25)' : 'var(--k-border)'}`,
+            background: 'var(--k-card)', border: `1px solid ${active ? 'rgba(var(--k-accent-rgb),0.25)' : 'var(--k-border)'}`,
             borderRadius: 18, padding: '14px 16px',
             display: 'flex', alignItems: 'center', gap: 14,
             transition: 'border-color 0.3s',
           }}>
             <div style={{
               width: 48, height: 48, borderRadius: 14, flexShrink: 0,
-              background: active ? 'rgba(0,200,150,0.1)' : 'var(--k-card2)',
+              background: active ? 'rgba(var(--k-accent-rgb),0.1)' : 'var(--k-card2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 24,
             }}>
@@ -504,7 +504,7 @@ export default function MitraGpsPage() {
 
           {/* Info */}
           <div style={{
-            background: 'rgba(0,200,150,0.06)', border: '1px solid rgba(0,200,150,0.15)',
+            background: 'rgba(var(--k-accent-rgb),0.06)', border: '1px solid rgba(var(--k-accent-rgb),0.15)',
             borderRadius: 14, padding: '10px 14px',
             color: 'var(--k-accent)', fontSize: 12, lineHeight: 1.7,
           }}>

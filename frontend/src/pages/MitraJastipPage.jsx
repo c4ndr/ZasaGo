@@ -104,9 +104,9 @@ export default function MitraJastipPage() {
           </div>
           <div style={{
             padding: '6px 14px', borderRadius: 100, fontSize: 12, fontWeight: 700,
-            background: isActive ? 'rgba(0,200,150,0.12)' : 'var(--k-card)',
+            background: isActive ? 'rgba(var(--k-accent-rgb),0.12)' : 'var(--k-card)',
             color: isActive ? 'var(--k-accent)' : 'var(--k-muted)',
-            border: `1px solid ${isActive ? 'rgba(0,200,150,0.3)' : 'var(--k-border)'}`,
+            border: `1px solid ${isActive ? 'rgba(var(--k-accent-rgb),0.3)' : 'var(--k-border)'}`,
             animation: isActive ? 'pulse 2s infinite' : 'none',
           }}>
             {isActive ? '● AKTIF' : '○ OFF'}
@@ -125,8 +125,8 @@ export default function MitraJastipPage() {
             {/* ── Banner GPS ── */}
             <div style={{
               padding: '12px 14px', borderRadius: 14,
-              background: gpsActive ? 'rgba(0,200,150,0.08)' : 'rgba(246,173,85,0.08)',
-              border: `1px solid ${gpsActive ? 'rgba(0,200,150,0.25)' : 'rgba(246,173,85,0.3)'}`,
+              background: gpsActive ? 'rgba(var(--k-accent-rgb),0.08)' : 'rgba(246,173,85,0.08)',
+              border: `1px solid ${gpsActive ? 'rgba(var(--k-accent-rgb),0.25)' : 'rgba(246,173,85,0.3)'}`,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -144,7 +144,7 @@ export default function MitraJastipPage() {
               </div>
               <Link to="/mitra/gps" style={{
                 padding: '7px 12px', borderRadius: 10, textDecoration: 'none',
-                background: gpsActive ? 'rgba(0,200,150,0.1)' : 'rgba(246,173,85,0.15)',
+                background: gpsActive ? 'rgba(var(--k-accent-rgb),0.1)' : 'rgba(246,173,85,0.15)',
                 color: gpsActive ? 'var(--k-accent)' : 'var(--k-warn)',
                 fontSize: 12, fontWeight: 700,
               }}>
@@ -156,9 +156,9 @@ export default function MitraJastipPage() {
             {activeOrder && !isActive && (
               <div style={{
                 padding: '14px', borderRadius: 16,
-                background: 'rgba(99,179,237,0.08)', border: '1px solid rgba(99,179,237,0.25)',
+                background: 'rgba(var(--k-info-rgb),0.08)', border: '1px solid rgba(var(--k-info-rgb),0.25)',
               }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#63B3ED', marginBottom: 4 }}>
+                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-info)', marginBottom: 4 }}>
                   📦 Order #{activeOrder.order_number} sedang berjalan
                 </p>
                 <p style={{ fontSize: 12, color: 'var(--k-muted)', lineHeight: 1.5, marginBottom: 8 }}>
@@ -166,7 +166,7 @@ export default function MitraJastipPage() {
                 </p>
                 <Link to="/mitra/gps" style={{
                   display: 'inline-block', padding: '7px 14px', borderRadius: 10,
-                  background: 'rgba(99,179,237,0.12)', color: '#63B3ED',
+                  background: 'rgba(var(--k-info-rgb),0.12)', color: 'var(--k-info)',
                   textDecoration: 'none', fontSize: 12, fontWeight: 700,
                 }}>
                   Buka dari Halaman GPS →
@@ -177,8 +177,8 @@ export default function MitraJastipPage() {
             {/* ── TOMBOL UTAMA ── */}
             {!activeOrder && (
               <div style={{
-                background: isActive ? 'rgba(0,200,150,0.06)' : 'var(--k-card)',
-                border: `2px solid ${isActive ? 'rgba(0,200,150,0.4)' : 'rgba(79,70,229,0.3)'}`,
+                background: isActive ? 'rgba(var(--k-accent-rgb),0.06)' : 'var(--k-card)',
+                border: `2px solid ${isActive ? 'rgba(var(--k-accent-rgb),0.4)' : 'rgba(var(--k-info-rgb),0.3)'}`,
                 borderRadius: 24, padding: '24px 20px', textAlign: 'center',
               }}>
                 {isActive ? (
@@ -302,9 +302,9 @@ export default function MitraJastipPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <div style={{
                               width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-                              background: 'rgba(99,179,237,0.12)',
+                              background: 'rgba(var(--k-info-rgb),0.12)',
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              fontSize: 16, fontWeight: 700, color: '#63B3ED',
+                              fontSize: 16, fontWeight: 700, color: 'var(--k-info)',
                             }}>
                               {(o.customer?.name ?? 'P')[0].toUpperCase()}
                             </div>
@@ -338,14 +338,14 @@ export default function MitraJastipPage() {
             {/* Info */}
             {!isActive && !activeOrder && (
               <div style={{
-                background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.15)',
+                background: 'rgba(var(--k-info-rgb),0.06)', border: '1px solid rgba(var(--k-info-rgb),0.15)',
                 borderRadius: 16, padding: '14px 16px',
               }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#818CF8', marginBottom: 8 }}>⚡ Cara Kerja</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-info)', marginBottom: 8 }}>⚡ Cara Kerja</p>
                 <div style={{ fontSize: 12, color: 'var(--k-muted)', lineHeight: 2 }}>
                   <p>1️⃣ Aktifkan GPS di halaman GPS Saya</p>
                   <p>2️⃣ Atur radius layanan di atas</p>
-                  <p>3️⃣ Ketuk <strong style={{ color: '#818CF8' }}>Mulai JastipQu</strong></p>
+                  <p>3️⃣ Ketuk <strong style={{ color: 'var(--k-info)' }}>Mulai JastipQu</strong></p>
                   <p>4️⃣ Pelanggan dalam radius Anda bisa menitip barang</p>
                   <p>5️⃣ Tutup sesi kapan saja jika sudah selesai</p>
                 </div>

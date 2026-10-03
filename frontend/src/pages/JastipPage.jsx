@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import useAppInfo from '../hooks/useAppInfo'
 import BottomNav from '../components/BottomNav'
@@ -7,6 +7,7 @@ import LocationSearch from '../components/LocationSearch'
 import SessionRouteMap from '../components/SessionRouteMap'
 import VoucherInput from '../components/VoucherInput'
 import { SVC } from '../utils/svcTheme'
+import PageHeader from '../components/shared/PageHeader'
 
 const fmt = (v) => 'Rp ' + Number(v ?? 0).toLocaleString('id-ID')
 
@@ -162,42 +163,29 @@ export default function JastipPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', display: 'flex', flexDirection: 'column' }}>
 
-      {/* ── Topbar ── */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 100,
-        background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)',
-        padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12,
-      }}>
-        {step === 'order' ? (
-          <button onClick={() => setStep('results')} style={{
-            width: 38, height: 38, borderRadius: 10, border: '1px solid var(--k-border)',
-            background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 18,
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>←</button>
-        ) : (
-          <Link to="/dashboard" style={{
-            width: 38, height: 38, borderRadius: 10, border: '1px solid var(--k-border)',
-            background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 18,
-            textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>←</Link>
-        )}
-        <div>
-          <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>⚡ JastipQu</p>
-          <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>
-            {step === 'results' && (searching ? 'Memuat sesi...' : `${sessions.length} mitra tersedia`)}
-            {step === 'order'   && 'Form pemesanan titipan'}
-          </p>
-        </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          {['results', 'order'].map((s) => (
-            <div key={s} style={{
-              width: step === s ? 20 : 8, height: 8, borderRadius: 100,
-              background: step === s ? 'var(--k-accent)' : 'var(--k-border)',
-              transition: 'all 0.3s',
-            }} />
-          ))}
-        </div>
-      </header>
+      <PageHeader
+        onBack={() => step === 'order' ? setStep('results') : navigate('/dashboard')}
+        title={
+          <div>
+            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>JastipQu</p>
+            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>
+              {step === 'results' && (searching ? 'Memuat sesi...' : `${sessions.length} mitra tersedia`)}
+              {step === 'order'   && 'Form pemesanan titipan'}
+            </p>
+          </div>
+        }
+        right={
+          <div style={{ display: 'flex', gap: 6 }}>
+            {['results', 'order'].map((s) => (
+              <div key={s} style={{
+                width: step === s ? 20 : 8, height: 8, borderRadius: 100,
+                background: step === s ? 'var(--k-accent)' : 'var(--k-border)',
+                transition: 'all 0.3s',
+              }} />
+            ))}
+          </div>
+        }
+      />
 
       <div style={{ flex: 1, padding: '16px', paddingBottom: 80, maxWidth: 480, margin: '0 auto', width: '100%' }}>
 
