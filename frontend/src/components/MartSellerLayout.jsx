@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 const NAV = [
   { to: '/seller',          emoji: '📊', label: 'Dashboard', exact: true },
@@ -22,7 +22,6 @@ export default function MartSellerLayout({ children, title }) {
         background: SVC.zasashop.bg, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12,
         position: 'sticky', top: 0, zIndex: 50, overflow: 'hidden', boxShadow: svcShadow(SVC.zasashop.rgb),
       }}>
-        <Gloss />
         <span style={{ position: 'relative', fontSize: 22 }}>🏪</span>
         <p style={{ position: 'relative', color: SVC.zasashop.fg, fontWeight: 800, fontSize: 15, flex: 1 }}>{title || 'ZasaShop Seller'}</p>
         {isDualRole ? (

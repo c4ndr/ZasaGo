@@ -62,7 +62,7 @@ export default function MerchantLayout({ children, title, pendingCount = 0 }) {
               <span>{item.label}</span>
               {item.to === '/merchant/orders' && pendingCount > 0 && (
                 <span style={{
-                  marginLeft: 'auto', background: '#DC2626', color: '#fff',
+                  marginLeft: 'auto', background: 'var(--k-danger)', color: '#fff',
                   fontSize: 11, fontWeight: 800, padding: '2px 6px', borderRadius: 20, lineHeight: 1.4,
                 }}>{pendingCount}</span>
               )}
@@ -78,7 +78,7 @@ export default function MerchantLayout({ children, title, pendingCount = 0 }) {
           <button onClick={handleLogout} style={{
             width: '100%', background: 'none', border: 'none', cursor: 'pointer',
             display: 'flex', alignItems: 'center', gap: 10,
-            padding: '10px 13px', borderRadius: 10, color: '#F56565',
+            padding: '10px 13px', borderRadius: 10, color: 'var(--k-danger)',
             fontSize: 13, fontWeight: 500,
           }}>
             <span style={{ fontSize: 17 }}>🚪</span> Keluar
@@ -132,7 +132,7 @@ export default function MerchantLayout({ children, title, pendingCount = 0 }) {
               {item.to === '/merchant/orders' && pendingCount > 0 && (
                 <span style={{
                   position: 'absolute', top: -5, right: -8,
-                  background: '#DC2626', color: '#fff',
+                  background: 'var(--k-danger)', color: '#fff',
                   fontSize: 9, fontWeight: 800, padding: '1px 4px', borderRadius: 20, lineHeight: 1.4,
                 }}>{pendingCount}</span>
               )}
@@ -143,7 +143,7 @@ export default function MerchantLayout({ children, title, pendingCount = 0 }) {
         <button onClick={handleLogout} style={{
           flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
           justifyContent: 'center', padding: '10px 4px 8px', border: 'none',
-          background: 'none', cursor: 'pointer', color: '#F56565',
+          background: 'none', cursor: 'pointer', color: 'var(--k-danger)',
         }}>
           <span style={{ fontSize: 20 }}>🚪</span>
           <span style={{ fontSize: 10, fontWeight: 600, marginTop: 3 }}>Keluar</span>
