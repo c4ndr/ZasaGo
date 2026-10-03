@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 export default function SellerOnboardingPage() {
   const { user, updateUser } = useAuth()
@@ -38,7 +38,6 @@ export default function SellerOnboardingPage() {
         </div>
 
         <div style={{ borderRadius: 20, background: SVC.zasashop.bg, padding: 18, position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasashop.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative' }}>
             <p style={{ fontSize: 28, marginBottom: 8 }}>🏪</p>
             <p style={{ color: SVC.zasashop.fg, fontWeight: 800, fontSize: 15, marginBottom: 4 }}>Mulai jualan di ZasaShop</p>

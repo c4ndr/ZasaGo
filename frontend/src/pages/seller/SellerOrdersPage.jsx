@@ -19,6 +19,9 @@ const TABS = [
   { value: '',          label: 'Semua',       emoji: '📋' },
 ]
 
+/* Catatan: bg/border hex literal di sini sengaja dipertahankan (bukan var(--k-*)
+   dark-mode-aware) -- pola light-touch yang sama dengan order-status map
+   kompleks lainnya (OrdersPage.jsx, MerchantOrdersPage.jsx). */
 const STATUS_META = {
   pending:     { label: 'Menunggu',      color: 'var(--k-warn)', bg: '#FFFBEB', border: 'rgba(var(--k-warn-rgb),0.33)' },
   confirmed:   { label: 'Dikonfirmasi',  color: 'var(--k-primary)', bg: '#EFF6FF', border: 'rgba(var(--k-primary-rgb),0.33)' },
@@ -129,7 +132,7 @@ export default function SellerOrdersPage() {
               style={{ padding: '10px 14px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontWeight: tab === t.value ? 700 : 500, color: tab === t.value ? SVC.zasashop.fg : 'var(--k-muted)', borderBottom: tab === t.value ? `2px solid ${SVC.zasashop.fg}` : '2px solid transparent', whiteSpace: 'nowrap', position: 'relative' }}>
               {t.emoji} {t.label}
               {badge > 0 && (
-                <span style={{ marginLeft: 5, background: '#DC2626', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 20, lineHeight: 1.4 }}>{badge}</span>
+                <span style={{ marginLeft: 5, background: 'var(--k-danger)', color: '#fff', fontSize: 10, fontWeight: 800, padding: '1px 5px', borderRadius: 20, lineHeight: 1.4 }}>{badge}</span>
               )}
             </button>
           )
@@ -165,7 +168,7 @@ export default function SellerOrdersPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                         <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>#{order.order_number}</p>
                         <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 6, background: sm.bg, color: sm.color, border: `1px solid ${sm.border}` }}>{sm.label}</span>
-                        {order.payment_method === 'cod' && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 6, background: 'rgba(220,38,38,0.1)', color: '#DC2626' }}>COD</span>}
+                        {order.payment_method === 'cod' && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 6, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)' }}>COD</span>}
                       </div>
                       <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{order.customer?.name} · {fmtDate(order.created_at)}</p>
                     </div>
@@ -217,8 +220,8 @@ export default function SellerOrdersPage() {
                           <span style={{ color: SVC.zasashop.fg }}>{fmtRp(order.total)}</span>
                         </div>
                         {order.payment_method === 'cod' && (
-                          <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.2)' }}>
-                            <p style={{ fontSize: 12, color: '#DC2626', fontWeight: 700 }}>💵 Pembayaran COD — kurir tagih ke customer saat tiba</p>
+                          <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'rgba(var(--k-danger-rgb),0.07)', border: '1px solid rgba(var(--k-danger-rgb),0.2)' }}>
+                            <p style={{ fontSize: 12, color: 'var(--k-danger)', fontWeight: 700 }}>💵 Pembayaran COD — kurir tagih ke customer saat tiba</p>
                           </div>
                         )}
                       </div>

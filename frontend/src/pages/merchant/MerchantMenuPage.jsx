@@ -127,7 +127,7 @@ function ConfirmModal({ message, onConfirm, onCancel }) {
         <div style={{ fontSize: 13, color: 'var(--k-sub)', marginBottom: 20 }}>{message}</div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button onClick={onCancel} style={{ flex: 1, padding: '12px', borderRadius: 10, border: '1.5px solid var(--k-border)', background: 'transparent', color: 'var(--k-sub)', cursor: 'pointer', fontWeight: 600 }}>Batal</button>
-          <button onClick={onConfirm} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: '#FEF2F2', color: '#DC2626', cursor: 'pointer', fontWeight: 700 }}>Hapus</button>
+          <button onClick={onConfirm} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)', cursor: 'pointer', fontWeight: 700 }}>Hapus</button>
         </div>
       </div>
     </div>
@@ -362,7 +362,7 @@ export default function MerchantMenuPage() {
                     cursor: togglingId === item.id ? 'default' : 'pointer', fontSize: 12, fontWeight: 700,
                     opacity: togglingId === item.id ? 0.6 : 1,
                     background: item.is_available ? 'rgba(var(--k-danger-rgb),0.12)' : 'rgba(var(--k-accent-rgb),0.12)',
-                    color: item.is_available ? '#DC2626' : '#027A48',
+                    color: item.is_available ? 'var(--k-danger)' : 'var(--k-accent)',
                   }}>
                     {togglingId === item.id ? '...' : item.is_available ? 'Habis' : 'Tersedia'}
                   </button>
@@ -374,7 +374,7 @@ export default function MerchantMenuPage() {
                     }}>Edit</button>
                     <button onClick={() => askDeleteItem(item)} style={{
                       padding: '7px 9px', borderRadius: 8, border: 'none', cursor: 'pointer',
-                      background: 'rgba(var(--k-danger-rgb),0.1)', color: '#DC2626', fontSize: 14,
+                      background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)', fontSize: 14,
                     }}>🗑</button>
                   </div>
                 </div>

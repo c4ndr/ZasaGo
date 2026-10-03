@@ -5,7 +5,7 @@ import api, { storageUrl } from '../../services/api'
 import echo from '../../services/echo'
 import { useAuth } from '../../context/AuthContext'
 import { playNewOrderChime, setupChimeUnlock } from '../../utils/systemNotif'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
@@ -55,6 +55,8 @@ export default function MerchantDashboardPage() {
 
   function showToast(type, msg) { setToast({ type, msg }); setTimeout(() => setToast(null), 3000) }
 
+  // Dipakai sebagai teks solid + `${statusColor}22` alpha-blend bg secara dinamis --
+  // perlu hex literal medium-brightness dual-mode-safe, bukan var(--k-*) (lihat OrdersPage.jsx).
   const statusColor = { pending: '#F6AD55', active: '#00C896', suspended: '#F56565' }[merchant?.status] ?? '#9CA3AF'
   const statusLabel = { pending: 'Menunggu Persetujuan Admin', active: 'Toko Aktif', suspended: 'Toko Disuspend' }[merchant?.status] ?? merchant?.status
 
@@ -81,7 +83,6 @@ export default function MerchantDashboardPage() {
           position: 'relative', overflow: 'hidden',
           boxShadow: svcShadow(SVC.zasafood.rgb, true),
         }}>
-          <Gloss />
           {/* Banner / header */}
           <div style={{ position: 'relative', padding: '20px 20px 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{
@@ -147,14 +148,14 @@ export default function MerchantDashboardPage() {
         {pending > 0 && (
           <button onClick={() => navigate('/merchant/orders')} style={{
             padding: '14px 18px', borderRadius: 14, border: '2px solid #F56565',
-            background: 'rgba(220,38,38,0.08)', cursor: 'pointer', width: '100%', textAlign: 'left',
+            background: 'rgba(245,101,101,0.08)', cursor: 'pointer', width: '100%', textAlign: 'left',
             display: 'flex', alignItems: 'center', gap: 12,
             animation: 'ringAlert 2s infinite',
           }}>
-            <style>{`@keyframes ringAlert{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0.3)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}`}</style>
+            <style>{`@keyframes ringAlert{0%,100%{box-shadow:0 0 0 0 rgba(245,101,101,0.3)}50%{box-shadow:0 0 0 8px rgba(245,101,101,0)}}`}</style>
             <span style={{ fontSize: 28 }}>🔔</span>
             <div>
-              <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>{pending} Pesanan Menunggu Konfirmasi!</div>
+              <div style={{ fontWeight: 800, fontSize: 14, color: '#F56565' }}>{pending} Pesanan Menunggu Konfirmasi!</div>
               <div style={{ fontSize: 12, color: '#9CA3AF', marginTop: 2 }}>Tap untuk lihat dan terima order →</div>
             </div>
           </button>
@@ -168,7 +169,7 @@ export default function MerchantDashboardPage() {
               {[
                 { emoji: '📦', label: 'Order', value: stats.orders_today, color: '#3B82F6' },
                 { emoji: '💰', label: 'Omzet', value: fmtRp(stats.revenue_today), highlight: true },
-                { emoji: '⏳', label: 'Menunggu', value: stats.pending_orders, color: '#F59E0B', warn: stats.pending_orders > 0 },
+                { emoji: '⏳', label: 'Menunggu', value: stats.pending_orders, color: '#F6AD55', warn: stats.pending_orders > 0 },
                 { emoji: '⭐', label: 'Rating', value: stats.average_rating > 0 ? `${stats.average_rating}/5` : '—', color: '#F59E0B' },
               ].map(({ emoji, label, value, color, warn, highlight }) => (
                 <div key={label} style={highlight ? {
@@ -176,9 +177,8 @@ export default function MerchantDashboardPage() {
                   position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasafood.rgb),
                 } : {
                   padding: '16px', borderRadius: 14, background: 'var(--k-card)',
-                  border: `1.5px solid ${warn ? '#F59E0B55' : 'var(--k-border)'}`,
+                  border: `1.5px solid ${warn ? '#F6AD5555' : 'var(--k-border)'}`,
                 }}>
-                  {highlight && <Gloss />}
                   <div style={highlight ? { position: 'relative' } : undefined}>
                     <div style={{ fontSize: 22, marginBottom: 6 }}>{emoji}</div>
                     <div style={{ fontSize: 11, marginBottom: 3, color: highlight ? 'var(--k-zasafood-fg)' : 'var(--k-sub)', opacity: highlight ? 0.75 : 1 }}>{label}</div>
@@ -200,7 +200,6 @@ export default function MerchantDashboardPage() {
                 } : {
                   padding: '16px', borderRadius: 14, background: 'var(--k-card)', border: '1.5px solid var(--k-border)',
                 }}>
-                  {highlight && <Gloss />}
                   <div style={highlight ? { position: 'relative' } : undefined}>
                     <div style={{ fontSize: 22, marginBottom: 6 }}>{emoji}</div>
                     <div style={{ fontSize: 11, marginBottom: 3, color: highlight ? 'var(--k-zasafood-fg)' : 'var(--k-sub)', opacity: highlight ? 0.75 : 1 }}>{label}</div>
@@ -255,7 +254,7 @@ export default function MerchantDashboardPage() {
               {badge > 0 && (
                 <span style={{
                   position: 'absolute', top: 8, right: 8,
-                  background: '#DC2626', color: '#fff', fontSize: 10, fontWeight: 800,
+                  background: '#F56565', color: '#fff', fontSize: 10, fontWeight: 800,
                   padding: '1px 5px', borderRadius: 20,
                 }}>{badge}</span>
               )}

@@ -5,7 +5,7 @@ import api from '../../services/api'
 import echo from '../../services/echo'
 import { useAuth } from '../../context/AuthContext'
 import { playNewOrderChime, setupChimeUnlock } from '../../utils/systemNotif'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -71,8 +71,6 @@ export default function SellerDashboardPage() {
 
         {/* ── Store Hero Card ───────────────────────────────────────────── */}
         <div style={{ borderRadius: 20, overflow: 'hidden', background: SVC.zasashop.bg, position: 'relative', boxShadow: svcShadow(SVC.zasashop.rgb, true) }}>
-          <Gloss />
-
           {profile?.banner_path && (
             <img src={`${STORAGE}/${profile.banner_path}`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.15 }} />
           )}
@@ -133,7 +131,6 @@ export default function SellerDashboardPage() {
 
         {/* ── Saldo dompet ──────────────────────────────────────────────── */}
         <div onClick={() => navigate('/seller/wallet')} style={{ borderRadius: 20, padding: '16px 18px', background: 'var(--k-wallet-bg)', cursor: 'pointer', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.75, fontSize: 11, fontWeight: 700 }}>💰 Saldo Dompet</p>
@@ -165,7 +162,7 @@ export default function SellerDashboardPage() {
                 <div style={{ fontSize: 26, marginBottom: 4 }}>{m.emoji}</div>
                 <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--k-text)' }}>{m.label}</div>
                 {m.badge > 0 && (
-                  <span style={{ position: 'absolute', top: 6, right: 6, background: '#DC2626', color: '#fff', fontSize: 10, fontWeight: 800, minWidth: 18, height: 18, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>{m.badge}</span>
+                  <span style={{ position: 'absolute', top: 6, right: 6, background: 'var(--k-danger)', color: '#fff', fontSize: 10, fontWeight: 800, minWidth: 18, height: 18, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>{m.badge}</span>
                 )}
               </button>
             ))}
@@ -175,7 +172,7 @@ export default function SellerDashboardPage() {
         {/* ── Produk stats ──────────────────────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10 }}>
           {[
-            { label: 'Total Produk',    value: profile?.all_products?.length ?? '—',      icon: '🛍️', color: '#6366F1' },
+            { label: 'Total Produk',    value: profile?.all_products?.length ?? '—',      icon: '🛍️', color: SVC.zasashop.accent },
             { label: 'Terjual Total',   value: profile?.all_products?.reduce((s, p) => s + (p.total_sold ?? 0), 0) ?? '—', icon: '🔥', color: '#F97316' },
           ].map(s => (
             <div key={s.label} style={{ background: 'var(--k-card)', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -192,7 +189,7 @@ export default function SellerDashboardPage() {
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)' }}>Pesanan Baru</p>
-            <button onClick={() => navigate('/seller/orders')} style={{ background: 'none', border: 'none', color: '#6366F1', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Lihat semua →</button>
+            <button onClick={() => navigate('/seller/orders')} style={{ background: 'none', border: 'none', color: SVC.zasashop.accent, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Lihat semua →</button>
           </div>
 
           {pending.length === 0 ? (
@@ -205,15 +202,15 @@ export default function SellerDashboardPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {pending.map(o => (
                 <div key={o.id} onClick={() => navigate('/seller/orders')}
-                  style={{ background: 'var(--k-card)', borderRadius: 12, padding: '13px 14px', border: '2px solid rgba(99,102,241,0.2)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(99,102,241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>📦</div>
+                  style={{ background: 'var(--k-card)', borderRadius: 12, padding: '13px 14px', border: `2px solid rgba(${SVC.zasashop.rgb},0.2)`, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ width: 38, height: 38, borderRadius: 10, background: `rgba(${SVC.zasashop.rgb},0.1)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>📦</div>
                   <div style={{ flex: 1 }}>
                     <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-text)' }}>#{o.order_number}</p>
                     <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{o.customer?.name} · {o.items?.length ?? 0} produk</p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <p style={{ fontSize: 13, fontWeight: 800, color: '#6366F1' }}>{fmtRp(o.total)}</p>
-                    {o.payment_method === 'cod' && <span style={{ fontSize: 10, color: '#DC2626', fontWeight: 700 }}>COD</span>}
+                    <p style={{ fontSize: 13, fontWeight: 800, color: SVC.zasashop.accent }}>{fmtRp(o.total)}</p>
+                    {o.payment_method === 'cod' && <span style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700 }}>COD</span>}
                   </div>
                 </div>
               ))}
@@ -223,10 +220,10 @@ export default function SellerDashboardPage() {
 
         {/* ── Warning: lokasi belum diset ──────────────────────────────── */}
         {isActive && (!profile?.lat || !profile?.lng) && (
-          <div onClick={() => navigate('/seller/settings')} style={{ borderRadius: 14, padding: '14px 16px', background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.3)', display: 'flex', gap: 10, cursor: 'pointer' }}>
+          <div onClick={() => navigate('/seller/settings')} style={{ borderRadius: 14, padding: '14px 16px', background: 'rgba(var(--k-danger-rgb),0.07)', border: '1px solid rgba(var(--k-danger-rgb),0.3)', display: 'flex', gap: 10, cursor: 'pointer' }}>
             <span style={{ fontSize: 20 }}>📍</span>
             <div>
-              <p style={{ fontSize: 13, fontWeight: 700, color: '#EF4444', marginBottom: 2 }}>Lokasi Toko Belum Diatur!</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-danger)', marginBottom: 2 }}>Lokasi Toko Belum Diatur!</p>
               <p style={{ fontSize: 12, color: 'var(--k-sub)', lineHeight: 1.5 }}>Pembeli tidak bisa checkout sebelum kamu mengatur koordinat toko. Tap untuk ke Pengaturan.</p>
             </div>
           </div>

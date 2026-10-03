@@ -9,6 +9,10 @@ import { SVC } from '../../utils/svcTheme'
 function fmtRp(v)   { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 function fmtTime(d) { return new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }
 
+/* Catatan: bg/border/rgb di sini pasangan hex literal yang sengaja dipertahankan
+   (bukan var(--k-*) dark-mode-aware) karena dipakai bersamaan dengan `rgb` buat
+   hitung border opacity (`rgba(${sm.rgb},0.25)`) -- sama seperti pola light-touch
+   di OrdersPage.jsx/MitraOrdersPage.jsx untuk order-status map yang kompleks. */
 const STATUS_META = {
   pending:           { label: 'Pesanan Baru!',       color: '#DC2626', bg: '#FEF2F2', border: 'var(--k-danger)', rgb: '192,67,92',   icon: '🔔', ring: true  },
   merchant_accepted: { label: 'Diterima — Siap Masak', color: 'var(--k-primary)', bg: '#FAF5FF', border: '#9F7AEA', rgb: '159,122,234', icon: '✅', ring: false },
