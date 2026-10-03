@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 120 100">
+            <defs>
+              <linearGradient id="rideBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DBDF5"></stop><stop offset="1" stop-color="#2A63A0"></stop></linearGradient>
+              <radialGradient id="rideWheel" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3B4D6B"></stop><stop offset="1" stop-color="#18233A"></stop></radialGradient>
+            </defs>
+            <ellipse cx="60" cy="92" rx="48" ry="5" fill="#1B3F63" opacity="0.18"></ellipse>
+            <path d="M76 66 L90 28" stroke="#2A63A0" stroke-width="7" stroke-linecap="round"></path>
+            <path d="M83 26 H99" stroke="#18233A" stroke-width="6" stroke-linecap="round"></path>
+            <circle cx="30" cy="74" r="15" fill="url(#rideWheel)"></circle>
+            <circle cx="30" cy="74" r="6" fill="#D3DEEC"></circle>
+            <circle cx="92" cy="74" r="15" fill="url(#rideWheel)"></circle>
+            <circle cx="92" cy="74" r="6" fill="#D3DEEC"></circle>
+            <path d="M18 68 Q18 46 42 44 H64 L78 68 Z" fill="url(#rideBody)"></path>
+            <path d="M80 64 Q92 50 106 64 Z" fill="#4F95D8"></path>
+            <rect x="40" y="64" width="40" height="8" rx="4" fill="#1F4F80"></rect>
+            <rect x="22" y="35" width="32" height="10" rx="5" fill="#18233A"></rect>
+            <path d="M28 54 Q34 50 46 50" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55"></path>
+            <circle cx="91" cy="38" r="5.5" fill="#FFD25E"></circle>
+            <circle cx="89.5" cy="36.5" r="1.8" fill="#FFFFFF" opacity="0.8"></circle>
+          </svg>

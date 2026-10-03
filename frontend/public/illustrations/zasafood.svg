@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 120 110">
+            <defs>
+              <linearGradient id="foodBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A7A"></stop><stop offset="1" stop-color="#C93A30"></stop></linearGradient>
+              <linearGradient id="foodTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"></stop><stop offset="1" stop-color="#F5C94F"></stop></linearGradient>
+            </defs>
+            <ellipse cx="60" cy="102" rx="40" ry="5" fill="#1F4A36" opacity="0.18"></ellipse>
+            <path d="M46 30 C42 24 50 20 46 12" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.9"></path>
+            <path d="M58 28 C54 22 62 18 58 10" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.9"></path>
+            <path d="M70 18 L98 56" stroke="#9A6430" stroke-width="4" stroke-linecap="round"></path>
+            <path d="M80 14 L104 52" stroke="#7E4E22" stroke-width="4" stroke-linecap="round"></path>
+            <ellipse cx="60" cy="56" rx="44" ry="12" fill="url(#foodTop)"></ellipse>
+            <ellipse cx="44" cy="52" rx="9" ry="5" fill="#FFFFFF"></ellipse>
+            <ellipse cx="44" cy="52" rx="4" ry="3" fill="#FFB020"></ellipse>
+            <ellipse cx="66" cy="50" rx="8" ry="3.5" fill="#3FAE6A" transform="rotate(-20 66 50)"></ellipse>
+            <ellipse cx="76" cy="57" rx="7" ry="3" fill="#2E9457" transform="rotate(15 76 57)"></ellipse>
+            <circle cx="58" cy="60" r="4" fill="#F2635A"></circle>
+            <circle cx="28" cy="58" r="3.5" fill="#F2635A"></circle>
+            <path d="M16 56 H104 Q104 96 60 96 Q16 96 16 56 Z" fill="url(#foodBowl)"></path>
+            <path d="M24 64 Q30 84 50 90" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.35"></path>
+            <rect x="44" y="94" width="32" height="6" rx="3" fill="#A82F27"></rect>
+          </svg>

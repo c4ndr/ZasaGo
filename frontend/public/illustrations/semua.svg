@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="allA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB36B"></stop><stop offset="1" stop-color="#EE6A24"></stop></linearGradient>
+              <linearGradient id="allB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DBDF5"></stop><stop offset="1" stop-color="#2A63A0"></stop></linearGradient>
+              <linearGradient id="allC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DDBA0"></stop><stop offset="1" stop-color="#2C8A55"></stop></linearGradient>
+              <linearGradient id="allD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9EC0"></stop><stop offset="1" stop-color="#E04C84"></stop></linearGradient>
+            </defs>
+            <ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#1E2A3B" opacity="0.15"></ellipse>
+            <rect x="9" y="9" width="21" height="21" rx="7" fill="url(#allA)"></rect>
+            <rect x="34" y="9" width="21" height="21" rx="7" fill="url(#allB)"></rect>
+            <rect x="9" y="34" width="21" height="21" rx="7" fill="url(#allC)"></rect>
+            <rect x="34" y="34" width="21" height="21" rx="7" fill="url(#allD)"></rect>
+            <rect x="13" y="12" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.5"></rect>
+            <rect x="38" y="12" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.5"></rect>
+            <rect x="13" y="37" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.5"></rect>
+            <rect x="38" y="37" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.5"></rect>
+          </svg>
