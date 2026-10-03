@@ -185,7 +185,7 @@ function ReviewCard({ merchant: m, onApprove, onReject }) {
                                   </div>
                                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
                                     <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasafood.fg }}>{fmtRp(item.price)}</p>
-                                    <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: item.is_available ? 'rgba(var(--k-accent-rgb),0.12)' : 'rgba(156,163,175,0.15)', color: item.is_available ? 'var(--k-accent)' : '#9CA3AF', fontWeight: 600 }}>
+                                    <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: item.is_available ? 'rgba(var(--k-accent-rgb),0.12)' : 'var(--k-border)', color: item.is_available ? 'var(--k-accent)' : 'var(--k-muted)', fontWeight: 600 }}>
                                       {item.is_available ? 'Tersedia' : 'Habis'}
                                     </span>
                                   </div>

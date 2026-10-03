@@ -174,7 +174,7 @@ function ReviewCard({ seller: s, onApprove, onReject }) {
                           </div>
                           <div style={{ textAlign: 'right', flexShrink: 0 }}>
                             <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasashop.fg }}>{fmtRp(p.price)}</p>
-                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: p.is_active ? 'rgba(var(--k-accent-rgb),0.12)' : 'rgba(156,163,175,0.15)', color: p.is_active ? 'var(--k-accent)' : '#9CA3AF', fontWeight: 600 }}>
+                            <span style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: p.is_active ? 'rgba(var(--k-accent-rgb),0.12)' : 'var(--k-border)', color: p.is_active ? 'var(--k-accent)' : 'var(--k-muted)', fontWeight: 600 }}>
                               {p.is_active ? 'Aktif' : 'Nonaktif'}
                             </span>
                           </div>

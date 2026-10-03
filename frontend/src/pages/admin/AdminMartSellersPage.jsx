@@ -7,8 +7,8 @@ const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric',
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
 
 const STATUS_META = {
-  pending:   { label: 'Pending',   color: 'var(--k-warn)', bg: 'rgba(var(--k-warn-rgb),0.12)' },
-  active:    { label: 'Aktif',     color: '#22C55E', bg: 'rgba(34,197,94,0.12)' },
+  pending:   { label: 'Pending',   color: 'var(--k-warn)',   bg: 'rgba(var(--k-warn-rgb),0.12)' },
+  active:    { label: 'Aktif',     color: 'var(--k-accent)', bg: 'rgba(var(--k-accent-rgb),0.12)' },
   suspended: { label: 'Suspended', color: 'var(--k-danger)', bg: 'rgba(var(--k-danger-rgb),0.12)' },
 }
 
@@ -80,12 +80,12 @@ export default function AdminMartSellersPage() {
 
       {/* Tabs + Search */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        {[{ v: '', l: 'Semua', color: 'var(--k-sub)', rgb: '91,100,114' }, { v: 'pending', l: 'Pending', color: 'var(--k-warn)', rgb: '184,134,11' }, { v: 'active', l: 'Aktif', color: '#22C55E', rgb: '34,197,94' }, { v: 'suspended', l: 'Suspended', color: 'var(--k-danger)', rgb: '192,67,92' }].map(t => (
+        {[{ v: '', l: 'Semua', color: 'var(--k-sub)' }, { v: 'pending', l: 'Pending', color: 'var(--k-warn)', rgb: 'var(--k-warn-rgb)' }, { v: 'active', l: 'Aktif', color: 'var(--k-accent)', rgb: 'var(--k-accent-rgb)' }, { v: 'suspended', l: 'Suspended', color: 'var(--k-danger)', rgb: 'var(--k-danger-rgb)' }].map(t => (
           <button key={t.v} onClick={() => setTab(t.v)}
             style={{
               padding: '8px 18px', borderRadius: 20, fontSize: 13, fontWeight: tab === t.v ? 700 : 500,
-              border: `1px solid ${tab === t.v ? `rgba(${t.rgb},0.25)` : 'var(--k-border)'}`,
-              cursor: 'pointer', background: tab === t.v ? `rgba(${t.rgb},0.13)` : 'var(--k-card)',
+              border: `1px solid ${tab === t.v ? (t.rgb ? `rgba(${t.rgb},0.25)` : 'var(--k-border)') : 'var(--k-border)'}`,
+              cursor: 'pointer', background: tab === t.v ? (t.rgb ? `rgba(${t.rgb},0.13)` : 'var(--k-border)') : 'var(--k-card)',
               color: tab === t.v ? t.color : 'var(--k-sub)',
             }}>
             {t.l}
@@ -114,7 +114,7 @@ export default function AdminMartSellersPage() {
                   <div key={s.id} onClick={() => setSelected(s.id === selected ? null : s.id)}
                     style={{ background: 'var(--k-card)', borderRadius: 12, border: `1px solid ${selected === s.id ? 'var(--k-accent)' : 'var(--k-border)'}`, padding: '12px 14px', cursor: 'pointer', transition: 'border-color 0.15s' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 10, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 10, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                         {s.logo_path ? <img src={`${STORAGE}/${s.logo_path}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: 22 }}>🏪</div>}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -168,7 +168,7 @@ export default function AdminMartSellersPage() {
                         <div style={{ display: 'flex', gap: 8 }}>
                           {s.status === 'pending' && (
                             <button onClick={e => { e.stopPropagation(); approve(s.id) }} disabled={acting}
-                              style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: '#22C55E', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
+                              style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: 'var(--k-accent)', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
                               ✅ Setujui
                             </button>
                           )}
@@ -180,7 +180,7 @@ export default function AdminMartSellersPage() {
                           )}
                           {s.status === 'suspended' && (
                             <button onClick={e => { e.stopPropagation(); approve(s.id) }} disabled={acting}
-                              style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: '#22C55E', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
+                              style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: 'var(--k-accent)', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
                               ✅ Aktifkan
                             </button>
                           )}

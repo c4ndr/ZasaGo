@@ -6,15 +6,16 @@ const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
 
+// rgb dipasangkan ke var(--k-*-rgb) (bukan triple literal) supaya bg alpha-blend ikut reaktif dark mode
 const STATUS_META = {
-  pending:     { label: 'Menunggu',    color: 'var(--k-warn)',    rgb: '184,134,11' },
-  confirmed:   { label: 'Dikonfirmasi', color: 'var(--k-primary)', rgb: '40,55,75'   },
-  packed:      { label: 'Dikemas',     color: 'var(--k-primary)', rgb: '40,55,75'    },
-  picking_up:  { label: 'Dijemput',   color: 'var(--k-primary)', rgb: '40,55,75'     },
-  on_delivery: { label: 'Dikirim',    color: 'var(--k-primary)', rgb: '40,55,75'     },
-  delivered:   { label: 'Terkirim',   color: '#10B981', rgb: '16,185,129' },
-  completed:   { label: 'Selesai',    color: '#22C55E', rgb: '34,197,94' },
-  cancelled:   { label: 'Dibatalkan', color: 'var(--k-danger)', rgb: '192,67,92'     },
+  pending:     { label: 'Menunggu',     color: 'var(--k-warn)',    rgb: 'var(--k-warn-rgb)' },
+  confirmed:   { label: 'Dikonfirmasi', color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  packed:      { label: 'Dikemas',      color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  picking_up:  { label: 'Dijemput',     color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  on_delivery: { label: 'Dikirim',      color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  delivered:   { label: 'Terkirim',     color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)' },
+  completed:   { label: 'Selesai',      color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)' },
+  cancelled:   { label: 'Dibatalkan',   color: 'var(--k-danger)',  rgb: 'var(--k-danger-rgb)' },
 }
 
 export default function AdminMartOrdersPage() {
@@ -59,12 +60,12 @@ export default function AdminMartOrdersPage() {
 
       {/* Tabs + Search */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        {[{ v: '', l: 'Semua', c: 'var(--k-sub)', rgb: '91,100,114' }, { v: 'pending', l: 'Menunggu', c: 'var(--k-warn)', rgb: '184,134,11' }, { v: 'confirmed', l: 'Dikonfirmasi', c: 'var(--k-primary)', rgb: '40,55,75' }, { v: 'packed', l: 'Dikemas', c: 'var(--k-primary)', rgb: '40,55,75' }, { v: 'on_delivery', l: 'Dikirim', c: 'var(--k-primary)', rgb: '40,55,75' }, { v: 'completed', l: 'Selesai', c: '#22C55E', rgb: '34,197,94' }, { v: 'cancelled', l: 'Batal', c: 'var(--k-danger)', rgb: '192,67,92' }].map(t => (
+        {[{ v: '', l: 'Semua', c: 'var(--k-sub)' }, { v: 'pending', l: 'Menunggu', c: 'var(--k-warn)', rgb: 'var(--k-warn-rgb)' }, { v: 'confirmed', l: 'Dikonfirmasi', c: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' }, { v: 'packed', l: 'Dikemas', c: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' }, { v: 'on_delivery', l: 'Dikirim', c: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' }, { v: 'completed', l: 'Selesai', c: 'var(--k-accent)', rgb: 'var(--k-accent-rgb)' }, { v: 'cancelled', l: 'Batal', c: 'var(--k-danger)', rgb: 'var(--k-danger-rgb)' }].map(t => (
           <button key={t.v} onClick={() => setTab(t.v)}
             style={{
               padding: '7px 14px', borderRadius: 20, fontSize: 12, fontWeight: tab === t.v ? 700 : 500,
-              border: `1px solid ${tab === t.v ? `rgba(${t.rgb},0.25)` : 'var(--k-border)'}`,
-              cursor: 'pointer', background: tab === t.v ? `rgba(${t.rgb},0.10)` : 'var(--k-card)',
+              border: `1px solid ${tab === t.v ? (t.rgb ? `rgba(${t.rgb},0.25)` : 'var(--k-border)') : 'var(--k-border)'}`,
+              cursor: 'pointer', background: tab === t.v ? (t.rgb ? `rgba(${t.rgb},0.10)` : 'var(--k-border)') : 'var(--k-card)',
               color: tab === t.v ? t.c : 'var(--k-sub)', whiteSpace: 'nowrap',
             }}>{t.l}</button>
         ))}
@@ -85,7 +86,7 @@ export default function AdminMartOrdersPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {orders.map(o => {
-            const sm = STATUS_META[o.status] ?? { label: o.status, color: '#888', rgb: '136,136,136' }
+            const sm = STATUS_META[o.status] ?? { label: o.status, color: 'var(--k-muted)', rgb: null }
             return (
               <div key={o.id} onClick={() => setSelected(o.id === selected ? null : o.id)}
                 style={{ background: 'var(--k-card)', borderRadius: 14, border: `1.5px solid ${selected === o.id ? 'var(--k-accent)' : 'var(--k-border)'}`, padding: '14px 16px', cursor: 'pointer', transition: 'border-color .15s' }}>
@@ -96,7 +97,7 @@ export default function AdminMartOrdersPage() {
                         <p style={{ fontSize: 10, color: 'var(--k-muted)' }}>{fmtDate(o.created_at)}</p>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <span style={{ display: 'block', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 8, background: `rgba(${sm.rgb},0.12)`, color: sm.color, marginBottom: 4 }}>{sm.label}</span>
+                        <span style={{ display: 'block', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 8, background: sm.rgb ? `rgba(${sm.rgb},0.12)` : 'var(--k-border)', color: sm.color, marginBottom: 4 }}>{sm.label}</span>
                         <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--k-accent)' }}>{fmtRp(o.total)}</p>
                       </div>
                     </div>
@@ -105,7 +106,7 @@ export default function AdminMartOrdersPage() {
                       <div style={{ marginTop: 12, borderTop: '1px solid var(--k-border)', paddingTop: 12 }}>
                         {o.items?.map(item => (
                           <div key={item.id} style={{ display: 'flex', gap: 8, marginBottom: 6 }}>
-                            <div style={{ width: 36, height: 36, borderRadius: 6, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+                            <div style={{ width: 36, height: 36, borderRadius: 6, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                               {item.product_image
                                 ? <img src={`${STORAGE}/${item.product_image}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                 : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>🛍️</div>
@@ -129,7 +130,7 @@ export default function AdminMartOrdersPage() {
                           <div style={{ background: 'var(--k-card2)', borderRadius: 8, padding: '8px 10px', fontSize: 11, color: 'var(--k-sub)', marginBottom: 8, display: 'flex', gap: 14 }}>
                             <span>Subtotal: <b>{fmtRp(o.subtotal)}</b></span>
                             <span>Komisi ({o.commission_rate}%): <b style={{ color: 'var(--k-warn)' }}>-{fmtRp(o.platform_commission)}</b></span>
-                            <span>Income seller: <b style={{ color: '#22C55E' }}>{fmtRp(o.seller_income)}</b></span>
+                            <span>Income seller: <b style={{ color: 'var(--k-accent)' }}>{fmtRp(o.seller_income)}</b></span>
                           </div>
                         )}
 

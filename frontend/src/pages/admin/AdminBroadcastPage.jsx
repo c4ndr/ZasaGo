@@ -119,7 +119,7 @@ export default function AdminBroadcastPage() {
 
           <button type="submit" disabled={loading || !title.trim() || !body.trim()} style={{
             padding: '14px', borderRadius: 14, border: 'none',
-            background: loading ? '#9CA3AF' : 'var(--k-accent)',
+            background: loading ? 'var(--k-muted)' : 'var(--k-accent)',
             color: '#fff', fontSize: 15, fontWeight: 800,
             cursor: loading ? 'default' : 'pointer', marginTop: 4,
           }}>

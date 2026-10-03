@@ -15,11 +15,12 @@ const MODULE_META = {
   zasaride: { label: 'ZasaRide',  color: SVC.zasaride.fg, rgb: SVC.zasaride.rgb },
 }
 
+// rgb dipasangkan ke var(--k-*-rgb) (bukan triple literal) supaya bg alpha-blend ikut reaktif dark mode
 const STATUS_META = {
-  pending:   { label: 'Menunggu',  color: 'var(--k-warn)',    rgb: '184,134,11' },
-  reviewing: { label: 'Ditinjau',  color: 'var(--k-primary)', rgb: '40,55,75' },
-  resolved:  { label: 'Selesai',   color: 'var(--k-accent)',  rgb: '46,125,91' },
-  rejected:  { label: 'Ditolak',   color: 'var(--k-danger)',  rgb: '192,67,92' },
+  pending:   { label: 'Menunggu',  color: 'var(--k-warn)',    rgb: 'var(--k-warn-rgb)' },
+  reviewing: { label: 'Ditinjau',  color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  resolved:  { label: 'Selesai',   color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)' },
+  rejected:  { label: 'Ditolak',   color: 'var(--k-danger)',  rgb: 'var(--k-danger-rgb)' },
 }
 
 const STATUS_TABS = [
