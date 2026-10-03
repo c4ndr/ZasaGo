@@ -50,6 +50,7 @@ const NAV_GROUPS = [
       { to: '/admin/vouchers',   emoji: '🎟', label: 'Voucher Diskon' },
       { to: '/admin/broadcast',  emoji: '🔔', label: 'Broadcast Notif'},
       { to: '/admin/modules',    emoji: '🧩', label: 'Modul Layanan'  },
+      { to: '/admin/service-interest', emoji: '📊', label: 'Minat Layanan' },
       { to: '/admin/settings',   emoji: '⚙️', label: 'Pengaturan'    },
       { to: '/admin/audit-logs', emoji: '📋', label: 'Log Audit'      },
     ],

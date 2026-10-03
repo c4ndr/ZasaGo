@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderPhotoController;
 use App\Http\Controllers\Api\ComplaintController;
 use App\Http\Controllers\Api\Admin\ComplaintController as AdminComplaintController;
+use App\Http\Controllers\Api\ServiceInterestController;
+use App\Http\Controllers\Api\Admin\ServiceInterestController as AdminServiceInterestController;
 use App\Http\Controllers\Api\JastipController;
 use App\Http\Controllers\Api\Mitra\OnboardingController as MitraOnboardingController;
 use App\Http\Controllers\Api\Mitra\OrderController as MitraOrderController;
@@ -130,7 +132,7 @@ Route::get('app-info', function () {
     }
 
     // Feature flags — satu query untuk semua modul
-    $featureKeys = ['feature_zasago', 'feature_zasafood', 'feature_zasamart', 'feature_zasahome', 'feature_zasaride', 'feature_zasaserv'];
+    $featureKeys = ['feature_zasago', 'feature_zasafood', 'feature_zasamart', 'feature_zasahome', 'feature_zasaride', 'feature_zasaserv', 'feature_jastip', 'feature_kirim_barang'];
     $featureRows = \App\Models\AdminSetting::whereIn('key', $featureKeys)->get()->keyBy('key');
     $features = [];
     foreach ($featureKeys as $k) {
@@ -223,6 +225,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('{id}', [ComplaintController::class, 'show']);
         Route::post('/', [ComplaintController::class, 'store']);
     });
+
+    // Polling minat pelanggan thd layanan yang masih nonaktif
+    Route::post('service-interest', [ServiceInterestController::class, 'store']);
 
     // Chat in-app
     Route::prefix('chat')->group(function () {
@@ -329,6 +334,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::post('{id}/resolve', [AdminComplaintController::class, 'resolve']);
             Route::post('{id}/reject', [AdminComplaintController::class, 'reject']);
         });
+
+        Route::get('service-interest', [AdminServiceInterestController::class, 'index']);
 
         Route::get('dashboard', [AdminDashboardController::class, 'index']);
 

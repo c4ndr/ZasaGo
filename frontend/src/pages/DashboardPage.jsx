@@ -20,6 +20,7 @@ import BottomSheet from '../components/shared/BottomSheet'
 import ListTile from '../components/shared/ListTile'
 import { ServiceHeroCard, ServiceCompactCard } from '../components/shared/ServiceHeroCard'
 import ServiceIconLink from '../components/shared/ServiceIconLink'
+import InterestPollSheet from '../components/shared/InterestPollSheet'
 
 const ROLE_LABELS = {
   pelanggan: 'Pelanggan', mitra_motor: 'Mitra Motor',
@@ -67,7 +68,7 @@ export default function DashboardPage() {
   const [bannerIdx, setBannerIdx] = useState(0)
   const [promos, setPromos] = useState(DEFAULT_BANNERS)
   const [showAllSheet, setShowAllSheet] = useState(false)
-  const [toast, setToast] = useState(null)
+  const [pollService, setPollService] = useState(null) // { key, label } | null -- sheet minat layanan nonaktif
   const [searchQuery, setSearchQuery] = useState('')
   const touchStartX = useRef(null)
   const { count: notifCount } = useNotifCount()
@@ -121,16 +122,7 @@ export default function DashboardPage() {
     return () => clearInterval(t)
   }, [promos.length])
 
-  // Toast "segera hadir" auto-dismiss
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 2000)
-    return () => clearTimeout(t)
-  }, [toast])
-
   if (user?.role === 'admin') return null
-
-  const showSoon = (name) => setToast(`${name} — segera hadir`)
 
   const handleSearchSubmit = (e) => {
     e.preventDefault()
@@ -293,19 +285,19 @@ export default function DashboardPage() {
                   to="/mart" illustration="/illustrations/zasashop.svg" ctaLabel="Belanja"
                   title="ZasaShop" description="Belanja kebutuhan harian, diantar ke rumah"
                   bg={SVC.zasashop.bg} fg={SVC.zasashop.fg} decor={SVC.zasashop.decor}
-                  disabled={feat.zasamart === false} onDisabledClick={() => showSoon('ZasaShop')}
+                  disabled={feat.zasamart === false} onDisabledClick={() => setPollService({ key: 'zasashop', label: 'ZasaShop' })}
                 />
                 <ServiceCompactCard
                   to="/ride" illustration="/illustrations/zasaride.svg"
                   title="ZasaRide" description="Antar jemput aman"
                   bg={SVC.zasaride.bg} fg={SVC.zasaride.fg} decor={SVC.zasaride.decor}
-                  disabled={feat.zasaride !== true} onDisabledClick={() => showSoon('ZasaRide')}
+                  disabled={feat.zasaride !== true} onDisabledClick={() => setPollService({ key: 'zasaride', label: 'ZasaRide' })}
                 />
                 <ServiceCompactCard
                   to="/food" illustration="/illustrations/zasafood.svg"
                   title="ZasaFood" description="Makanan & minuman"
                   bg={SVC.zasafood.bg} fg={SVC.zasafood.fg} decor={SVC.zasafood.decor}
-                  disabled={feat.zasafood === false} onDisabledClick={() => showSoon('ZasaFood')}
+                  disabled={feat.zasafood === false} onDisabledClick={() => setPollService({ key: 'zasafood', label: 'ZasaFood' })}
                 />
               </div>
             </div>
@@ -314,14 +306,17 @@ export default function DashboardPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <SectionTitle size={16}>Layanan Lainnya</SectionTitle>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
-                <ServiceIconLink to="/orders/create" illustration="/illustrations/kirim_barang.svg" label="Kirim Barang" />
                 <ServiceIconLink
-                  to={feat.zasago !== false ? '/jastip' : null} illustration="/illustrations/jastip.svg" label="Jastip"
-                  disabled={feat.zasago === false} onClick={() => showSoon('Jastip')}
+                  to={feat.kirim_barang !== false ? '/orders/create' : null} illustration="/illustrations/kirim_barang.svg" label="Kirim Barang"
+                  disabled={feat.kirim_barang === false} onClick={() => setPollService({ key: 'kirim_barang', label: 'Kirim Barang' })}
+                />
+                <ServiceIconLink
+                  to={feat.jastip !== false ? '/jastip' : null} illustration="/illustrations/jastip.svg" label="Jastip"
+                  disabled={feat.jastip === false} onClick={() => setPollService({ key: 'jastip', label: 'Jastip' })}
                 />
                 <ServiceIconLink
                   to={feat.zasahome !== false ? '/home' : null} illustration="/illustrations/zasahome.svg" label="ZasaHome"
-                  disabled={feat.zasahome === false} onClick={() => showSoon('ZasaHome')}
+                  disabled={feat.zasahome === false} onClick={() => setPollService({ key: 'zasahome', label: 'ZasaHome' })}
                 />
                 <ServiceIconLink illustration="/illustrations/semua.svg" label="Semua" onClick={() => setShowAllSheet(true)} />
               </div>
@@ -413,13 +408,12 @@ export default function DashboardPage() {
         </div>
       </BottomSheet>
 
-      {toast && (
-        <div style={{
-          position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)',
-          background: 'var(--k-text)', color: '#fff', padding: '10px 18px', borderRadius: 14,
-          fontSize: 13, fontWeight: 600, zIndex: 60, boxShadow: 'var(--k-shadow-lg)', whiteSpace: 'nowrap',
-        }}>{toast}</div>
-      )}
+      <InterestPollSheet
+        open={!!pollService}
+        onClose={() => setPollService(null)}
+        serviceKey={pollService?.key}
+        label={pollService?.label}
+      />
 
       <BottomNav />
     </div>

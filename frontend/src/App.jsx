@@ -116,6 +116,7 @@ const AdminMartProductsPage      = lazy_(() => import('./pages/admin/AdminMartPr
 const AdminMartOrdersPage        = lazy_(() => import('./pages/admin/AdminMartOrdersPage'))
 const AdminRideOrdersPage        = lazy_(() => import('./pages/admin/AdminRideOrdersPage'))
 const AdminModulesPage           = lazy_(() => import('./pages/admin/AdminModulesPage'))
+const AdminServiceInterestPage   = lazy_(() => import('./pages/admin/AdminServiceInterestPage'))
 const AdminBroadcastPage         = lazy_(() => import('./pages/admin/AdminBroadcastPage'))
 
 // ZasaHome
@@ -446,6 +447,7 @@ function AppRoutes() {
 
       {/* Admin Modules */}
       <Route path="/admin/modules" element={<AdminRoute><AdminModulesPage /></AdminRoute>} />
+      <Route path="/admin/service-interest" element={<AdminRoute><AdminServiceInterestPage /></AdminRoute>} />
       <Route path="/admin/broadcast" element={<AdminRoute><AdminBroadcastPage /></AdminRoute>} />
 
       {/* Merchant Panel */}
