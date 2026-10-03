@@ -1,158 +1,148 @@
 @import "tailwindcss";
 
 :root {
-  /* ── Backgrounds (soft-UI hangat, tanpa blur) ── */
-  --k-bg:        #F1EBDF;
-  --k-surface:   #FAF6EE;
-  --k-card:      #FAF6EE;
-  --k-card2:     #F3EDE0;
-  --k-input:     #EFE7D6;
+  /* ── Backgrounds (redesign krem+navy, flat) ──── */
+  --k-bg:        #F7F3EC;
+  --k-surface:   #FFFFFF;
+  --k-card:      #FFFFFF;
+  --k-card2:     #FBF8F2;
+  --k-input:     #FFFFFF;
 
   /* ── Borders ────────────────────────────────── */
-  --k-border:    rgba(40,44,60,0.08);
-  --k-border2:   rgba(40,44,60,0.14);
+  --k-border:    #ECE4D8;
+  --k-border2:   #DCD2C0;
 
-  /* ── Neumorphic shadow (hangat, lembut, "tergeletak")
-     Kombinasi [kontak tipis] + [ambient menyebar] bikin
-     kartu kelihatan mengambang; --k-inset-hi menambah
-     garis sorot atas tipis untuk kesan timbul. Dipakai
-     bareng: `box-shadow: var(--k-shadow), var(--k-inset-hi)`. */
-  --k-shadow:    0 2px 4px rgba(60,50,35,0.06), 0 10px 22px -8px rgba(60,50,35,0.16);
-  --k-shadow-lg: 0 4px 10px rgba(60,50,35,0.10), 0 20px 40px -12px rgba(60,50,35,0.22);
-  --k-inset-hi:  inset 0 1px 0 rgba(255,255,255,0.6);
+  /* ── Shadow — flat design: kartu andalkan border 1px,
+     bayangan cuma buat elemen mengambang (bottom nav,
+     kartu promo). --k-inset-hi dinolkan (tidak ada lagi
+     efek emboss/neumorphic di desain baru). ── */
+  --k-shadow:    0 1px 2px rgba(30,42,59,0.05);
+  --k-shadow-lg: 0 8px 24px rgba(30,42,59,0.12);
+  --k-inset-hi:  0 0 #0000;
 
-  /* ── Primary action (navy — tombol utama & bottom nav) */
-  --k-primary:   #28374B;
-  --k-primary2:  #1D2939;
-  --k-primary-bg: rgba(40,55,75,0.08);
+  /* ── Primary action (navy — tombol utama, strip saldo, bottom nav) */
+  --k-primary:   #263650;
+  --k-primary2:  #1A2638;
+  --k-primary-bg: #E9EEF5;
+  /* Dipakai saat primary dipakai sebagai WARNA TEKS/IKON (bukan
+     fill), supaya kontras tetap terjaga saat dark mode — lihat
+     [data-theme="dark"] di bawah. */
+  --k-primary-accent: #263650;
 
   /* ── Accent sukses (dipakai di luar kartu berwarna) ── */
   --k-accent:    #2E7D5B;
   --k-accent2:   #235F45;
-  --k-glow:      rgba(40,55,75,0.15);
+  --k-glow:      rgba(38,54,80,0.15);
 
   /* ── Teks ───────────────────────────────────── */
-  --k-text:      #1E2233;
-  --k-sub:       #5B6472;
-  --k-muted:     #948B7D;
+  --k-text:      #1E2A3B;
+  --k-sub:       #5E6675;
+  --k-muted:     #8E97A3;
 
   /* ── Status ─────────────────────────────────── */
-  --k-danger:    #C0435C;
+  --k-danger:    #E0584A;
   --k-warn:      #B8860B;
   --k-info:      #2A5F82;
 
   /* ── Header dashboard ───────────────────────── */
-  --k-header-bg: #F1EBDF;
+  --k-header-bg: #F7F3EC;
 
   /* ── Palet per layanan — dipakai KONSISTEN di
      seluruh halaman modul terkait (header, kartu,
-     tombol, badge), bukan cuma di grid Dashboard. ── */
-  --k-zasago-bg:   #91C7EA; --k-zasago-fg:   #1B4865;
-  --k-zasafood-bg: #9EDBBB; --k-zasafood-fg: #216146;
-  --k-jastip-bg:   #EFADC6; --k-jastip-fg:   #832C4F;
-  --k-zasashop-bg: #F4B67E; --k-zasashop-fg: #824707;
-  --k-zasahome-bg: #C3A9E8; --k-zasahome-fg: #482E6F;
-  --k-zasaride-bg: #8FD7DB; --k-zasaride-fg: #165659;
-  --k-zasaserv-bg: #E9CF75; --k-zasaserv-fg: #6C520F;
-  --k-wallet-bg:   #E39E5E; --k-wallet-fg:   #623A18;
+     tombol, badge), bukan cuma di grid Dashboard.
+     bg/fg = kompatibel dengan pemakaian lama (SVC.x.bg/.fg).
+     sub/accent/decor = nuansa tambahan dari kit redesign
+     (judul besar/sub teks/aksen tombol/lingkaran dekor). ── */
+  --k-zasago-bg:   #F6E3C8; --k-zasago-fg:   #5C3A12; --k-zasago-sub:   #6E4A1E; --k-zasago-accent:   #C7843C; --k-zasago-decor:   #FBEFDE;
+  --k-zasafood-bg: #CDEBD7; --k-zasafood-fg: #1F4A36; --k-zasafood-sub: #2F5C47; --k-zasafood-accent: #2C8A55; --k-zasafood-decor: #E3F5E9;
+  --k-jastip-bg:   #FBDCE7; --k-jastip-fg:   #7A1E45; --k-jastip-sub:   #8E3358; --k-jastip-accent:   #E04C84; --k-jastip-decor:   #FDEBF2;
+  --k-zasashop-bg: #F9DCC0; --k-zasashop-fg: #6B3410; --k-zasashop-sub: #7D4318; --k-zasashop-accent: #EE6A24; --k-zasashop-decor: #FCE9D6;
+  --k-zasahome-bg: #E6DCFA; --k-zasahome-fg: #3F2A80; --k-zasahome-sub: #53409A; --k-zasahome-accent: #8E6BDB; --k-zasahome-decor: #F1EBFD;
+  --k-zasaride-bg: #D6E8F7; --k-zasaride-fg: #1B3F63; --k-zasaride-sub: #2E5378; --k-zasaride-accent: #2F6FA8; --k-zasaride-decor: #E8F2FB;
+  /* zasaserv & wallet tidak ada di kit redesign — diekstrapolasi
+     pakai formula warna yang sama (pastel + judul gelap + aksen). */
+  --k-zasaserv-bg: #F3E6B8; --k-zasaserv-fg: #6B4F12; --k-zasaserv-sub: #7D5E1C; --k-zasaserv-accent: #C79A2E; --k-zasaserv-decor: #FAF1D6;
+  --k-wallet-bg:   #F3D9A8; --k-wallet-fg:   #6B4312; --k-wallet-sub:   #7D5420; --k-wallet-accent:   #C2791E; --k-wallet-decor:   #FAEBD0;
 
   /* ── Versi "r,g,b" polos dari token di atas, khusus
      buat dipakai di dalam rgba(var(--k-x-rgb),alpha) —
      supaya shadow/glow warna ikut berubah pas dark mode,
      bukan kebawa gelap terus kayak sebelumnya. ── */
-  --k-primary-rgb: 40,55,75;
+  --k-primary-rgb: 38,54,80;
+  --k-primary-accent-rgb: 38,54,80;
   --k-accent-rgb:  46,125,91;
-  --k-danger-rgb:  192,67,92;
+  --k-danger-rgb:  224,88,74;
   --k-warn-rgb:    184,134,11;
   --k-info-rgb:    42,95,130;
-  --k-zasago-rgb:   27,72,101;
-  --k-zasafood-rgb: 33,97,70;
-  --k-jastip-rgb:   131,44,79;
-  --k-zasashop-rgb: 130,71,7;
-  --k-zasahome-rgb: 72,46,111;
-  --k-zasaride-rgb: 22,86,89;
-  --k-zasaserv-rgb: 108,82,15;
-  --k-wallet-rgb:   98,58,24;
+  --k-zasago-rgb:   92,58,18;
+  --k-zasafood-rgb: 31,74,54;
+  --k-jastip-rgb:   122,30,69;
+  --k-zasashop-rgb: 107,52,16;
+  --k-zasahome-rgb: 63,42,128;
+  --k-zasaride-rgb: 27,63,99;
+  --k-zasaserv-rgb: 107,79,18;
+  --k-wallet-rgb:   107,67,18;
 }
 
-/* ── Dark theme (langit malam berbintang) ──────── */
+/* ── Dark theme (spek Langkah 3.13 kit redesign — flat,
+   bukan starfield lagi, biar satu bahasa desain dgn light) ── */
 [data-theme="dark"] {
-  /* Starfield: 22 titik bintang (ukuran & opasitas
-     acak) di atas gradient biru malam yang dalam.
-     Dipasang di --k-bg supaya otomatis muncul di
-     html/body/#root (semua pakai `background: var(--k-bg)`). */
-  --k-bg:
-    radial-gradient(1.6px 1.6px at 7% 15%, rgba(255,255,255,0.9), transparent 100%),
-    radial-gradient(1px 1px at 15% 45%, rgba(255,255,255,0.55), transparent 100%),
-    radial-gradient(1.3px 1.3px at 24% 8%, rgba(255,255,255,0.8), transparent 100%),
-    radial-gradient(1px 1px at 33% 62%, rgba(255,255,255,0.45), transparent 100%),
-    radial-gradient(1.8px 1.8px at 42% 30%, rgba(255,255,255,0.95), transparent 100%),
-    radial-gradient(1px 1px at 51% 75%, rgba(255,255,255,0.5), transparent 100%),
-    radial-gradient(1.2px 1.2px at 60% 18%, rgba(255,255,255,0.7), transparent 100%),
-    radial-gradient(1px 1px at 68% 50%, rgba(255,255,255,0.4), transparent 100%),
-    radial-gradient(1.6px 1.6px at 77% 12%, rgba(255,255,255,0.85), transparent 100%),
-    radial-gradient(1px 1px at 85% 40%, rgba(255,255,255,0.55), transparent 100%),
-    radial-gradient(1.3px 1.3px at 92% 65%, rgba(255,255,255,0.75), transparent 100%),
-    radial-gradient(1px 1px at 12% 82%, rgba(255,255,255,0.5), transparent 100%),
-    radial-gradient(1.5px 1.5px at 29% 90%, rgba(255,255,255,0.7), transparent 100%),
-    radial-gradient(1px 1px at 46% 95%, rgba(255,255,255,0.4), transparent 100%),
-    radial-gradient(1.2px 1.2px at 55% 5%, rgba(255,255,255,0.6), transparent 100%),
-    radial-gradient(1px 1px at 64% 88%, rgba(255,255,255,0.45), transparent 100%),
-    radial-gradient(1.7px 1.7px at 73% 72%, rgba(255,255,255,0.9), transparent 100%),
-    radial-gradient(1px 1px at 81% 85%, rgba(255,255,255,0.5), transparent 100%),
-    radial-gradient(1.3px 1.3px at 90% 22%, rgba(255,255,255,0.65), transparent 100%),
-    radial-gradient(1px 1px at 5% 60%, rgba(255,255,255,0.4), transparent 100%),
-    radial-gradient(1.4px 1.4px at 38% 40%, rgba(255,255,255,0.6), transparent 100%),
-    radial-gradient(1px 1px at 95% 50%, rgba(255,255,255,0.45), transparent 100%),
-    linear-gradient(160deg, #070914 0%, #0F1730 45%, #171B3A 100%);
-  --k-surface:   #1B2138;
-  --k-card:      #1B2138;
-  --k-card2:     #212945;
-  --k-input:     #232C4A;
-  --k-border:    rgba(255,255,255,0.08);
-  --k-border2:   rgba(255,255,255,0.14);
-  --k-shadow:    0 2px 4px rgba(0,0,0,0.3), 0 12px 26px -8px rgba(0,0,0,0.45);
-  --k-shadow-lg: 0 4px 10px rgba(0,0,0,0.35), 0 22px 44px -12px rgba(0,0,0,0.55);
-  --k-inset-hi:  inset 0 1px 0 rgba(255,255,255,0.06);
-  --k-primary:   #4A6280;
-  --k-primary2:  #3A4E68;
-  --k-primary-bg: rgba(120,150,180,0.12);
+  --k-bg:        #141A24;
+  --k-surface:   #1E2633;
+  --k-card:      #1E2633;
+  --k-card2:     #242E3D;
+  --k-input:     #232C3C;
+  --k-border:    #2C3546;
+  --k-border2:   #3A4458;
+  --k-shadow:    0 1px 2px rgba(0,0,0,0.3);
+  --k-shadow-lg: 0 8px 24px rgba(0,0,0,0.45);
+  --k-inset-hi:  0 0 #0000;
+  /* Primary TETAP navy (dipakai sebagai fill: strip saldo,
+     tombol utama) — teks di atasnya putih jadi kontras tetap
+     aman. Untuk pemakaian sebagai WARNA TEKS/IKON, komponen
+     harus pakai --k-primary-accent (terang) bukan --k-primary. */
+  --k-primary:   #263650;
+  --k-primary2:  #1A2638;
+  --k-primary-bg: rgba(157,184,224,0.16);
+  --k-primary-accent: #9DB8E0;
   --k-accent:    #4FAE82;
   --k-accent2:   #3D8A67;
-  --k-glow:      rgba(120,150,180,0.2);
-  --k-text:      #F1ECE3;
-  --k-sub:       #B7AD9E;
-  --k-muted:     #8A7F70;
-  --k-danger:    #E17690;
+  --k-glow:      rgba(157,184,224,0.2);
+  --k-text:      #F3F0EA;
+  --k-sub:       #A9B0BC;
+  --k-muted:     #7B8392;
+  --k-danger:    #F0836F;
   --k-warn:      #E0B84A;
   --k-info:      #6FA8CE;
-  --k-header-bg: #0F1730;
+  --k-header-bg: #141A24;
 
-  /* Palet servis versi gelap — tint gelap dari hue yang sama */
-  --k-zasago-bg:   #234255; --k-zasago-fg:   #9CC9E8;
-  --k-zasafood-bg: #223B2E; --k-zasafood-fg: #9BD9B9;
-  --k-jastip-bg:   #3F2530; --k-jastip-fg:   #F0A8C0;
-  --k-zasashop-bg: #3E2C1A; --k-zasashop-fg: #F0BE8A;
-  --k-zasahome-bg: #302640; --k-zasahome-fg: #CBB0E8;
-  --k-zasaride-bg: #1E3A3B; --k-zasaride-fg: #9BD8DA;
-  --k-zasaserv-bg: #3A311A; --k-zasaserv-fg: #E4CC80;
-  --k-wallet-bg:   #3E2A18; --k-wallet-fg:   #E0AD79;
+  /* Palet servis versi gelap — hue sama dgn light, diredupkan
+     ~20% + fg dicerahkan biar tetap kebaca di atas surface gelap. */
+  --k-zasago-bg:   #3A2A14; --k-zasago-fg:   #E8B878; --k-zasago-sub:   #C79A5C; --k-zasago-accent:   #D99A4E; --k-zasago-decor:   #4A3A20;
+  --k-zasafood-bg: #1E3326; --k-zasafood-fg: #8FD6A8; --k-zasafood-sub: #6FAE88; --k-zasafood-accent: #4FAE82; --k-zasafood-decor: #28402F;
+  --k-jastip-bg:   #3A1F2A; --k-jastip-fg:   #F09DC0; --k-jastip-sub:   #D080A4; --k-jastip-accent:   #E868A0; --k-jastip-decor:   #4A2838;
+  --k-zasashop-bg: #3D2A1A; --k-zasashop-fg: #F0B98A; --k-zasashop-sub: #D0986A; --k-zasashop-accent: #EE8244; --k-zasashop-decor: #4D3622;
+  --k-zasahome-bg: #2B2040; --k-zasahome-fg: #C3A8EC; --k-zasahome-sub: #A488C8; --k-zasahome-accent: #9E7EE8; --k-zasahome-decor: #382A52;
+  --k-zasaride-bg: #1C2E3D; --k-zasaride-fg: #8FC4EC; --k-zasaride-sub: #6FA0C8; --k-zasaride-accent: #4F8FC8; --k-zasaride-decor: #253B4D;
+  --k-zasaserv-bg: #3A2E10; --k-zasaserv-fg: #E8CC7A; --k-zasaserv-sub: #C8AC5E; --k-zasaserv-accent: #D9B64A; --k-zasaserv-decor: #4A3C16;
+  --k-wallet-bg:   #3A2810; --k-wallet-fg:   #F0A868; --k-wallet-sub:   #D0885C; --k-wallet-accent:   #E0923A; --k-wallet-decor:   #4A3418;
 
   /* ── Versi rgb polos untuk dark mode — dipasangkan
      dengan warna fg yang lebih terang di atas. ── */
-  --k-primary-rgb: 74,98,128;
+  --k-primary-rgb: 38,54,80;
+  --k-primary-accent-rgb: 157,184,224;
   --k-accent-rgb:  79,174,130;
-  --k-danger-rgb:  225,118,144;
+  --k-danger-rgb:  240,131,111;
   --k-warn-rgb:    224,184,74;
   --k-info-rgb:    111,168,206;
-  --k-zasago-rgb:   156,201,232;
-  --k-zasafood-rgb: 155,217,185;
-  --k-jastip-rgb:   240,168,192;
-  --k-zasashop-rgb: 240,190,138;
-  --k-zasahome-rgb: 203,176,232;
-  --k-zasaride-rgb: 155,216,218;
-  --k-zasaserv-rgb: 228,204,128;
-  --k-wallet-rgb:   224,173,121;
+  --k-zasago-rgb:   232,184,120;
+  --k-zasafood-rgb: 143,214,168;
+  --k-jastip-rgb:   240,157,192;
+  --k-zasashop-rgb: 240,185,138;
+  --k-zasahome-rgb: 195,168,236;
+  --k-zasaride-rgb: 143,196,236;
+  --k-zasaserv-rgb: 232,204,122;
+  --k-wallet-rgb:   240,168,104;
 }
 
 /* ── Tema dark neumorphic — KHUSUS halaman utama pelanggan
@@ -219,19 +209,11 @@ html {
   height: 100%;
 }
 
-/* ── Judul: emboss tipis biar kerasa timbul ──── */
-h1, h2, h3 {
-  text-shadow: -0.5px -0.5px 0 rgba(255,255,255,0.5), 0.5px 1.5px 2px rgba(60,50,35,0.15);
-}
-[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3 {
-  text-shadow: -0.5px -0.5px 0 rgba(255,255,255,0.05), 0.5px 1.5px 2px rgba(0,0,0,0.4);
-}
-
 body {
   background: var(--k-bg);
   background-attachment: fixed;
   color: var(--k-text);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
@@ -381,9 +363,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 }
 .badge-green  { background: rgba(46,125,91,0.12);  color: #2E7D5B; }
 .badge-yellow { background: rgba(184,134,11,0.12); color: #B8860B; }
-.badge-red    { background: rgba(192,67,92,0.12);  color: #C0435C; }
+.badge-red    { background: rgba(224,88,74,0.12);  color: #E0584A; }
 .badge-blue   { background: rgba(42,95,130,0.12);  color: #2A5F82; }
-.badge-gray   { background: rgba(91,100,114,0.10); color: #5B6472; }
+.badge-gray   { background: rgba(94,102,117,0.10); color: #5E6675; }
 
 /* ── Utility ─────────────────────────────────── */
 .bg-k-bg      { background-color: var(--k-bg); }
