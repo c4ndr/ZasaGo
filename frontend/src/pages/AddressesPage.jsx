@@ -4,12 +4,13 @@ import api from '../services/api'
 import useAddresses from '../hooks/useAddresses'
 import LocationSearch from '../components/LocationSearch'
 import { getPosition } from '../utils/geo'
+import PageHeader from '../components/shared/PageHeader'
 
 const LABELS = ['Rumah', 'Kantor', 'Lainnya']
 const LABEL_COLOR = {
   Rumah:   { bg: 'rgba(var(--k-info-rgb),0.12)',   color: 'var(--k-info)' },
   Kantor:  { bg: 'rgba(var(--k-accent-rgb),0.12)',   color: 'var(--k-accent)' },
-  Lainnya: { bg: 'rgba(148,139,125,0.15)', color: 'var(--k-muted)' },
+  Lainnya: { bg: 'rgba(142,151,163,0.15)', color: 'var(--k-muted)' },
 }
 const LABEL_EMOJI = { Rumah: '🏠', Kantor: '🏢', Lainnya: '📌' }
 
@@ -248,21 +249,16 @@ export default function AddressesPage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
-      {/* Header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 12,
-        padding: '14px 16px', background: 'var(--k-surface)',
-        borderBottom: '1px solid var(--k-border)',
-        position: 'sticky', top: 0, zIndex: 10,
-      }}>
-        <button onClick={() => navigate(fromCheckout ? -1 : '/profile')}
-          style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)' }}>Alamat Saya</p>
-        <button onClick={openAdd}
-          style={{ marginLeft: 'auto', padding: '7px 14px', borderRadius: 10, border: 'none', background: 'var(--k-primary)', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
-          ➕ Tambah
-        </button>
-      </div>
+      <PageHeader
+        onBack={() => navigate(fromCheckout ? -1 : '/profile')}
+        title="Alamat Saya"
+        right={
+          <button onClick={openAdd}
+            style={{ padding: '7px 14px', borderRadius: 10, border: 'none', background: 'var(--k-primary)', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            + Tambah
+          </button>
+        }
+      />
 
       <div style={{ padding: '16px' }}>
         {loading && (

@@ -8,7 +8,7 @@ import { useTheme } from '../hooks/useTheme'
 import { isNative } from '../utils/nativePlatform'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { compressImage } from '../utils/compressImage'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 // ── Baris notifikasi yang bisa diklik ────────────────────────────────────────
 function NotifRow() {
@@ -76,9 +76,9 @@ function NotifRow() {
 }
 
 const ROLE_LABEL = {
-  pelanggan:   { label: 'Pelanggan',   color: '#00C896', bg: 'rgba(0,200,150,0.12)'   },
-  mitra_motor: { label: 'Mitra Motor', color: '#63B3ED', bg: 'rgba(99,179,237,0.12)'  },
-  mitra_mobil: { label: 'Mitra Mobil', color: '#63B3ED', bg: 'rgba(99,179,237,0.12)'  },
+  pelanggan:   { label: 'Pelanggan',   color: 'var(--k-accent)', bg: 'rgba(var(--k-accent-rgb),0.12)' },
+  mitra_motor: { label: 'Mitra Motor', color: 'var(--k-info)',   bg: 'rgba(var(--k-info-rgb),0.12)'   },
+  mitra_mobil: { label: 'Mitra Mobil', color: 'var(--k-info)',   bg: 'rgba(var(--k-info-rgb),0.12)'   },
 }
 
 const SERVICE_OPTIONS = [
@@ -180,9 +180,8 @@ export default function ProfilePage() {
   const [showConfPass,    setShowConfPass]    = useState(false)
 
   const { theme, toggle: toggleTheme, isDark } = useTheme()
-  const roleInfo = ROLE_LABEL[user?.role] ?? { label: user?.role, color: '#A0A0BC', bg: 'rgba(160,160,188,0.1)' }
+  const roleInfo = ROLE_LABEL[user?.role] ?? { label: user?.role, color: 'var(--k-muted)', bg: 'rgba(142,151,163,0.1)' }
   const isMitra  = user?.role?.startsWith('mitra')
-  const neu = !isMitra && isDark // dark neumorphic teal — cuma pelanggan + mode gelap
 
   // ── Preferensi jenis layanan mitra ────────────────────────────────────────
   const [savingService, setSavingService] = useState(null) // key layanan yang sedang diproses
@@ -341,7 +340,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className={neu ? 'zq-neu' : ''} style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
+    <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
       {/* Header */}
@@ -366,10 +365,8 @@ export default function ProfilePage() {
           {user?.name}
         </h2>
         <span style={{
-          padding: neu ? '4px 13px' : '5px 14px', borderRadius: 100, fontSize: 12, fontWeight: 700,
-          background: neu ? 'transparent' : roleInfo.bg,
-          border: neu ? '1.5px solid #4ECDC4' : 'none',
-          color: neu ? '#4ECDC4' : roleInfo.color,
+          padding: '5px 14px', borderRadius: 100, fontSize: 12, fontWeight: 700,
+          background: roleInfo.bg, border: 'none', color: roleInfo.color,
         }}>
           {roleInfo.label}
         </span>
@@ -403,7 +400,7 @@ export default function ProfilePage() {
                 <p style={{ fontSize: 13, color: 'var(--k-muted)' }}>{row.label}</p>
                 {row.badge ? (
                   <span style={{ padding: '3px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700,
-                    background: row.value === 'active' ? 'rgba(0,200,150,0.1)' : 'rgba(245,101,101,0.1)',
+                    background: row.value === 'active' ? 'rgba(var(--k-accent-rgb),0.1)' : 'rgba(var(--k-danger-rgb),0.1)',
                     color: row.value === 'active' ? 'var(--k-accent)' : 'var(--k-danger)' }}>
                     {row.value === 'active' ? 'Aktif' : row.value}
                   </span>
@@ -526,27 +523,26 @@ export default function ProfilePage() {
           background: SVC.wallet.bg, border: 'none', borderRadius: 20,
           padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           cursor: 'pointer', textAlign: 'left', width: '100%',
-          position: 'relative', overflow: 'hidden', boxShadow: neu ? 'var(--k-shadow)' : svcShadow(SVC.wallet.rgb),
+          position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb),
         }}>
-          {!neu && <Gloss />}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
-              width: 42, height: 42, borderRadius: neu ? 15 : 13,
-              background: neu ? 'linear-gradient(145deg, #232a42, #171c2b)' : 'var(--k-surface)',
+              width: 42, height: 42, borderRadius: 13,
+              background: 'var(--k-surface)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20,
-              boxShadow: neu ? 'var(--k-shadow-sm)' : `0 3px 8px rgba(${SVC.wallet.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.wallet.rgb},0.4)`,
+              boxShadow: `0 3px 8px rgba(${SVC.wallet.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.wallet.rgb},0.4)`,
             }}>💳</div>
             <div>
-              <p style={{ fontSize: 13, fontWeight: 700, color: neu ? 'var(--k-sub)' : SVC.wallet.fg, opacity: neu ? 1 : 0.8, marginBottom: 2 }}>Saldo Wallet</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: SVC.wallet.fg, opacity: 0.8, marginBottom: 2 }}>Saldo Wallet</p>
               <p style={{
                 fontSize: 18, fontWeight: 900, color: SVC.wallet.fg,
-                textShadow: neu ? 'none' : '-1px -1px 0 rgba(255,255,255,0.4), 1px 2px 2px rgba(120,70,20,0.3)',
+                textShadow: '-1px -1px 0 rgba(255,255,255,0.4), 1px 2px 2px rgba(120,70,20,0.3)',
               }}>
                 Rp {Number(walletBalance ?? user?.wallet?.balance ?? 0).toLocaleString('id-ID')}
               </p>
             </div>
           </div>
-          <span style={{ position: 'relative', fontSize: 18, color: neu ? 'var(--k-accent)' : SVC.wallet.fg, opacity: neu ? 0.85 : 0.7 }}>›</span>
+          <span style={{ position: 'relative', fontSize: 18, color: SVC.wallet.fg, opacity: 0.7 }}>›</span>
         </button>
 
         {/* Pengaturan */}
@@ -652,7 +648,7 @@ export default function ProfilePage() {
             cursor: 'pointer', textAlign: 'left', width: '100%',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(99,102,241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>🏪</div>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(var(--k-info-rgb),0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>🏪</div>
               <div>
                 <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)', marginBottom: 1 }}>
                   {user?.mart_seller ? 'Toko Saya' : 'Buka Toko'}
@@ -673,7 +669,7 @@ export default function ProfilePage() {
           cursor: 'pointer', textAlign: 'left', width: '100%',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(99,102,241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>📍</div>
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(var(--k-info-rgb),0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>📍</div>
             <div>
               <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)', marginBottom: 1 }}>Alamat Saya</p>
               <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Kelola alamat pengiriman tersimpan</p>
@@ -694,8 +690,8 @@ export default function ProfilePage() {
 
         {/* Logout */}
         <button onClick={handleLogout} style={{
-          width: '100%', padding: '16px', borderRadius: 18, border: '1.5px solid rgba(245,101,101,0.3)',
-          background: 'rgba(245,101,101,0.06)', color: 'var(--k-danger)',
+          width: '100%', padding: '16px', borderRadius: 18, border: '1.5px solid rgba(var(--k-danger-rgb),0.3)',
+          background: 'rgba(var(--k-danger-rgb),0.06)', color: 'var(--k-danger)',
           fontWeight: 800, fontSize: 15, cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
         }}>

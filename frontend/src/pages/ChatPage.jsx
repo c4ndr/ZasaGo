@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Link, useParams, useLocation } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { useAuth } from '../context/AuthContext'
 import useChatRoom from '../hooks/useChatRoom'
 import useVoiceCall from '../hooks/useVoiceCall'
 import CallModal from '../components/CallModal'
 import { peekIncomingCall } from '../services/callBuffer'
+import PageHeader from '../components/shared/PageHeader'
 
 function formatTime(d) {
   return new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -237,6 +238,7 @@ export default function ChatPage() {
   const { id: orderId } = useParams()
   const { user }        = useAuth()
   const location        = useLocation()
+  const navigate         = useNavigate()
   const { orderType, backTo } = deriveContext(location.pathname, orderId)
   const otherName = location.state?.otherName ?? peekIncomingCall()?.callerName ?? null
 
@@ -339,51 +341,40 @@ export default function ChatPage() {
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      {/* ── Header ── */}
-      <nav style={{
-        background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)',
-        padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12,
-        position: 'sticky', top: 0, zIndex: 30, flexShrink: 0,
-      }}>
-        <Link to={backTo} style={{
-          width: 36, height: 36, borderRadius: 10,
-          background: 'var(--k-card)', border: '1px solid var(--k-border)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--k-muted)', textDecoration: 'none', fontSize: 18, flexShrink: 0,
-        }}>←</Link>
-
-        {/* Icon chat */}
-        <div style={{
-          width: 38, height: 38, borderRadius: 12, flexShrink: 0,
-          background: 'var(--k-glow)', border: '1px solid rgba(var(--k-accent-rgb),0.25)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18,
-        }}>💬</div>
-
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>
-            Chat Order
-          </p>
-          <p style={{ fontSize: 11, color: 'var(--k-muted)', fontFamily: 'monospace' }}>
-            #{orderId}
-          </p>
-        </div>
-
-        {/* Tombol telepon in-app */}
-        <button
-          onClick={callState === 'idle' ? startCall : endCall}
-          style={{
-            width: 38, height: 38, borderRadius: 12, flexShrink: 0, border: 'none',
-            background: callState !== 'idle'
-              ? 'var(--k-danger)'
-              : 'rgba(var(--k-accent-rgb),0.12)',
-            border: '1px solid ' + (callState !== 'idle' ? 'transparent' : 'rgba(var(--k-accent-rgb),0.25)'),
-            cursor: 'pointer', fontSize: 18,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          {callState !== 'idle' ? '📵' : '📞'}
-        </button>
-      </nav>
+      <div style={{ flexShrink: 0 }}>
+      <PageHeader
+        onBack={() => navigate(backTo)}
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: 12, flexShrink: 0,
+              background: 'var(--k-glow)', border: '1px solid rgba(var(--k-accent-rgb),0.25)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18,
+            }}>💬</div>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>Chat Order</p>
+              <p style={{ fontSize: 11, color: 'var(--k-muted)', fontFamily: 'monospace' }}>#{orderId}</p>
+            </div>
+          </div>
+        }
+        right={
+          <button
+            onClick={callState === 'idle' ? startCall : endCall}
+            style={{
+              width: 38, height: 38, borderRadius: 12, flexShrink: 0,
+              background: callState !== 'idle'
+                ? 'var(--k-danger)'
+                : 'rgba(var(--k-accent-rgb),0.12)',
+              border: '1px solid ' + (callState !== 'idle' ? 'transparent' : 'rgba(var(--k-accent-rgb),0.25)'),
+              cursor: 'pointer', fontSize: 18,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}
+          >
+            {callState !== 'idle' ? '📵' : '📞'}
+          </button>
+        }
+      />
+      </div>
 
       <CallModal
         callState={callState}

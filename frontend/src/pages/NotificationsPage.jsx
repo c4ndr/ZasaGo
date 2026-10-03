@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import PageHeader from '../components/shared/PageHeader'
 
 const TYPE_ICON = {
   order_accepted:      '✅',
@@ -141,30 +142,27 @@ export default function NotificationsPage() {
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
 
-      {/* Header */}
-      <div style={{ background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', padding: '52px 20px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link to="/dashboard" style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--k-card)', border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--k-muted)', textDecoration: 'none', fontSize: 18 }}>←</Link>
-          <div style={{ flex: 1 }}>
-            <h1 style={{ fontSize: 18, fontWeight: 800, color: 'var(--k-text)' }}>
-              Notifikasi
-              {unreadCount > 0 && (
-                <span style={{ marginLeft: 8, background: 'var(--k-accent)', color: '#0C0C16', fontSize: 11, fontWeight: 900, padding: '2px 8px', borderRadius: 100 }}>
-                  {unreadCount}
-                </span>
-              )}
-            </h1>
-          </div>
-          {unreadCount > 0 && (
-            <button onClick={markAllRead} disabled={marking} style={{
-              fontSize: 12, fontWeight: 700, color: 'var(--k-accent)',
-              background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px',
-            }}>
-              {marking ? '...' : 'Tandai semua dibaca'}
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        onBack={() => navigate('/dashboard')}
+        title={
+          <span>
+            Notifikasi
+            {unreadCount > 0 && (
+              <span style={{ marginLeft: 8, background: 'var(--k-accent)', color: '#0C0C16', fontSize: 11, fontWeight: 900, padding: '2px 8px', borderRadius: 100 }}>
+                {unreadCount}
+              </span>
+            )}
+          </span>
+        }
+        right={unreadCount > 0 && (
+          <button onClick={markAllRead} disabled={marking} style={{
+            fontSize: 12, fontWeight: 700, color: 'var(--k-accent)',
+            background: 'none', border: 'none', cursor: 'pointer', padding: '4px 8px', whiteSpace: 'nowrap',
+          }}>
+            {marking ? '...' : 'Tandai semua dibaca'}
+          </button>
+        )}
+      />
 
       <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {loading ? (
