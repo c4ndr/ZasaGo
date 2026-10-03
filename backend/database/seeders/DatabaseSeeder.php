@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             BankAccountSeeder::class,
             ItemCategorySeeder::class,
             FoodSeeder::class,
+            PromoSeeder::class,
         ]);
     }
 }

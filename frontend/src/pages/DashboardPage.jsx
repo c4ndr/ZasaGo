@@ -58,6 +58,46 @@ function formatRp(v) {
   return new Intl.NumberFormat('id-ID').format(Number(v || 0))
 }
 
+const MODULE_LABELS = {
+  zasashop: 'ZasaShop', zasamart: 'ZasaShop', zasaride: 'ZasaRide', zasafood: 'ZasaFood',
+  zasago: 'Kirim Barang/Jastip', jastip: 'Jastip', kirim_barang: 'Kirim Barang',
+  zasahome: 'ZasaHome', zasaserv: 'ZasaServis',
+}
+
+// SOP/aturan main promo -- dirangkai otomatis dari field asli (bukan teks manual admin)
+// supaya selalu sinkron dengan aturan yang benar-benar berlaku di backend (PromoService).
+function promoTerms(b) {
+  const terms = []
+  if (b.audience === 'new_user') {
+    terms.push(`Khusus pengguna baru (daftar dalam ${b.new_user_window_days ?? 30} hari terakhir)`)
+  }
+  if (b.auto_apply) {
+    terms.push('Terpasang otomatis saat checkout, tanpa kode promo')
+  } else if (b.code) {
+    terms.push(`Pakai kode: ${b.code}`)
+  }
+  if (b.discount_type === 'free_shipping') {
+    terms.push(b.max_discount ? `Gratis ongkir hingga Rp ${formatRp(b.max_discount)}` : 'Gratis ongkir tanpa batas')
+  } else if (b.discount_type === 'percent') {
+    terms.push(`Diskon ${b.discount_value}%` + (b.max_discount ? ` (maks. Rp ${formatRp(b.max_discount)})` : ''))
+  } else if (b.discount_type === 'fixed') {
+    terms.push(`Potongan Rp ${formatRp(b.discount_value)}`)
+  }
+  if (b.min_order_amount > 0) {
+    terms.push(`Minimum transaksi Rp ${formatRp(b.min_order_amount)}`)
+  }
+  if (b.max_uses_per_user) {
+    terms.push(`Maksimal ${b.max_uses_per_user}x pemakaian per pengguna`)
+  }
+  if (Array.isArray(b.applicable_modules) && b.applicable_modules.length > 0) {
+    terms.push('Berlaku untuk: ' + b.applicable_modules.map(m => MODULE_LABELS[m] ?? m).join(', '))
+  }
+  if (b.expires_at) {
+    terms.push('Berlaku sampai ' + new Date(b.expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }))
+  }
+  return terms
+}
+
 export default function DashboardPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -69,6 +109,7 @@ export default function DashboardPage() {
   const [promos, setPromos] = useState(DEFAULT_BANNERS)
   const [showAllSheet, setShowAllSheet] = useState(false)
   const [pollService, setPollService] = useState(null) // { key, label } | null -- sheet minat layanan nonaktif
+  const [promoDetail, setPromoDetail] = useState(null) // banner promo tanpa link_url -- tap buka sheet detail + SOP
   const [searchQuery, setSearchQuery] = useState('')
   const touchStartX = useRef(null)
   const { count: notifCount } = useNotifCount()
@@ -343,7 +384,7 @@ export default function DashboardPage() {
                   const badgeBg = isCustom ? 'rgba(255,255,255,0.25)' : (svc?.decor || 'var(--k-zasashop-bg)')
                   const badgeFg = isCustom ? '#fff' : (svc?.fg || 'var(--k-zasashop-fg)')
                   const slideContent = (
-                    <div key={b.id ?? i} style={{
+                    <div style={{
                       display: i === bannerIdx ? 'flex' : 'none',
                       position: 'relative', overflow: 'hidden',
                       background: bgStyle, color: fgColor,
@@ -369,7 +410,11 @@ export default function DashboardPage() {
                   if (b.link_url) {
                     return <a key={b.id ?? i} href={b.link_url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block' }}>{slideContent}</a>
                   }
-                  return slideContent
+                  return (
+                    <div key={b.id ?? i} onClick={() => setPromoDetail(b)} style={{ display: 'block' }}>
+                      {slideContent}
+                    </div>
+                  )
                 })}
               </div>
               {promos.length > 1 && (
@@ -417,6 +462,40 @@ export default function DashboardPage() {
         serviceKey={pollService?.key}
         label={pollService?.label}
       />
+
+      {/* ── Sheet detail promo (banner tanpa link_url) ── */}
+      <BottomSheet open={!!promoDetail} onClose={() => setPromoDetail(null)} title={promoDetail?.title}>
+        {promoDetail && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {(promoDetail.image_data_url || promoDetail.image_path) ? (
+              <img
+                src={promoDetail.image_data_url || `${STORAGE_URL}/${promoDetail.image_path}`}
+                alt="" style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 16 }}
+              />
+            ) : (
+              <div style={{ fontSize: 40, textAlign: 'center' }}>{promoDetail.emoji ?? '🎉'}</div>
+            )}
+            {promoDetail.subtitle && (
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--k-text)' }}>{promoDetail.subtitle}</span>
+            )}
+            {promoDetail.description && (
+              <span style={{ fontSize: 13, color: 'var(--k-sub)', lineHeight: 1.5 }}>{promoDetail.description}</span>
+            )}
+            {promoTerms(promoDetail).length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--k-sub)', textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                  Syarat &amp; Ketentuan
+                </span>
+                <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {promoTerms(promoDetail).map((t, idx) => (
+                    <li key={idx} style={{ fontSize: 13, color: 'var(--k-text)', lineHeight: 1.4 }}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </BottomSheet>
 
       <BottomNav />
     </div>
