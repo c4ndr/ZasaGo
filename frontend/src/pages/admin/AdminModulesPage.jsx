@@ -114,7 +114,7 @@ export default function AdminModulesPage() {
       <div style={{ maxWidth: 640 }}>
         {/* Info banner */}
         <div style={{
-          background: 'rgba(99,179,237,0.06)', border: '1px solid rgba(99,179,237,0.2)',
+          background: 'rgba(var(--k-info-rgb),0.06)', border: '1px solid rgba(var(--k-info-rgb),0.2)',
           borderRadius: 14, padding: '14px 16px', marginBottom: 20,
           display: 'flex', gap: 12, alignItems: 'flex-start',
         }}>

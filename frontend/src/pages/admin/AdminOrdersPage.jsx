@@ -3,6 +3,12 @@ import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
 import { SVC } from '../../utils/svcTheme'
 
+/* Catatan: warna di sini dipakai lewat alpha-blend dinamis `rgba(${rgb},0.1)`
+   di atas var(--k-card)/var(--k-surface) yang reaktif tema, bukan pasangan
+   bg/fg statis seperti registry statusTones.js — jadi harus tetap warna
+   medium-brightness yang kebaca di light MAUPUN dark mode, tidak bisa diganti
+   warna fg gelap dari registry (itu dirancang khusus di atas bg pastelnya
+   sendiri). Sama seperti pola di OrdersPage.jsx (consumer). */
 const STATUS_COLOR = {
   pending:     { color: 'var(--k-warn)',    rgb: '184,134,11' },
   accepted:    { color: '#63B3ED',          rgb: '99,179,237' },

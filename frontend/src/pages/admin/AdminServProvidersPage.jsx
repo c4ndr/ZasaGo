@@ -6,9 +6,9 @@ function fmtDate(d) { return d ? new Date(d).toLocaleString('id-ID', { day: 'num
 function fmtRp(v)   { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
 const STATUS_META = {
-  pending:   { label: 'Pending',   color: '#F59E0B', bg: 'rgba(245,158,11,0.12)'  },
-  active:    { label: 'Aktif',     color: '#059669', bg: 'rgba(5,150,105,0.12)'   },
-  suspended: { label: 'Suspended', color: '#EF4444', bg: 'rgba(239,68,68,0.12)'  },
+  pending:   { label: 'Pending',   color: 'var(--k-warn)',   rgb: '184,134,11', bg: 'rgba(var(--k-warn-rgb),0.12)'   },
+  active:    { label: 'Aktif',     color: 'var(--k-accent)', rgb: '46,125,91',  bg: 'rgba(var(--k-accent-rgb),0.12)' },
+  suspended: { label: 'Suspended', color: 'var(--k-danger)', rgb: '224,88,74',  bg: 'rgba(var(--k-danger-rgb),0.12)' },
 }
 
 const CATEGORIES = {
@@ -22,19 +22,26 @@ const CATEGORIES = {
   lainnya:    { label: 'Lainnya',     emoji: '🛠️' },
 }
 
+/* Samakan dengan SKILL_META di AdminServProviderReviewPage.jsx (sibling page,
+   tangga skill yang sama) — sebelumnya dua halaman ini punya warna berbeda
+   untuk makna level yang identik. */
 const SKILL_META = {
-  pemula:        { label: 'Pemula',        color: '#94A3B8' },
-  terlatih:      { label: 'Terlatih',      color: '#22C55E' },
-  berpengalaman: { label: 'Berpengalaman', color: '#3B82F6' },
-  profesional:   { label: 'Profesional',   color: '#8B5CF6' },
-  master:        { label: 'Master',        color: '#F59E0B' },
+  pemula:        { label: 'Pemula',        color: '#94A3B8',            rgb: '148,163,184' },
+  terlatih:      { label: 'Terlatih',      color: '#22C55E',            rgb: '34,197,94'   },
+  berpengalaman: { label: 'Berpengalaman', color: 'var(--k-primary)',   rgb: '40,55,75'    },
+  profesional:   { label: 'Profesional',   color: 'var(--k-primary2)', rgb: '29,41,57'    },
+  master:        { label: 'Master',        color: 'var(--k-warn)',      rgb: '184,134,11'  },
 }
 
+/* Catatan: warna tab di bawah dipakai lewat alpha-blend dinamis
+   `rgba(${rgb},alpha)` di atas var(--k-card)/transparent yang reaktif tema —
+   jadi `rgb` tetap literal medium-brightness, bukan dikonkat langsung dari
+   `color` (yang sekarang bisa berupa var(), tidak valid dikonkat jadi hex+alpha). */
 const STATUS_TABS = [
-  { key: 'pending',   label: 'Pending',   color: '#F59E0B' },
-  { key: 'active',    label: 'Aktif',     color: '#059669' },
-  { key: 'suspended', label: 'Suspended', color: '#EF4444' },
-  { key: 'all',       label: 'Semua',     color: 'var(--k-muted)' },
+  { key: 'pending',   label: 'Pending',   color: 'var(--k-warn)',   rgb: '184,134,11' },
+  { key: 'active',    label: 'Aktif',     color: 'var(--k-accent)', rgb: '46,125,91'  },
+  { key: 'suspended', label: 'Suspended', color: 'var(--k-danger)', rgb: '224,88,74'  },
+  { key: 'all',       label: 'Semua',     color: 'var(--k-muted)',  rgb: '142,151,163' },
 ]
 
 const EMPTY_FORM = {

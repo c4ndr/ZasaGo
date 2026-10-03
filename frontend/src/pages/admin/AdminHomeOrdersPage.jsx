@@ -29,7 +29,7 @@ function OrderDetail({ order, onCancel, onClose }) {
   const [cancelling, setCancelling] = useState(false)
   const [reason,     setReason]     = useState('')
   const [showCancel, setShowCancel] = useState(false)
-  const sm = STATUS_META[order.status] ?? { label: order.status, color: '#A0A0BC', bg: 'var(--k-input)' }
+  const sm = STATUS_META[order.status] ?? { label: order.status, color: 'var(--k-sub)', bg: 'var(--k-input)' }
 
   async function handleCancel() {
     if (!reason.trim()) return
@@ -125,7 +125,7 @@ export default function AdminHomeOrdersPage() {
 
   function showToast(type, msg) { setToast({ type, msg }); setTimeout(() => setToast(null), 3000) }
 
-  const sm = s => STATUS_META[s] ?? { label: s, color: '#A0A0BC', bg: 'var(--k-input)' }
+  const sm = s => STATUS_META[s] ?? { label: s, color: 'var(--k-sub)', bg: 'var(--k-input)' }
 
   return (
     <AdminLayout title="ZasaHome — Pesanan">

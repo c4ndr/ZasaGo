@@ -7,9 +7,9 @@ function fmtDate(d) { return new Date(d).toLocaleString('id-ID', { day: 'numeric
 function fmtRp(v)   { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
 const STATUS_META = {
-  pending:   { label: 'Pending',    color: '#F6AD55', bg: 'rgba(246,173,85,0.12)'  },
-  active:    { label: 'Aktif',      color: '#00C896', bg: 'rgba(0,200,150,0.12)'   },
-  suspended: { label: 'Suspended',  color: '#F56565', bg: 'rgba(245,101,101,0.12)' },
+  pending:   { label: 'Pending',    color: 'var(--k-warn)',   bg: 'rgba(var(--k-warn-rgb),0.12)'  },
+  active:    { label: 'Aktif',      color: 'var(--k-accent)', bg: 'rgba(var(--k-accent-rgb),0.12)' },
+  suspended: { label: 'Suspended',  color: 'var(--k-danger)', bg: 'rgba(var(--k-danger-rgb),0.12)' },
 }
 
 const CAT_LABEL = {
@@ -17,10 +17,10 @@ const CAT_LABEL = {
 }
 
 const STATUS_TABS = [
-  { key: 'pending',   label: 'Pending',   color: '#F6AD55' },
-  { key: 'active',    label: 'Aktif',     color: '#00C896' },
-  { key: 'suspended', label: 'Suspended', color: '#F56565' },
-  { key: 'all',       label: 'Semua',     color: 'var(--k-sub)' },
+  { key: 'pending',   label: 'Pending',   color: 'var(--k-warn)',   rgb: 'var(--k-warn-rgb)'   },
+  { key: 'active',    label: 'Aktif',     color: 'var(--k-accent)', rgb: 'var(--k-accent-rgb)' },
+  { key: 'suspended', label: 'Suspended', color: 'var(--k-danger)', rgb: 'var(--k-danger-rgb)' },
+  { key: 'all',       label: 'Semua',     color: 'var(--k-sub)',   rgb: null },
 ]
 
 // ── Create Merchant Modal ─────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ function CreateMerchantModal({ onClose, onCreated }) {
 
         <form onSubmit={handleSubmit} style={{ overflowY: 'auto', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           {error && (
-            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(245,101,101,0.12)', color: '#F56565', fontSize: 13 }}>{error}</div>
+            <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(var(--k-danger-rgb),0.12)', color: 'var(--k-danger)', fontSize: 13 }}>{error}</div>
           )}
 
           <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-sub)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>Info Toko</p>
@@ -123,7 +123,7 @@ function CreateMerchantModal({ onClose, onCreated }) {
           <button type="submit" disabled={loading} style={{
             width: '100%', padding: '13px', borderRadius: 999, border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
             background: 'var(--k-primary)', color: '#fff', fontWeight: 800, fontSize: 14,
-            boxShadow: '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
+            boxShadow: '0 4px 10px -2px rgba(var(--k-primary-rgb),0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
             opacity: loading ? 0.6 : 1, marginTop: 4,
           }}>
             {loading ? 'Membuat...' : '+ Tambah Merchant'}
@@ -194,7 +194,7 @@ function MerchantDrawer({ merchant, onClose, onUpdated }) {
           <div style={{
             position: 'sticky', top: 0, zIndex: 10, marginBottom: 16,
             padding: '12px 16px', borderRadius: 10, fontSize: 13, fontWeight: 600,
-            background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff',
+            background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff',
           }}>{toast.msg}</div>
         )}
 
@@ -216,8 +216,8 @@ function MerchantDrawer({ merchant, onClose, onUpdated }) {
               }}>{STATUS_META[m?.status]?.label}</span>
               <span style={{
                 padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-                color: m?.is_open ? '#00C896' : 'var(--k-sub)',
-                background: m?.is_open ? 'rgba(0,200,150,0.1)' : 'var(--k-input)',
+                color: m?.is_open ? 'var(--k-accent)' : 'var(--k-sub)',
+                background: m?.is_open ? 'rgba(var(--k-accent-rgb),0.1)' : 'var(--k-input)',
               }}>{m?.is_open ? 'Buka' : 'Tutup'}</span>
             </div>
           </div>
@@ -265,7 +265,7 @@ function MerchantDrawer({ merchant, onClose, onUpdated }) {
           {m?.status === 'pending' && (
             <button onClick={handleApprove} disabled={loading} style={{
               width: '100%', padding: '12px', borderRadius: 12, border: 'none', cursor: 'pointer',
-              background: '#00C896', color: '#fff', fontWeight: 700, fontSize: 14,
+              background: 'var(--k-accent)', color: '#fff', fontWeight: 700, fontSize: 14,
             }}>Setujui Merchant</button>
           )}
           {m?.status !== 'suspended' && (
@@ -281,14 +281,14 @@ function MerchantDrawer({ merchant, onClose, onUpdated }) {
               />
               <button onClick={handleSuspend} disabled={loading} style={{
                 width: '100%', padding: '12px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                background: 'rgba(245,101,101,0.12)', color: '#F56565', fontWeight: 700, fontSize: 14,
+                background: 'rgba(var(--k-danger-rgb),0.12)', color: 'var(--k-danger)', fontWeight: 700, fontSize: 14,
               }}>Suspend Merchant</button>
             </>
           )}
           {m?.status === 'suspended' && (
             <button onClick={handleApprove} disabled={loading} style={{
               width: '100%', padding: '12px', borderRadius: 12, border: 'none', cursor: 'pointer',
-              background: '#00C896', color: '#fff', fontWeight: 700, fontSize: 14,
+              background: 'var(--k-accent)', color: '#fff', fontWeight: 700, fontSize: 14,
             }}>Aktifkan Kembali</button>
           )}
         </div>
@@ -364,9 +364,9 @@ export default function AdminFoodMerchantsPage() {
       <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
         {STATUS_TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{
-            padding: '8px 18px', borderRadius: 20, border: `1px solid ${tab === t.key ? t.color + '40' : 'var(--k-border)'}`,
+            padding: '8px 18px', borderRadius: 20, border: `1px solid ${tab === t.key && t.rgb ? `rgba(${t.rgb},0.4)` : 'var(--k-border)'}`,
             cursor: 'pointer', fontWeight: tab === t.key ? 700 : 500, fontSize: 13,
-            background: tab === t.key ? `${t.color}22` : 'var(--k-card)',
+            background: tab === t.key && t.rgb ? `rgba(${t.rgb},0.13)` : 'var(--k-card)',
             color: tab === t.key ? t.color : 'var(--k-sub)',
           }}>{t.label}</button>
         ))}

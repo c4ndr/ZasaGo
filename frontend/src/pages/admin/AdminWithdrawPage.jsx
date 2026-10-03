@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
 import useAdminAlert from '../../hooks/useAdminAlert'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function fmtRp(v)  { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
@@ -10,6 +10,11 @@ function fmtDate(d){ return new Date(d).toLocaleString('id-ID', { day:'numeric',
 function initial(n){ return (n || '?')[0].toUpperCase() }
 function hue(n)    { return [...(n||'U')].reduce((a,c) => a + c.charCodeAt(0), 0) % 360 }
 
+/* DEST_META pakai warna BRAND resmi DANA/OVO/GoPay (sama seperti DESTINATIONS
+   di WithdrawPage.jsx consumer) — sengaja tidak ditokenisasi. STATUS_META di
+   bawah dipakai lewat alpha-blend dinamis `${color}44` di atas var(--k-card2)
+   yang reaktif tema, jadi tetap hex medium-brightness, bukan warna fg gelap
+   dari registry statusTones.js. */
 const DEST_META = {
   dana:  { label: 'DANA',  icon: '💙', color: '#00B0FF', bg: 'rgba(0,176,255,0.12)' },
   ovo:   { label: 'OVO',   icon: '💜', color: '#9575CD', bg: 'rgba(149,117,205,0.12)' },
@@ -384,7 +389,6 @@ export default function AdminWithdrawPage() {
       <div style={{ marginBottom: 16, padding: '11px 16px', borderRadius: 16,
         background: SVC.wallet.bg, position: 'relative', overflow: 'hidden',
         boxShadow: svcShadow(SVC.wallet.rgb) }}>
-        <Gloss />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 20 }}>{notifStatus === 'granted' ? '🔔' : '🔕'}</span>

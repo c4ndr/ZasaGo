@@ -15,10 +15,10 @@ const STATUS_META = {
 const CAT_LABEL = { laundry: 'Laundry', pijat: 'Pijat', cleaning: 'Cleaning', tukang: 'Tukang', lainnya: 'Lainnya' }
 
 const STATUS_TABS = [
-  { key: 'pending',   label: 'Pending',   color: 'var(--k-warn)',   rgb: '184,134,11' },
-  { key: 'active',    label: 'Aktif',     color: 'var(--k-accent)', rgb: '46,125,91'  },
-  { key: 'suspended', label: 'Suspended', color: 'var(--k-danger)', rgb: '192,67,92'  },
-  { key: 'all',       label: 'Semua',     color: 'var(--k-sub)',    rgb: '91,100,114' },
+  { key: 'pending',   label: 'Pending',   color: 'var(--k-warn)',   rgb: 'var(--k-warn-rgb)'   },
+  { key: 'active',    label: 'Aktif',     color: 'var(--k-accent)', rgb: 'var(--k-accent-rgb)' },
+  { key: 'suspended', label: 'Suspended', color: 'var(--k-danger)', rgb: 'var(--k-danger-rgb)' },
+  { key: 'all',       label: 'Semua',     color: 'var(--k-sub)',    rgb: null },
 ]
 
 const EMPTY_FORM = {
@@ -88,7 +88,7 @@ function CreateModal({ onClose, onCreated }) {
 }
 
 function ProviderDetail({ provider: p, stats, onApprove, onSuspend, onClose }) {
-  const sm = STATUS_META[p.status] ?? { label: p.status, color: '#A0A0BC', bg: 'var(--k-input)' }
+  const sm = STATUS_META[p.status] ?? { label: p.status, color: 'var(--k-sub)', bg: 'var(--k-input)' }
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: 'var(--k-card)', borderRadius: 20, padding: 24, width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto' }}>
@@ -196,7 +196,7 @@ export default function AdminHomeProvidersPage() {
 
   function showToast(type, msg) { setToast({ type, msg }); setTimeout(() => setToast(null), 3000) }
 
-  const sm = s => STATUS_META[s] ?? { label: s, color: '#A0A0BC', bg: 'var(--k-input)' }
+  const sm = s => STATUS_META[s] ?? { label: s, color: 'var(--k-sub)', bg: 'var(--k-input)' }
 
   return (
     <AdminLayout title="ZasaHome — Provider">
@@ -220,8 +220,8 @@ export default function AdminHomeProvidersPage() {
         {STATUS_TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{
             padding: '8px 18px', borderRadius: 20, fontSize: 13, fontWeight: tab === t.key ? 700 : 500,
-            border: `1px solid ${tab === t.key ? `rgba(${t.rgb},0.25)` : 'var(--k-border)'}`,
-            cursor: 'pointer', background: tab === t.key ? `rgba(${t.rgb},0.13)` : 'var(--k-card)',
+            border: `1px solid ${tab === t.key && t.rgb ? `rgba(${t.rgb},0.25)` : 'var(--k-border)'}`,
+            cursor: 'pointer', background: tab === t.key && t.rgb ? `rgba(${t.rgb},0.13)` : 'var(--k-card)',
             color: tab === t.key ? t.color : 'var(--k-sub)',
           }}>
             {t.label}

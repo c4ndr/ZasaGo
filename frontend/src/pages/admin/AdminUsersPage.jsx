@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
@@ -10,6 +10,11 @@ const fmtFull = (d) => new Date(d).toLocaleString('id-ID')
 const initial = (n) => (n || '?')[0].toUpperCase()
 const hue     = (n) => [...(n || 'U')].reduce((a, c) => a + c.charCodeAt(0), 0) % 360
 
+/* Catatan: warna role/status/order di bawah dipakai lewat alpha-blend dinamis
+   `${color}33`/`${color}18` (lihat Badge & kolom status) di atas var(--k-card)
+   yang reaktif tema — jadi tetap hex medium-brightness, bukan warna fg gelap
+   dari registry statusTones.js (itu dirancang khusus di atas bg pastelnya
+   sendiri). Sama seperti pola di OrdersPage.jsx/AdminOrdersPage.jsx. */
 const ROLE_META = {
   pelanggan:     { label: 'Pelanggan',      color: '#63B3ED', bg: 'rgba(99,179,237,0.12)'   },
   mitra_motor:   { label: 'Mitra Motor',    color: '#00C896', bg: 'rgba(0,200,150,0.12)'    },
@@ -181,7 +186,6 @@ function UserDetailDrawer({ userId, onClose, onStatusChange }) {
 
             {/* Saldo & Tambah Saldo */}
             <div style={{ background: SVC.wallet.bg, borderRadius: 20, padding: '18px 20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-              <Gloss />
               <div style={{ position: 'relative' }}>
                 <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 11, fontWeight: 700, marginBottom: 4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Saldo Wallet</p>
                 <p style={{ color: SVC.wallet.fg, fontSize: 26, fontWeight: 900, marginBottom: 12 }}>{fmtRp(user.wallet?.balance)}</p>

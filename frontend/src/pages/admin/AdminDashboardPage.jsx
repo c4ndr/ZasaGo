@@ -234,7 +234,7 @@ export default function AdminDashboardPage() {
 
   if (error || !stats) return (
     <AdminLayout>
-      <div style={{ background: 'rgba(245,101,101,0.08)', border: '1px solid rgba(245,101,101,0.25)', borderRadius: 16, padding: 24 }}>
+      <div style={{ background: 'rgba(var(--k-danger-rgb),0.08)', border: '1px solid rgba(var(--k-danger-rgb),0.25)', borderRadius: 16, padding: 24 }}>
         <p style={{ color: 'var(--k-danger)', fontWeight: 700, fontSize: 15, marginBottom: 6 }}>Gagal memuat dashboard</p>
         <p style={{ color: 'var(--k-muted)', fontSize: 13, marginBottom: 16 }}>{error}</p>
         <button onClick={() => loadData()} style={{ padding: '10px 20px', borderRadius: 12, background: 'var(--k-danger)', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 700 }}>
@@ -314,13 +314,13 @@ export default function AdminDashboardPage() {
               {topupPending > 0 && (
                 <Link to="/admin/topup" style={{
                   textDecoration: 'none', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700,
-                  background: 'var(--k-primary)', color: '#fff', boxShadow: '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
+                  background: 'var(--k-primary)', color: '#fff', boxShadow: '0 4px 10px -2px rgba(var(--k-primary-rgb),0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
                 }}>💰 Top Up ({topupPending})</Link>
               )}
               {withdrawPending > 0 && (
                 <Link to="/admin/withdraw" style={{
                   textDecoration: 'none', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700,
-                  background: 'var(--k-surface)', color: SVC.wallet.fg, boxShadow: '0 3px 8px rgba(122,74,34,0.18), inset 0 1px 0 rgba(255,255,255,0.7)',
+                  background: 'var(--k-surface)', color: SVC.wallet.fg, boxShadow: `0 3px 8px rgba(${SVC.wallet.rgb},0.18), inset 0 1px 0 rgba(255,255,255,0.7)`,
                 }}>💸 Withdraw ({withdrawPending})</Link>
               )}
             </div>
@@ -528,7 +528,7 @@ export default function AdminDashboardPage() {
                             {i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}
                           </span>
                           <div style={{ width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
-                            background: 'rgba(0,200,150,0.12)', border: '1.5px solid rgba(0,200,150,0.2)',
+                            background: 'rgba(var(--k-accent-rgb),0.12)', border: '1.5px solid rgba(var(--k-accent-rgb),0.2)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: 'var(--k-accent)' }}>
                             {m.name[0]?.toUpperCase()}
                           </div>
@@ -570,8 +570,8 @@ export default function AdminDashboardPage() {
                     {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
                   </span>
                   <div style={{ width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
-                    background: 'rgba(99,179,237,0.15)', border: '2px solid rgba(99,179,237,0.25)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, color: '#63B3ED' }}>
+                    background: 'rgba(var(--k-info-rgb),0.15)', border: '2px solid rgba(var(--k-info-rgb),0.25)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, color: 'var(--k-info)' }}>
                     {m.name[0].toUpperCase()}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>

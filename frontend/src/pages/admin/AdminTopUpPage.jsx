@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import api, { storageUrl } from '../../services/api'
 import useAdminAlert from '../../hooks/useAdminAlert'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const STORAGE_URL  = null // digantikan storageUrl() dari api.js
@@ -12,6 +12,10 @@ function fmtTime(d){ return new Date(d).toLocaleTimeString('id-ID', { hour:'2-di
 function initial(n){ return (n || '?')[0].toUpperCase() }
 function hue(n)    { return [...(n||'U')].reduce((a,c) => a + c.charCodeAt(0), 0) % 360 }
 
+/* Catatan: warna status/metode di sini dipakai lewat alpha-blend dinamis
+   `${color}44`/`${color}18` di atas var(--k-card2)/transparent yang reaktif
+   tema, sama seperti pola di OrdersPage.jsx/AdminOrdersPage.jsx — jadi tetap
+   hex medium-brightness, bukan warna fg gelap dari registry statusTones.js. */
 const METHOD_META = {
   bank_manual:     { label: 'Transfer Manual', icon: '📋', color: '#F6AD55', bg: 'rgba(246,173,85,0.12)' },
   virtual_account: { label: 'Virtual Account', icon: '🏦', color: '#63B3ED', bg: 'rgba(99,179,237,0.12)' },
@@ -402,7 +406,6 @@ export default function AdminTopUpPage() {
       <div style={{ marginBottom: 16, padding: '11px 16px', borderRadius: 16,
         background: SVC.wallet.bg, position: 'relative', overflow: 'hidden',
         boxShadow: svcShadow(SVC.wallet.rgb) }}>
-        <Gloss />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 20 }}>{notifStatus === 'granted' ? '🔔' : '🔕'}</span>

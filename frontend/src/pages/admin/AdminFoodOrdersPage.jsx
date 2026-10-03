@@ -8,7 +8,7 @@ function fmtDate(d) { return new Date(d).toLocaleString('id-ID', { day: 'numeric
 
 const STATUS_META = {
   pending:           { label: 'Menunggu Merchant', color: 'var(--k-warn)',    bg: 'rgba(var(--k-warn-rgb),0.12)',  icon: '⏳', pulse: true  },
-  merchant_accepted: { label: 'Diterima',          color: '#63B3ED', bg: 'rgba(99,179,237,0.12)',   icon: '✅', pulse: false },
+  merchant_accepted: { label: 'Diterima',          color: 'var(--k-info)', bg: 'rgba(var(--k-info-rgb),0.12)',   icon: '✅', pulse: false },
   preparing:         { label: 'Dimasak',           color: '#9F7AEA', bg: 'rgba(159,122,234,0.12)',  icon: '👨‍🍳', pulse: true  },
   ready_for_pickup:  { label: 'Siap Diambil',      color: 'var(--k-accent)',  bg: 'rgba(var(--k-accent-rgb),0.12)',   icon: '🎉', pulse: true  },
   mitra_on_pickup:   { label: 'Mitra Menuju Warung', color: 'var(--k-primary)', bg: 'rgba(var(--k-primary-rgb),0.12)', icon: '🏍️', pulse: true  },
@@ -16,7 +16,7 @@ const STATUS_META = {
   on_delivery:       { label: 'Dalam Perjalanan',  color: 'var(--k-primary)', bg: 'rgba(var(--k-primary-rgb),0.12)',   icon: '🚀', pulse: true  },
   delivered:         { label: 'Sampai Tujuan',     color: 'var(--k-accent)',  bg: 'rgba(var(--k-accent-rgb),0.15)',   icon: '🎊', pulse: true  },
   completed:         { label: 'Selesai',           color: 'var(--k-accent)',  bg: 'rgba(var(--k-accent-rgb),0.08)',   icon: '⭐', pulse: false },
-  cancelled:         { label: 'Dibatalkan',        color: '#A0A0BC', bg: 'rgba(160,160,188,0.08)', icon: '❌', pulse: false },
+  cancelled:         { label: 'Dibatalkan',        color: 'var(--k-sub)', bg: 'var(--k-border)', icon: '❌', pulse: false },
   rejected:          { label: 'Ditolak Merchant',  color: 'var(--k-danger)',  bg: 'rgba(var(--k-danger-rgb),0.08)', icon: '❌', pulse: false },
 }
 

@@ -12,20 +12,21 @@ const ACTION_LABELS = {
   ban_user:        'Ban User',
 }
 
+// rgb duplikasi nilai token var(--k-info/accent/danger/warn) karena dipakai lewat rgba() dinamis (bg+border+dot alpha-blend)
 const ACTION_STYLE = {
-  update_setting:   { bg: 'rgba(99,179,237,0.12)',   color: 'var(--k-info)',   dot: 'var(--k-info)' },
-  confirm_topup:    { bg: 'rgba(0,200,150,0.12)',    color: 'var(--k-accent)', dot: 'var(--k-accent)' },
-  reject_topup:     { bg: 'rgba(245,101,101,0.12)',  color: 'var(--k-danger)', dot: 'var(--k-danger)' },
-  process_withdraw: { bg: 'rgba(246,173,85,0.12)',   color: 'var(--k-warn)',   dot: 'var(--k-warn)' },
-  activate_user:    { bg: 'rgba(0,200,150,0.12)',    color: 'var(--k-accent)', dot: 'var(--k-accent)' },
-  suspend_user:     { bg: 'rgba(246,173,85,0.12)',   color: 'var(--k-warn)',   dot: 'var(--k-warn)' },
-  ban_user:         { bg: 'rgba(245,101,101,0.12)',  color: 'var(--k-danger)', dot: 'var(--k-danger)' },
+  update_setting:   { rgb: '111,168,206', color: 'var(--k-info)' },
+  confirm_topup:    { rgb: '79,174,130',  color: 'var(--k-accent)' },
+  reject_topup:     { rgb: '224,88,74',   color: 'var(--k-danger)' },
+  process_withdraw: { rgb: '224,184,74',  color: 'var(--k-warn)' },
+  activate_user:    { rgb: '79,174,130',  color: 'var(--k-accent)' },
+  suspend_user:     { rgb: '224,184,74',  color: 'var(--k-warn)' },
+  ban_user:         { rgb: '224,88,74',   color: 'var(--k-danger)' },
 }
 
 function formatDate(d) { return new Date(d).toLocaleString('id-ID') }
 
 function ActionBadge({ action }) {
-  const s = ACTION_STYLE[action] || { bg: 'rgba(160,160,188,0.10)', color: 'var(--k-sub)', dot: 'var(--k-sub)' }
+  const s = ACTION_STYLE[action] || { rgb: '148,139,125', color: 'var(--k-sub)' }
   return (
     <span style={{
       display: 'inline-block',
@@ -33,9 +34,9 @@ function ActionBadge({ action }) {
       borderRadius: 100,
       fontSize: 12,
       fontWeight: 700,
-      background: s.bg,
+      background: `rgba(${s.rgb},0.12)`,
       color: s.color,
-      border: `1px solid ${s.color}33`,
+      border: `1px solid rgba(${s.rgb},0.3)`,
       letterSpacing: '0.02em',
     }}>
       {ACTION_LABELS[action] ?? action}
@@ -94,7 +95,7 @@ export default function AdminAuditLogPage() {
           /* Timeline wrapper */
           <div style={{ padding: '8px 0' }}>
             {data?.data?.map((log, i) => {
-              const s = ACTION_STYLE[log.action] || { dot: 'var(--k-sub)' }
+              const s = ACTION_STYLE[log.action] || { rgb: '148,139,125', color: 'var(--k-sub)' }
               const isExpanded = expanded === log.id
               const hasDetail = log.old_values || log.new_values
 
@@ -114,8 +115,8 @@ export default function AdminAuditLogPage() {
                       width: 10,
                       height: 10,
                       borderRadius: '50%',
-                      background: s.dot,
-                      boxShadow: `0 0 0 3px ${s.dot}22`,
+                      background: s.color,
+                      boxShadow: `0 0 0 3px rgba(${s.rgb},0.22)`,
                       flexShrink: 0,
                       zIndex: 1,
                     }} />
@@ -184,8 +185,8 @@ export default function AdminAuditLogPage() {
                       }}>
                         {log.old_values && (
                           <div style={{
-                            background: 'rgba(245,101,101,0.06)',
-                            border: '1px solid rgba(245,101,101,0.18)',
+                            background: 'rgba(var(--k-danger-rgb),0.06)',
+                            border: '1px solid rgba(var(--k-danger-rgb),0.18)',
                             borderRadius: 10,
                             padding: '10px 14px',
                           }}>
@@ -207,8 +208,8 @@ export default function AdminAuditLogPage() {
                         )}
                         {log.new_values && (
                           <div style={{
-                            background: 'rgba(0,200,150,0.06)',
-                            border: '1px solid rgba(0,200,150,0.18)',
+                            background: 'rgba(var(--k-accent-rgb),0.06)',
+                            border: '1px solid rgba(var(--k-accent-rgb),0.18)',
                             borderRadius: 10,
                             padding: '10px 14px',
                           }}>
