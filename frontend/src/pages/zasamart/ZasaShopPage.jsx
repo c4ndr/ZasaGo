@@ -120,7 +120,12 @@ export default function ZasaShopPage() {
       })
       setProducts(prev => reset ? r.data.data : [...prev, ...r.data.data])
       setMeta(r.data)
-      if (!reset) setPage(p + 1)
+      // Selalu naikkan ke halaman berikutnya (termasuk saat reset) -- page
+      // dipakai observer sebagai "halaman SELANJUTNYA yang belum diambil".
+      // Kalau cuma di-naikkan pas !reset, setelah reset page tetap 1 padahal
+      // halaman 1 sudah diambil; observer lihat page(1) <= last_page(1) masih
+      // true dan fetch ulang halaman 1 yang sama -> produk dobel di state.
+      setPage(p + 1)
     } finally { setLoading(false) }
   }, [activecat, search, sort, page])
 
