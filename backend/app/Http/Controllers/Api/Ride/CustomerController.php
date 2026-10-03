@@ -6,12 +6,12 @@ use App\Events\RideOrderPlaced;
 use App\Events\RideStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
-use App\Models\Promo;
 use App\Models\RideFare;
 use App\Models\RideOrder;
 use App\Models\Wallet;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Services\PromoService;
 use App\Services\WalletService;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +23,7 @@ class CustomerController extends Controller
     public function __construct(
         private WalletService $walletService,
         private NotificationService $notifService,
+        private PromoService $promoService,
     ) {}
     // Estimasi harga sebelum pesan
     public function estimate(Request $request): JsonResponse
@@ -96,25 +97,24 @@ class CustomerController extends Controller
         );
         $calc = $fare->calculateFare($straight);
 
-        // Validasi promo jika ada
+        // Validasi promo jika ada -- kode manual menang kalau diisi,
+        // kalau tidak baru coba auto-apply (mis. promo "gratis ongkir" user baru).
         $promoDiscount = 0;
         $validatedPromo = null;
+        $fareInt = (int) $calc['fare'];
         if (!empty($data['promo_code'])) {
-            $promo = Promo::where('code', strtoupper($data['promo_code']))->where('is_active', true)->first();
-            if (!$promo || !$promo->isVoucher()) {
-                return response()->json(['message' => 'Kode promo tidak ditemukan.'], 422);
+            try {
+                ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
+                    $this->promoService->validate($data['promo_code'], 'zasaride', $fareInt, $fareInt);
+            } catch (\Exception $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
             }
-            if ($promo->expires_at && $promo->expires_at->isPast()) {
-                return response()->json(['message' => 'Kode promo sudah kedaluwarsa.'], 422);
+        } else {
+            $auto = $this->promoService->findAutoApply($user, 'zasaride', $fareInt, $fareInt);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
             }
-            if ($promo->max_uses !== null && $promo->used_count >= $promo->max_uses) {
-                return response()->json(['message' => 'Kode promo sudah habis digunakan.'], 422);
-            }
-            if (!$promo->isValidForModule('zasaride')) {
-                return response()->json(['message' => 'Kode promo tidak berlaku untuk ZasaRide.'], 422);
-            }
-            $promoDiscount = $promo->calculateDiscount((int) $calc['fare']);
-            $validatedPromo = $promo;
         }
 
         $finalFare = max(0, (int) $calc['fare'] - $promoDiscount);
@@ -169,19 +169,14 @@ class CustomerController extends Controller
                     'notes'               => $data['notes'] ?? null,
                 ]);
 
-                if ($validatedPromo) {
-                    // Lock promo row dan re-check max_uses sebelum increment — cegah over-redeem concurrent
-                    $lockedPromo = Promo::lockForUpdate()->findOrFail($validatedPromo->id);
-                    if ($lockedPromo->max_uses !== null && $lockedPromo->used_count >= $lockedPromo->max_uses) {
-                        throw new \Exception('Kode promo sudah habis digunakan.');
-                    }
-                    $lockedPromo->increment('used_count');
-                }
-
                 return $order;
             });
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if ($validatedPromo) {
+            $this->promoService->use($validatedPromo, $user, 'zasaride', $order, $promoDiscount);
         }
 
         broadcast(new RideOrderPlaced($order))->toOthers();

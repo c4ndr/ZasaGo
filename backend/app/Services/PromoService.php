@@ -18,7 +18,7 @@ class PromoService
      * Validasi ini dilakukan di luar transaksi order (untuk early-return yang cepat).
      * Increment used_count yang sesungguhnya harus dilakukan via use() di dalam transaksi order.
      */
-    public function validate(string $code, string $module, int $orderAmount): array
+    public function validate(string $code, string $module, int $subtotal, int $shippingFee = 0): array
     {
         $promo = Promo::where('code', strtoupper($code))
             ->where('is_active', true)
@@ -37,7 +37,7 @@ class PromoService
             throw new \Exception('Kode promo tidak berlaku untuk layanan ini.');
         }
 
-        $discount = $promo->calculateDiscount($orderAmount);
+        $discount = $promo->calculateDiscount($subtotal, $shippingFee);
         if ($discount === 0 && $promo->min_order_amount > 0) {
             throw new \Exception(
                 'Minimum order Rp ' . number_format($promo->min_order_amount, 0, ',', '.') . ' untuk promo ini.'

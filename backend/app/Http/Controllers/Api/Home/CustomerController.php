@@ -9,12 +9,16 @@ use App\Models\HomeOrderItem;
 use App\Models\HomeProvider;
 use App\Models\HomeService;
 use App\Services\HomeOrderService;
+use App\Services\PromoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    public function __construct(private HomeOrderService $homeOrderService) {}
+    public function __construct(
+        private HomeOrderService $homeOrderService,
+        private PromoService $promoService,
+    ) {}
 
     public function providers(Request $request): JsonResponse
     {
@@ -60,6 +64,7 @@ class CustomerController extends Controller
             'items'               => ['required', 'array', 'min:1'],
             'items.*.service_id'  => ['required', 'exists:home_services,id'],
             'items.*.quantity'    => ['required', 'numeric', 'min:0.1'],
+            'promo_code'          => ['nullable', 'string', 'max:50'],
         ]);
 
         $provider = HomeProvider::findOrFail($data['provider_id']);
@@ -118,15 +123,36 @@ class CustomerController extends Controller
         $mitraIncome     = $pickupFee;
         $grandTotal      = $totalPrice + $pickupFee;
 
+        // Promo -- kode manual menang kalau diisi, kalau tidak baru coba
+        // auto-apply (mis. promo "gratis ongkir" user baru).
+        $promoDiscount  = 0;
+        $validatedPromo = null;
+        $user           = $request->user();
+        if (!empty($data['promo_code'])) {
+            try {
+                ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
+                    $this->promoService->validate($data['promo_code'], 'zasahome', $grandTotal, $pickupFee);
+            } catch (\Exception $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+        } else {
+            $auto = $this->promoService->findAutoApply($user, 'zasahome', $grandTotal, $pickupFee);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
+        }
+        $grandTotal = max(0, $grandTotal - $promoDiscount);
+
         try {
-            $this->homeOrderService->placeHold($request->user(), $grandTotal);
+            $this->homeOrderService->placeHold($user, $grandTotal);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         $order = HomeOrder::create([
             'order_number'        => HomeOrder::generateNumber(),
-            'customer_id'         => $request->user()->id,
+            'customer_id'         => $user->id,
             'provider_id'         => $provider->id,
             'status'              => 'pending',
             'pickup_address'      => $data['pickup_address'],
@@ -138,13 +164,19 @@ class CustomerController extends Controller
             'notes'               => $data['notes'] ?? null,
             'pickup_type'         => $pickupType,
             'pickup_fee'          => $pickupFee,
-            'total_price'         => $totalPrice + $pickupFee,
+            'total_price'         => $grandTotal,
+            'promo_code'          => $data['promo_code'] ?? null,
+            'discount_amount'     => $promoDiscount,
             'scheduled_pickup_at' => $data['scheduled_at'] ?? null,
             'commission_rate'     => $commRate,
             'platform_commission' => $commission,
             'provider_income'     => $providerIncome,
             'mitra_income'        => $mitraIncome,
         ]);
+
+        if ($validatedPromo) {
+            $this->promoService->use($validatedPromo, $user, 'zasahome', $order, $promoDiscount);
+        }
 
         foreach ($orderItems as $item) {
             $item['order_id'] = $order->id;

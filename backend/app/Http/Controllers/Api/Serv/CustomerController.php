@@ -9,6 +9,7 @@ use App\Models\ServOrderItem;
 use App\Models\ServProvider;
 use App\Models\ServService;
 use App\Services\NotificationService;
+use App\Services\PromoService;
 use App\Services\ServOrderService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class CustomerController extends Controller
     public function __construct(
         private NotificationService $notifService,
         private ServOrderService $servOrderService,
+        private PromoService $promoService,
     ) {}
 
     public function providers(Request $request): JsonResponse
@@ -62,6 +64,7 @@ class CustomerController extends Controller
             'items.*.service_id' => ['required', 'exists:serv_services,id'],
             'items.*.quantity'   => ['required', 'numeric', 'min:0.1'],
             'items.*.notes'      => ['nullable', 'string', 'max:255'],
+            'promo_code'         => ['nullable', 'string', 'max:50'],
         ]);
 
         $provider = ServProvider::findOrFail($data['provider_id']);
@@ -102,15 +105,36 @@ class CustomerController extends Controller
         $commRate   = (float) AdminSetting::valueOf('serv_commission_percent', 10);
         $commission = (int) round($totalPrice * $commRate / 100);
 
+        // Promo -- kode manual menang kalau diisi, kalau tidak baru coba auto-apply.
+        // ZasaServ tidak punya ongkir, jadi promo free_shipping tidak pernah berlaku di sini.
+        $promoDiscount  = 0;
+        $validatedPromo = null;
+        $user           = $request->user();
+        if (!empty($data['promo_code'])) {
+            try {
+                ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
+                    $this->promoService->validate($data['promo_code'], 'zasaserv', $totalPrice);
+            } catch (\Exception $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+        } else {
+            $auto = $this->promoService->findAutoApply($user, 'zasaserv', $totalPrice);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
+        }
+        $finalTotal = max(0, $totalPrice - $promoDiscount);
+
         try {
-            $this->servOrderService->placeHold($request->user(), $totalPrice);
+            $this->servOrderService->placeHold($user, $finalTotal);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         $order = ServOrder::create([
             'order_number'        => ServOrder::generateNumber(),
-            'customer_id'         => $request->user()->id,
+            'customer_id'         => $user->id,
             'provider_id'         => $provider->id,
             'status'              => 'pending',
             'address'             => $data['address'],
@@ -118,11 +142,17 @@ class CustomerController extends Controller
             'lng'                 => $data['lng'] ?? null,
             'notes'               => $data['notes'] ?? null,
             'scheduled_at'        => $data['scheduled_at'] ?? null,
-            'total_price'         => $totalPrice,
+            'total_price'         => $finalTotal,
+            'promo_code'          => $data['promo_code'] ?? null,
+            'discount_amount'     => $promoDiscount,
             'commission_rate'     => $commRate,
             'platform_commission' => $commission,
             'provider_income'     => $totalPrice - $commission,
         ]);
+
+        if ($validatedPromo) {
+            $this->promoService->use($validatedPromo, $user, 'zasaserv', $order, $promoDiscount);
+        }
 
         foreach ($orderItems as $item) {
             $item['order_id'] = $order->id;

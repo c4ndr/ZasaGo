@@ -29,12 +29,20 @@ class FoodOrderService
 
     public function createOrder(User $customer, array $data): FoodOrder
     {
-        // Validasi promo sebelum transaksi
+        // Validasi promo sebelum transaksi -- kode manual menang kalau diisi,
+        // kalau tidak baru coba auto-apply (mis. promo "gratis ongkir" user baru).
         $promoDiscount  = 0;
         $validatedPromo = null;
+        $deliveryFeeInt = (int) $data['delivery_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasafood', (int) $data['delivery_fee'] + 0);
+                $this->promoService->validate($data['promo_code'], 'zasafood', $deliveryFeeInt, $deliveryFeeInt);
+        } else {
+            $auto = $this->promoService->findAutoApply($customer, 'zasafood', $deliveryFeeInt, $deliveryFeeInt);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
         }
 
         $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo) {
@@ -156,7 +164,7 @@ class FoodOrderService
         });
 
         if ($validatedPromo) {
-            $this->promoService->use($validatedPromo);
+            $this->promoService->use($validatedPromo, $customer, 'zasafood', $order, $promoDiscount);
         }
 
         return $order;

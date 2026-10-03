@@ -28,12 +28,20 @@ class OrderService
 
     public function createMasterOrder(User $customer, array $data): Order
     {
-        // Validasi promo sebelum transaksi
+        // Validasi promo sebelum transaksi -- kode manual menang kalau diisi,
+        // kalau tidak baru coba auto-apply (mis. promo "gratis ongkir" user baru).
         $promoDiscount = 0;
         $validatedPromo = null;
+        $shippingFeeInt = (int) $data['shipping_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasago', (int) $data['shipping_fee']);
+                $this->promoService->validate($data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
+        } else {
+            $auto = $this->promoService->findAutoApply($customer, 'zasago', $shippingFeeInt, $shippingFeeInt);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
         }
 
         $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo) {
@@ -92,7 +100,7 @@ class OrderService
         });
 
         if ($validatedPromo) {
-            $this->promoService->use($validatedPromo);
+            $this->promoService->use($validatedPromo, $customer, 'zasago', $order, $promoDiscount);
         }
 
         // Broadcast setelah transaction commit — order sudah ada di DB
@@ -133,12 +141,20 @@ class OrderService
             }
         }
 
-        // Validasi promo sebelum transaksi
+        // Validasi promo sebelum transaksi -- kode manual menang kalau diisi,
+        // kalau tidak baru coba auto-apply (mis. promo "gratis ongkir" user baru).
         $promoDiscount  = 0;
         $validatedPromo = null;
+        $shippingFeeInt = (int) $data['shipping_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasago', (int) $data['shipping_fee']);
+                $this->promoService->validate($data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
+        } else {
+            $auto = $this->promoService->findAutoApply($customer, 'zasago', $shippingFeeInt, $shippingFeeInt);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
         }
 
         return DB::transaction(function () use ($customer, $session, $data, $promoDiscount, $validatedPromo) {
@@ -191,7 +207,7 @@ class OrderService
             ]);
 
             if ($validatedPromo) {
-                $this->promoService->use($validatedPromo);
+                $this->promoService->use($validatedPromo, $customer, 'zasago', $order, $promoDiscount);
             }
 
             // Update sesi: tambah jumlah jastip & akumulasi ongkir

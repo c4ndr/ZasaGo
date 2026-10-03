@@ -165,13 +165,20 @@ class CustomerController extends Controller
             abort_if($item->product->stock < $item->quantity, 422, "Stok '{$item->product->name}' tidak cukup.");
         }
 
-        // Validasi promo sebelum transaksi
+        // Validasi promo sebelum transaksi -- kode manual menang kalau diisi,
+        // kalau tidak baru coba auto-apply (mis. promo "gratis ongkir" user baru).
         $promoDiscount  = 0;
         $validatedPromo = null;
+        $subtotalEst    = (int) ($cartItems->sum(fn($i) => $i->product->price * $i->quantity) + $data['shipping_fee']);
         if (!empty($data['promo_code'])) {
-            $subtotalEst = $cartItems->sum(fn($i) => $i->product->price * $i->quantity) + $data['shipping_fee'];
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                app(PromoService::class)->validate($data['promo_code'], 'zasamart', (int) $subtotalEst);
+                app(PromoService::class)->validate($data['promo_code'], 'zasamart', $subtotalEst, (int) $data['shipping_fee']);
+        } else {
+            $auto = app(PromoService::class)->findAutoApply($user, 'zasamart', $subtotalEst, (int) $data['shipping_fee']);
+            if ($auto) {
+                $validatedPromo = $auto['promo'];
+                $promoDiscount  = $auto['discount'];
+            }
         }
 
         $order = DB::transaction(function () use ($user, $seller, $data, $cartItems, $paymentMethod, $promoDiscount, $validatedPromo) {
