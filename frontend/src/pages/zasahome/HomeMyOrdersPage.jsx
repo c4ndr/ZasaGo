@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { STATUS_META } from '../../utils/homeServiceConfig'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 export default function HomeMyOrdersPage() {
   const navigate = useNavigate()
@@ -27,7 +27,6 @@ export default function HomeMyOrdersPage() {
 
       {/* Header */}
       <div style={{ background: SVC.zasahome.bg, padding: '52px 20px 24px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate('/home')} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasahome.fg, fontSize: 13, cursor: 'pointer', marginBottom: 16, padding: '6px 14px', borderRadius: 20, boxShadow: `0 3px 8px rgba(${SVC.zasahome.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← ZasaHome

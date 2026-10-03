@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { storageUrl } from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const CATEGORIES = [
   { value: '',         label: 'Semua',    emoji: '🏠', grad: 'linear-gradient(135deg,var(--k-primary),var(--k-primary2))' },
@@ -56,7 +56,6 @@ export default function ZasaHomePage() {
 
       {/* ── Hero ── */}
       <div style={{ background: SVC.zasahome.bg, padding: '52px 20px 28px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasahome.fg, fontSize: 13, cursor: 'pointer', marginBottom: 20, padding: '6px 14px', borderRadius: 20, boxShadow: `0 3px 8px rgba(${SVC.zasahome.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Kembali

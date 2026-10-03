@@ -31,6 +31,12 @@ export function getCategoryConfig(category) {
   return CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.laundry
 }
 
+/* Warna di sini dipakai dobel: (1) pasangan tetap bg+color buat
+   badge status, DAN (2) `color` dipakai lagi lewat alpha-hex-suffix
+   (`${color}XX`) buat border/shadow kartu di atas var(--k-card) yang
+   berubah gelap/terang (lihat HomeMyOrdersPage/HomeOrderDetailPage) --
+   jadi harus tetap medium-brightness biar kebaca di DUA mode, tidak
+   bisa diganti warna fg gelap dari statusTones.js registry. */
 export const STATUS_META = {
   // Common
   pending:     { label: 'Menunggu Konfirmasi', color: '#F6AD55', bg: 'rgba(246,173,85,0.12)',  icon: '⏳', step: 0 },

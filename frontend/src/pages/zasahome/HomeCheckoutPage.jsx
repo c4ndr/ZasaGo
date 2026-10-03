@@ -4,7 +4,7 @@ import api from '../../services/api'
 import LocationSearch from '../../components/LocationSearch'
 import { getCategoryConfig } from '../../utils/homeServiceConfig'
 import { isNative, requestGeolocationPermission } from '../../utils/nativePlatform'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const UNIT_LABEL      = { kg: 'kg', item: 'item', jam: 'jam', sesi: 'sesi' }
 const ADDR_STORAGE_KEY = 'zasahome_last_address'
@@ -133,7 +133,6 @@ export default function HomeCheckoutPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
       <div style={{ padding: '52px 20px 20px', background: SVC.zasahome.bg, position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasahome.fg, borderRadius: 999, padding: '6px 14px', fontSize: 13, cursor: 'pointer', marginBottom: 12, boxShadow: `0 3px 8px rgba(${SVC.zasahome.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Kembali
@@ -145,7 +144,7 @@ export default function HomeCheckoutPage() {
 
       <form onSubmit={handleSubmit} style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {error && (
-          <div style={{ padding: '12px 16px', borderRadius: 12, background: 'rgba(245,101,101,0.1)', border: '1px solid rgba(245,101,101,0.3)', color: '#F56565', fontSize: 13 }}>{error}</div>
+          <div style={{ padding: '12px 16px', borderRadius: 12, background: 'rgba(var(--k-danger-rgb),0.1)', border: '1px solid rgba(var(--k-danger-rgb),0.3)', color: 'var(--k-danger)', fontSize: 13 }}>{error}</div>
         )}
 
         {/* Pilihan antar jemput — hanya untuk item_based yang offers_pickup */}
@@ -281,7 +280,7 @@ export default function HomeCheckoutPage() {
 
           <div style={{ borderTop: '1px solid var(--k-border)', paddingTop: 10, marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
             <p style={{ fontWeight: 700, fontSize: 15 }}>Total</p>
-            <p style={{ fontWeight: 800, fontSize: 16, color: '#6366F1' }}>Rp {totalPrice.toLocaleString('id')}</p>
+            <p style={{ fontWeight: 800, fontSize: 16, color: SVC.zasahome.fg }}>Rp {totalPrice.toLocaleString('id')}</p>
           </div>
 
           {estDone && (

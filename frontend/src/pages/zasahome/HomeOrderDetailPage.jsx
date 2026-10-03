@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { STATUS_META as BASE_STATUS_META, FLOW_STEPS, getCategoryConfig } from '../../utils/homeServiceConfig'
 import ReportComplaintModal from '../../components/ReportComplaintModal'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const COMPLAINT_WINDOW_HOURS = 24
 
@@ -62,7 +62,6 @@ export default function HomeOrderDetailPage() {
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
       {/* Header */}
       <div style={{ padding: '52px 20px 20px', background: SVC.zasahome.bg, position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate('/home/orders')} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasahome.fg, borderRadius: 999, padding: '6px 14px', fontSize: 13, cursor: 'pointer', marginBottom: 12, boxShadow: `0 3px 8px rgba(${SVC.zasahome.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Pesanan Saya
@@ -234,8 +233,8 @@ export default function HomeOrderDetailPage() {
         {/* Laporkan masalah — hanya order completed, dalam 24 jam */}
         {canComplain && (
           <button onClick={() => setShowComplaint(true)} style={{
-            padding: '13px', borderRadius: 14, border: '1.5px solid rgba(246,173,85,0.4)',
-            background: 'rgba(246,173,85,0.06)', color: 'var(--k-warn)',
+            padding: '13px', borderRadius: 14, border: '1.5px solid rgba(var(--k-warn-rgb),0.4)',
+            background: 'rgba(var(--k-warn-rgb),0.06)', color: 'var(--k-warn)',
             fontWeight: 700, fontSize: 14, cursor: 'pointer',
           }}>
             ⚠️ Laporkan Masalah
