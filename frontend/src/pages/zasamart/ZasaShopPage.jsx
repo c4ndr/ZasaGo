@@ -130,17 +130,26 @@ export default function ZasaShopPage() {
     loadProducts(true)
   }, [activecat, search, sort]) // eslint-disable-line
 
-  // Infinite scroll
+  // Ref ke state/fungsi terbaru, dibaca di dalam observer supaya observer
+  // TIDAK perlu di-recreate tiap page/loading berubah.
+  const latestRef = useRef({ page, meta, loading, loadProducts })
+  useEffect(() => { latestRef.current = { page, meta, loading, loadProducts } }, [page, meta, loading, loadProducts])
+
+  // Infinite scroll — observer dibuat SEKALI saja saat mount. Kalau observer
+  // di-recreate tiap render (versi sebelumnya), observe() pada elemen yang
+  // sudah terlihat (grid produk pendek, tidak perlu scroll) langsung memicu
+  // callback lagi untuk page yang sama -> produk ter-fetch & ter-append dobel.
   useEffect(() => {
     if (!loaderRef.current) return
     const obs = new IntersectionObserver(entries => {
+      const { page, meta, loading, loadProducts } = latestRef.current
       if (entries[0].isIntersecting && meta && page <= meta.last_page && !loading) {
         loadProducts(false)
       }
     }, { threshold: 0.1 })
     obs.observe(loaderRef.current)
     return () => obs.disconnect()
-  }, [meta, page, loading]) // eslint-disable-line
+  }, [])
 
   const banner = BANNERS[bannerIdx]
 
