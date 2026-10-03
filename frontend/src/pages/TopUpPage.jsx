@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import useAppInfo from '../hooks/useAppInfo'
 import api from '../services/api'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 function formatRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 const fmtRp = formatRp
@@ -23,14 +23,14 @@ function ResultScreen({ result, onBack }) {
 
       <div style={{ flex: 1, padding: '32px 20px', maxWidth: 480, margin: '0 auto', width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, borderRadius: 20, marginBottom: 16, background: 'rgba(246,173,85,0.12)', fontSize: 32 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, borderRadius: 20, marginBottom: 16, background: 'rgba(var(--k-warn-rgb),0.12)', fontSize: 32 }}>
             📋
           </div>
           <p style={{ color: 'var(--k-muted)', fontSize: 13, marginBottom: 6 }}>Nominal Top Up</p>
           <p style={{ fontSize: 36, fontWeight: 900, color: 'var(--k-text)', letterSpacing: '-0.02em' }}>{formatRp(data?.amount)}</p>
         </div>
 
-        <div style={{ background: 'rgba(0,200,150,0.08)', border: '1px solid rgba(0,200,150,0.2)', borderRadius: 18, padding: '24px 20px', textAlign: 'center' }}>
+        <div style={{ background: 'rgba(var(--k-accent-rgb),0.08)', border: '1px solid rgba(var(--k-accent-rgb),0.2)', borderRadius: 18, padding: '24px 20px', textAlign: 'center' }}>
           <p style={{ fontSize: 36, marginBottom: 12 }}>✅</p>
           <p style={{ color: 'var(--k-accent)', fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Bukti Transfer Terkirim</p>
           <p style={{ color: 'var(--k-muted)', fontSize: 13, lineHeight: 1.7 }}>
@@ -131,7 +131,6 @@ export default function TopUpPage() {
 
         {/* Saldo */}
         <div style={{ background: SVC.wallet.bg, borderRadius: 22, padding: '18px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <p style={{ color: SVC.wallet.fg, opacity: 0.8, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>Saldo Saat Ini</p>
@@ -198,10 +197,10 @@ export default function TopUpPage() {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
             {/* Info cara top up */}
-            <div style={{ background: 'rgba(246,173,85,0.08)', border: '1px solid rgba(246,173,85,0.2)', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <div style={{ background: 'rgba(var(--k-warn-rgb),0.08)', border: '1px solid rgba(var(--k-warn-rgb),0.2)', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <span style={{ fontSize: 22, flexShrink: 0 }}>📋</span>
               <div>
-                <p style={{ color: '#F6AD55', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Cara Top Up</p>
+                <p style={{ color: 'var(--k-warn)', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Cara Top Up</p>
                 <p style={{ color: 'var(--k-muted)', fontSize: 12, lineHeight: 1.7 }}>
                   Transfer ke salah satu rekening di bawah → upload bukti transfer → admin konfirmasi → saldo masuk otomatis.
                 </p>
@@ -287,9 +286,9 @@ export default function TopUpPage() {
 
             {/* Preview */}
             {amount && Number(amount) >= 10000 && (
-              <div style={{ background: 'var(--k-card)', border: '1px solid rgba(246,173,85,0.25)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ background: 'var(--k-card)', border: '1px solid rgba(var(--k-warn-rgb),0.25)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <p style={{ color: 'var(--k-muted)', fontSize: 13 }}>Total top up</p>
-                <p style={{ color: '#F6AD55', fontWeight: 900, fontSize: 18 }}>{formatRp(amount)}</p>
+                <p style={{ color: 'var(--k-warn)', fontWeight: 900, fontSize: 18 }}>{formatRp(amount)}</p>
               </div>
             )}
 

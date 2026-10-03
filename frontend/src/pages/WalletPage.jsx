@@ -41,17 +41,19 @@ function fmtDate(d) {
   return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
+/* Warna disamakan dgn registry status terpusat (statusTones.js);
+   'expired' dibiarkan netral (bukan "dibatalkan" secara semantik). */
 const TOPUP_STATUS = {
-  pending:   { label: 'Menunggu Konfirmasi', color: '#F6AD55', bg: 'rgba(246,173,85,0.1)',  icon: '⏳', steps: ['Diajukan','Menunggu Admin','Saldo Ditambahkan'], active: 1 },
-  confirmed: { label: 'Dikonfirmasi',        color: '#00C896', bg: 'rgba(0,200,150,0.1)',   icon: '✅', steps: ['Diajukan','Dikonfirmasi Admin','Saldo Ditambahkan'], active: 3 },
-  rejected:  { label: 'Ditolak',            color: '#F56565', bg: 'rgba(245,101,101,0.1)', icon: '❌', steps: ['Diajukan','Ditolak Admin','—'], active: -1 },
+  pending:   { label: 'Menunggu Konfirmasi', color: '#6B3410', bg: '#FBE3C9', icon: '⏳', steps: ['Diajukan','Menunggu Admin','Saldo Ditambahkan'], active: 1 },
+  confirmed: { label: 'Dikonfirmasi',        color: '#1F4A36', bg: '#CDEBD7', icon: '✅', steps: ['Diajukan','Dikonfirmasi Admin','Saldo Ditambahkan'], active: 3 },
+  rejected:  { label: 'Ditolak',            color: '#8A2A21', bg: '#F9D6D2', icon: '❌', steps: ['Diajukan','Ditolak Admin','—'], active: -1 },
   expired:   { label: 'Kedaluwarsa',        color: '#A0A0BC', bg: 'rgba(160,160,188,0.1)', icon: '⌛', steps: ['Diajukan','Kedaluwarsa','—'], active: -1 },
 }
 const WD_STATUS = {
-  pending:   { label: 'Menunggu Diproses', color: '#F6AD55', bg: 'rgba(246,173,85,0.1)',  icon: '⏳', steps: ['Diajukan','Menunggu Admin','Dana Dikirim'], active: 1 },
-  processing: { label: 'Sedang Diproses',  color: '#63B3ED', bg: 'rgba(99,179,237,0.1)',  icon: '🔄', steps: ['Diajukan','Sedang Diproses','Dana Dikirim'], active: 2 },
-  completed: { label: 'Dana Terkirim',     color: '#00C896', bg: 'rgba(0,200,150,0.1)',   icon: '✅', steps: ['Diajukan','Diproses Admin','Dana Terkirim'], active: 3 },
-  rejected:  { label: 'Ditolak',           color: '#F56565', bg: 'rgba(245,101,101,0.1)', icon: '❌', steps: ['Diajukan','Ditolak Admin','Saldo Dikembalikan'], active: -1 },
+  pending:   { label: 'Menunggu Diproses', color: '#6B3410', bg: '#FBE3C9', icon: '⏳', steps: ['Diajukan','Menunggu Admin','Dana Dikirim'], active: 1 },
+  processing: { label: 'Sedang Diproses',  color: '#3F2A80', bg: '#E6DCFA', icon: '🔄', steps: ['Diajukan','Sedang Diproses','Dana Dikirim'], active: 2 },
+  completed: { label: 'Dana Terkirim',     color: '#1F4A36', bg: '#CDEBD7', icon: '✅', steps: ['Diajukan','Diproses Admin','Dana Terkirim'], active: 3 },
+  rejected:  { label: 'Ditolak',           color: '#8A2A21', bg: '#F9D6D2', icon: '❌', steps: ['Diajukan','Ditolak Admin','Saldo Dikembalikan'], active: -1 },
 }
 
 function MiniTimeline({ steps, active }) {
@@ -61,16 +63,16 @@ function MiniTimeline({ steps, active }) {
         const done   = active > i || (active === -1 && i === 1)
         const isFail = active === -1 && i === 1
         const isLast = i === steps.length - 1
-        const dotColor = isFail ? '#F56565' : done ? '#00C896' : 'var(--k-border)'
+        const dotColor = isFail ? 'var(--k-danger)' : done ? 'var(--k-accent)' : 'var(--k-border)'
         return (
           <div key={i} style={{ display: 'flex', alignItems: 'center', flex: isLast ? 0 : 1 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', background: dotColor, border: `1.5px solid ${dotColor}`, flexShrink: 0 }} />
-              <span style={{ fontSize: 9, color: isFail ? '#F56565' : done ? '#00C896' : 'var(--k-muted)', whiteSpace: 'nowrap', fontWeight: done ? 700 : 400 }}>
+              <span style={{ fontSize: 9, color: isFail ? 'var(--k-danger)' : done ? 'var(--k-accent)' : 'var(--k-muted)', whiteSpace: 'nowrap', fontWeight: done ? 700 : 400 }}>
                 {s}
               </span>
             </div>
-            {!isLast && <div style={{ flex: 1, height: 1.5, background: done ? '#00C896' : 'var(--k-border)', margin: '0 2px', marginBottom: 14 }} />}
+            {!isLast && <div style={{ flex: 1, height: 1.5, background: done ? 'var(--k-accent)' : 'var(--k-border)', margin: '0 2px', marginBottom: 14 }} />}
           </div>
         )
       })}
@@ -132,7 +134,7 @@ function PendingCard({ icon, label, amount, status, note, color, type = 'topup',
               </p>
             )}
             {note && status === 'rejected' && (
-              <p style={{ fontSize: 11, color: '#F56565' }}>
+              <p style={{ fontSize: 11, color: 'var(--k-danger)' }}>
                 Alasan: {note}
               </p>
             )}
@@ -224,8 +226,8 @@ export default function WalletPage() {
 
         {/* Pending Requests */}
         {(pendingTopup.length > 0 || pendingWithdraw.length > 0) && (
-          <div style={{ background: 'var(--k-card)', border: '1px solid rgba(246,173,85,0.3)', borderRadius: 20, padding: '16px 18px' }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#F6AD55', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+          <div style={{ background: 'var(--k-card)', border: '1px solid rgba(var(--k-warn-rgb),0.3)', borderRadius: 20, padding: '16px 18px' }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-warn)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
               📋 Status Transaksi
             </p>
             {pendingTopup.map(r => {
@@ -272,7 +274,7 @@ export default function WalletPage() {
                 <div key={tx.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 18px', borderTop: i === 0 ? 'none' : '1px solid var(--k-border)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{ width: 42, height: 42, borderRadius: 13, flexShrink: 0,
-                      background: isInfo(tx.type) ? 'rgba(246,173,85,0.1)' : isCredit(tx.type) ? 'rgba(0,200,150,0.1)' : 'rgba(245,101,101,0.1)',
+                      background: isInfo(tx.type) ? 'rgba(var(--k-warn-rgb),0.1)' : isCredit(tx.type) ? 'rgba(var(--k-accent-rgb),0.1)' : 'rgba(var(--k-danger-rgb),0.1)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
                       {TYPE_EMOJI[tx.type] ?? '💫'}
                     </div>
@@ -286,11 +288,11 @@ export default function WalletPage() {
                   </div>
                   {isInfo(tx.type) ? (
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <p style={{ fontSize: 12, fontWeight: 700, color: '#F6AD55' }}>🔓 Dikembalikan</p>
+                      <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-warn)' }}>🔓 Dikembalikan</p>
                       <p style={{ fontSize: 13, color: 'var(--k-sub)' }}>{fmtRp(tx.amount)}</p>
                     </div>
                   ) : (
-                    <p style={{ fontSize: 14, fontWeight: 700, flexShrink: 0, color: isCredit(tx.type) ? 'var(--k-accent)' : '#F56565' }}>
+                    <p style={{ fontSize: 14, fontWeight: 700, flexShrink: 0, color: isCredit(tx.type) ? 'var(--k-accent)' : 'var(--k-danger)' }}>
                       {isCredit(tx.type) ? '+' : '−'}{fmtRp(tx.amount)}
                     </p>
                   )}

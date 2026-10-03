@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 function formatRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
@@ -73,13 +73,13 @@ export default function WithdrawPage() {
   // ── Layar sukses ────────────────────────────────────────────────────────────
   if (success) return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', textAlign: 'center' }}>
-      <div style={{ width: 80, height: 80, borderRadius: 24, background: 'rgba(0,200,150,0.1)', border: '2px solid rgba(0,200,150,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, marginBottom: 20 }}>✅</div>
+      <div style={{ width: 80, height: 80, borderRadius: 24, background: 'rgba(var(--k-accent-rgb),0.1)', border: '2px solid rgba(var(--k-accent-rgb),0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40, marginBottom: 20 }}>✅</div>
       <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--k-text)', marginBottom: 8 }}>Withdraw Diajukan</h2>
       <p style={{ color: 'var(--k-muted)', fontSize: 14, lineHeight: 1.7, marginBottom: 28, maxWidth: 300 }}>
         Permintaan <strong style={{ color: 'var(--k-text)' }}>{formatRp(form.amount)}</strong> ke {dest?.label} sedang diproses.<br/>
         Dana cair dalam 1×24 jam kerja.
       </p>
-      <Link to="/wallet" style={{ padding: '14px 32px', borderRadius: 16, background: 'var(--k-accent)', color: '#0C0C16', fontWeight: 800, fontSize: 15, textDecoration: 'none', boxShadow: '0 6px 20px rgba(0,200,150,0.35)' }}>
+      <Link to="/wallet" style={{ padding: '14px 32px', borderRadius: 16, background: 'var(--k-accent)', color: '#0C0C16', fontWeight: 800, fontSize: 15, textDecoration: 'none', boxShadow: '0 6px 20px rgba(var(--k-accent-rgb),0.35)' }}>
         Lihat Wallet
       </Link>
     </div>
@@ -97,8 +97,8 @@ export default function WithdrawPage() {
             {[['form', 'Tarik'], ['history', 'Riwayat']].map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)} style={{
                 padding: '6px 12px', borderRadius: 9, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', transition: 'all 0.2s',
-                background: tab === k ? '#9575CD' : 'transparent',
-                color: tab === k ? '#fff' : 'var(--k-muted)',
+                background: tab === k ? 'var(--k-accent)' : 'transparent',
+                color: tab === k ? '#0C0C16' : 'var(--k-muted)',
               }}>{l}</button>
             ))}
           </div>
@@ -106,7 +106,6 @@ export default function WithdrawPage() {
 
         {/* Kartu saldo */}
         <div style={{ borderRadius: 22, background: SVC.wallet.bg, padding: '20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative' }}>
           <p style={{ color: SVC.wallet.fg, opacity: 0.8, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Saldo Tersedia</p>
           <p style={{ fontSize: 30, fontWeight: 900, color: SVC.wallet.fg, letterSpacing: '-0.02em', marginBottom: 4, textShadow: '-1px -1px 0 rgba(255,255,255,0.4), 1px 2px 2px rgba(120,70,20,0.3)' }}>{formatRp(available)}</p>
@@ -134,7 +133,7 @@ export default function WithdrawPage() {
           <div style={{ paddingBottom: 32 }}>
             {histLoading ? (
               <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0' }}>
-                <div style={{ width: 24, height: 24, border: '2.5px solid #9575CD', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                <div style={{ width: 24, height: 24, border: '2.5px solid var(--k-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
                 <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
               </div>
             ) : history.length === 0 ? (
@@ -189,9 +188,9 @@ export default function WithdrawPage() {
               {QUICK_AMOUNTS.filter(a => a <= maxAmount).map(a => (
                 <button key={a} type="button" onClick={() => setForm(f => ({ ...f, amount: String(a) }))} style={{
                   padding: '10px 4px', borderRadius: 12, fontSize: 12, fontWeight: 700,
-                  border: `1.5px solid ${form.amount === String(a) ? '#9575CD' : 'var(--k-border)'}`,
-                  background: form.amount === String(a) ? 'rgba(149,117,205,0.1)' : 'var(--k-card)',
-                  color: form.amount === String(a) ? '#9575CD' : 'var(--k-sub)',
+                  border: `1.5px solid ${form.amount === String(a) ? 'var(--k-accent)' : 'var(--k-border)'}`,
+                  background: form.amount === String(a) ? 'var(--k-glow)' : 'var(--k-card)',
+                  color: form.amount === String(a) ? 'var(--k-accent)' : 'var(--k-sub)',
                   cursor: 'pointer', transition: 'all 0.2s',
                 }}>
                   {formatRp(a)}
@@ -264,7 +263,7 @@ export default function WithdrawPage() {
           </div>
 
           {/* Info proses */}
-          <div style={{ background: 'rgba(99,179,237,0.06)', border: '1px solid rgba(99,179,237,0.15)', borderRadius: 14, padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+          <div style={{ background: 'rgba(var(--k-info-rgb),0.06)', border: '1px solid rgba(var(--k-info-rgb),0.15)', borderRadius: 14, padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <span style={{ fontSize: 16, flexShrink: 0 }}>ℹ️</span>
             <p style={{ color: 'var(--k-info)', fontSize: 12, lineHeight: 1.7 }}>
               Withdraw diproses dalam <strong>1×24 jam kerja</strong>. Saldo minimum {formatRp(minLeft)} harus tersisa di wallet Anda.
