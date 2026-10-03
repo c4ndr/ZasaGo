@@ -7,6 +7,7 @@ import api from '../../services/api'
 import echo from '../../services/echo'
 import LocationSearch from '../../components/LocationSearch'
 import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const fmt = (n) => new Intl.NumberFormat('id-ID').format(n)
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -487,27 +488,22 @@ export default function RidePage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', color: 'var(--k-text)', fontFamily: 'system-ui,sans-serif' }}>
-      {/* Header */}
-      <nav style={{
-        background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)',
-        padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12,
-        position: 'sticky', top: 0, zIndex: 30,
-      }}>
-        <Link to="/" style={{
-          width: 36, height: 36, borderRadius: 10, background: 'var(--k-card)',
-          border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center',
-          justifyContent: 'center', color: 'var(--k-muted)', textDecoration: 'none', fontSize: 18,
-        }}>←</Link>
-        <div style={{ flex: 1 }}>
-          <p style={{ fontWeight: 800, fontSize: 16 }}>ZasaRide</p>
-          <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>Perjalanan cepat & terpercaya</p>
-        </div>
-        <Link to="/ride/orders" style={{
-          fontSize: 12, color: SVC.zasaride.fg, textDecoration: 'none', fontWeight: 700,
-          background: `rgba(${SVC.zasaride.rgb},0.14)`, padding: '6px 12px', borderRadius: 999,
-          border: `1px solid rgba(${SVC.zasaride.rgb},0.3)`,
-        }}>Riwayat</Link>
-      </nav>
+      <PageHeader
+        onBack={() => navigate('/')}
+        title={
+          <div>
+            <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)' }}>ZasaRide</p>
+            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>Perjalanan cepat & terpercaya</p>
+          </div>
+        }
+        right={
+          <Link to="/ride/orders" style={{
+            fontSize: 12, color: SVC.zasaride.fg, textDecoration: 'none', fontWeight: 700,
+            background: `rgba(${SVC.zasaride.rgb},0.14)`, padding: '6px 12px', borderRadius: 999,
+            border: `1px solid rgba(${SVC.zasaride.rgb},0.3)`, whiteSpace: 'nowrap',
+          }}>Riwayat</Link>
+        }
+      />
 
       {/* Order aktif */}
       {activeOrder && (

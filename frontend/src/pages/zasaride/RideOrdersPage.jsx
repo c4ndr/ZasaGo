@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import ReportComplaintModal from '../../components/ReportComplaintModal'
+import PageHeader from '../../components/shared/PageHeader'
 
 const COMPLAINT_WINDOW_HOURS = 24
 
@@ -163,6 +164,7 @@ function OrderCard({ order, onRate }) {
 }
 
 export default function RideOrdersPage() {
+  const navigate = useNavigate()
   const [orders,  setOrders]  = useState([])
   const [loading, setLoading] = useState(true)
   const [page,    setPage]    = useState(1)
@@ -186,19 +188,7 @@ export default function RideOrdersPage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', color: 'var(--k-text)', fontFamily: 'system-ui,sans-serif' }}>
-      <nav style={{
-        background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)',
-        padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12,
-        position: 'sticky', top: 0, zIndex: 30,
-      }}>
-        <Link to="/ride" style={{
-          width: 36, height: 36, borderRadius: 10,
-          background: 'var(--k-card)', border: '1px solid var(--k-border)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--k-muted)', textDecoration: 'none', fontSize: 18,
-        }}>←</Link>
-        <p style={{ fontWeight: 800, fontSize: 16 }}>Riwayat ZasaRide</p>
-      </nav>
+      <PageHeader title="Riwayat ZasaRide" onBack={() => navigate('/ride')} />
 
       <div style={{ padding: '16px 16px 32px' }}>
         {loading ? (
