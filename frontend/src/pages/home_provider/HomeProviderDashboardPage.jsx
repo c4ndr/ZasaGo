@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { STATUS_META as BASE_STATUS_META, FLOW_STEPS, getNextActions, getCategoryConfig } from '../../utils/homeServiceConfig'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtRp   = v => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
@@ -64,7 +64,7 @@ function CancelSheet({ onConfirm, onClose }) {
           style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 13, outline: 'none', boxSizing: 'border-box', marginBottom: 12 }} />
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={onClose} style={{ flex: 1, padding: '12px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>Batal</button>
-          <button onClick={() => onConfirm(reason || 'Ditolak oleh provider')} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: '#F56565', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>Tolak Order</button>
+          <button onClick={() => onConfirm(reason || 'Ditolak oleh provider')} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: 'var(--k-danger)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>Tolak Order</button>
         </div>
       </div>
     </>
@@ -171,12 +171,12 @@ function OrderCard({ order, onUpdateStatus }) {
                   <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--k-text)' }}>{item.service_name}</p>
                   <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{item.quantity} {item.unit}</p>
                 </div>
-                <p style={{ fontSize: 13, fontWeight: 700, color: '#6366F1' }}>{fmtRp(item.subtotal)}</p>
+                <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasahome.fg }}>{fmtRp(item.subtotal)}</p>
               </div>
             ))}
             <div style={{ borderTop: '1px solid var(--k-border)', marginTop: 8, paddingTop: 8, display: 'flex', justifyContent: 'space-between' }}>
               <p style={{ fontSize: 12, color: 'var(--k-muted)', fontWeight: 600 }}>Total</p>
-              <p style={{ fontWeight: 800, fontSize: 15, color: '#6366F1' }}>{fmtRp(order.total_price)}</p>
+              <p style={{ fontWeight: 800, fontSize: 15, color: SVC.zasahome.fg }}>{fmtRp(order.total_price)}</p>
             </div>
           </div>
 
@@ -192,10 +192,10 @@ function OrderCard({ order, onUpdateStatus }) {
               {actions.map(a => (
                 <button key={a.status} onClick={() => handleAction(a.status)} disabled={busy}
                   style={{
-                    flex: 1, padding: '13px 10px', borderRadius: 999, border: a.danger ? `1.5px solid rgba(245,101,101,0.35)` : 'none',
+                    flex: 1, padding: '13px 10px', borderRadius: 999, border: a.danger ? `1.5px solid rgba(var(--k-danger-rgb),0.35)` : 'none',
                     cursor: busy ? 'default' : 'pointer', fontWeight: 800, fontSize: 13,
-                    background: busy ? 'var(--k-border)' : a.danger ? 'rgba(245,101,101,0.08)' : a.color,
-                    color: busy ? 'var(--k-muted)' : a.danger ? '#F56565' : '#fff',
+                    background: busy ? 'var(--k-border)' : a.danger ? 'rgba(var(--k-danger-rgb),0.08)' : a.color,
+                    color: busy ? 'var(--k-muted)' : a.danger ? 'var(--k-danger)' : '#fff',
                     animation: !busy && !a.danger && isPending ? 'pulse 2s infinite' : 'none',
                   }}>
                   {busy ? '...' : a.label}
@@ -206,12 +206,12 @@ function OrderCard({ order, onUpdateStatus }) {
 
           {/* Done state */}
           {order.status === 'completed' && (
-            <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(0,200,150,0.08)', border: '1px solid rgba(0,200,150,0.25)', textAlign: 'center' }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: '#027A48' }}>🎉 Order selesai! Pendapatan dikreditkan ke wallet.</p>
+            <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(var(--k-accent-rgb),0.08)', border: '1px solid rgba(var(--k-accent-rgb),0.25)', textAlign: 'center' }}>
+              <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-accent2)' }}>🎉 Order selesai! Pendapatan dikreditkan ke wallet.</p>
             </div>
           )}
           {order.status === 'cancelled' && order.cancel_reason && (
-            <div style={{ padding: '8px 12px', borderRadius: 10, background: 'rgba(245,101,101,0.06)', border: '1px solid rgba(245,101,101,0.2)', fontSize: 12, color: '#F56565' }}>
+            <div style={{ padding: '8px 12px', borderRadius: 10, background: 'rgba(var(--k-danger-rgb),0.06)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', fontSize: 12, color: 'var(--k-danger)' }}>
               Alasan: {order.cancel_reason}
             </div>
           )}
@@ -281,14 +281,13 @@ export default function HomeProviderDashboardPage() {
 
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff', whiteSpace: 'nowrap', boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }}>
+        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff', whiteSpace: 'nowrap', boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }}>
           {toast.msg}
         </div>
       )}
 
       {/* ── Hero card ── */}
       <div style={{ background: SVC.zasahome.bg, padding: '52px 20px 20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
-        <Gloss />
         {/* decorative circles */}
         <div style={{ position: 'absolute', top: -40, right: -40, width: 160, height: 160, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
         <div style={{ position: 'absolute', bottom: -20, left: -20, width: 100, height: 100, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
@@ -311,7 +310,7 @@ export default function HomeProviderDashboardPage() {
           {provider?.status === 'active' && (
             <button onClick={handleToggleOpen} style={{
               padding: '8px 16px', borderRadius: 999, border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: 12,
-              background: provider?.is_open ? 'rgba(0,200,150,0.22)' : 'rgba(255,255,255,0.3)',
+              background: provider?.is_open ? 'rgba(var(--k-accent-rgb),0.22)' : 'rgba(255,255,255,0.3)',
               color: provider?.is_open ? '#00693F' : SVC.zasahome.fg,
             }}>
               {provider?.is_open ? '● Buka' : '○ Tutup'}
@@ -343,14 +342,14 @@ export default function HomeProviderDashboardPage() {
           ].map(([k, emoji, label, count]) => (
             <button key={k} onClick={() => setTab(k)} style={{
               flex: 1, padding: '11px 4px 9px', border: 'none', cursor: 'pointer', background: 'transparent',
-              color: tab === k ? '#6366F1' : 'var(--k-sub)',
-              borderBottom: tab === k ? '2.5px solid #6366F1' : '2.5px solid transparent',
+              color: tab === k ? SVC.zasahome.fg : 'var(--k-sub)',
+              borderBottom: tab === k ? `2.5px solid ${SVC.zasahome.fg}` : '2.5px solid transparent',
               fontWeight: tab === k ? 700 : 400, fontSize: 11,
             }}>
               <div style={{ fontSize: 17, lineHeight: 1, position: 'relative', display: 'inline-block' }}>
                 {emoji}
                 {count > 0 && (
-                  <span style={{ position: 'absolute', top: -5, right: -8, background: k === 'pending' ? '#F56565' : '#6366F1', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 4px', borderRadius: 20, lineHeight: 1.4, animation: k === 'pending' ? 'blink 2s infinite' : 'none' }}>
+                  <span style={{ position: 'absolute', top: -5, right: -8, background: k === 'pending' ? 'var(--k-danger)' : SVC.zasahome.fg, color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 4px', borderRadius: 20, lineHeight: 1.4, animation: k === 'pending' ? 'blink 2s infinite' : 'none' }}>
                     {count}
                   </span>
                 )}
@@ -365,7 +364,7 @@ export default function HomeProviderDashboardPage() {
       <div style={{ padding: '14px 16px' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--k-sub)' }}>
-            <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <div style={{ width: 28, height: 28, border: `3px solid ${SVC.zasahome.fg}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
             <p style={{ fontSize: 13 }}>Memuat...</p>
           </div>
         ) : (
@@ -395,7 +394,7 @@ export default function HomeProviderDashboardPage() {
                             {sm.icon} {sm.label}
                           </span>
                           {order.status === 'completed' && order.provider_income > 0 && (
-                            <p style={{ fontSize: 13, color: '#027A48', fontWeight: 800, marginTop: 4 }}>+{fmtRp(order.provider_income)}</p>
+                            <p style={{ fontSize: 13, color: 'var(--k-accent2)', fontWeight: 800, marginTop: 4 }}>+{fmtRp(order.provider_income)}</p>
                           )}
                         </div>
                       </div>
@@ -404,7 +403,7 @@ export default function HomeProviderDashboardPage() {
                       </p>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{fmtTime(order.created_at)}</p>
-                        <p style={{ fontSize: 13, fontWeight: 700, color: '#6366F1' }}>{fmtRp(order.total_price)}</p>
+                        <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasahome.fg }}>{fmtRp(order.total_price)}</p>
                       </div>
                     </div>
                   )
@@ -429,7 +428,7 @@ export default function HomeProviderDashboardPage() {
           <button key={item.label} onClick={() => item.action && navigate(item.action)}
             style={{
               flex: 1, padding: '10px 4px 8px', border: 'none', cursor: 'pointer', background: 'transparent',
-              color: !item.action ? '#6366F1' : 'var(--k-sub)',
+              color: !item.action ? SVC.zasahome.fg : 'var(--k-sub)',
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
             }}>
             <span style={{ fontSize: 20 }}>{item.icon}</span>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const UNITS = [
   { value: 'item',  label: 'item (per buah)' },
@@ -83,13 +83,12 @@ export default function ServProviderServicesPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 80 }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, padding: '12px 20px', borderRadius: 12, fontSize: 14, fontWeight: 600, background: toast.type === 'success' ? '#059669' : '#EF4444', color: '#fff' }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, padding: '12px 20px', borderRadius: 12, fontSize: 14, fontWeight: 600, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff' }}>
           {toast.msg}
         </div>
       )}
 
       <div style={{ padding: '52px 20px 20px', background: SVC.zasaserv.bg, position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasaserv.rgb, true) }}>
-        <Gloss />
         <div style={{ position: 'relative' }}>
           <button onClick={() => navigate('/serv/provider')} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasaserv.fg, fontSize: 13, cursor: 'pointer', marginBottom: 12, padding: '6px 14px', borderRadius: 999, boxShadow: `0 3px 8px rgba(${SVC.zasaserv.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Dashboard
@@ -121,7 +120,7 @@ export default function ServProviderServicesPage() {
                 <p style={{ fontWeight: 700, fontSize: 14, color: sv.is_active ? 'var(--k-text)' : 'var(--k-muted)' }}>{sv.name}</p>
                 {!sv.is_active && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 999, background: 'rgba(160,160,188,0.12)', color: 'var(--k-muted)' }}>Nonaktif</span>}
               </div>
-              <p style={{ fontSize: 13, color: '#059669', fontWeight: 600 }}>Rp {Number(sv.price).toLocaleString('id')}/{sv.unit}</p>
+              <p style={{ fontSize: 13, color: SVC.zasaserv.fg, fontWeight: 600 }}>Rp {Number(sv.price).toLocaleString('id')}/{sv.unit}</p>
               <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>Min {sv.min_order} {sv.unit} • ~{sv.estimated_hours} jam</p>
             </div>
             <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
@@ -131,7 +130,7 @@ export default function ServProviderServicesPage() {
               <button onClick={() => openEdit(sv)} style={{ padding: '6px 8px', borderRadius: 999, border: 'none', background: `rgba(${SVC.zasaserv.rgb},0.14)`, color: SVC.zasaserv.fg, fontSize: 10, cursor: 'pointer', fontWeight: 700 }}>
                 Edit
               </button>
-              <button onClick={() => handleDelete(sv)} style={{ padding: '6px 8px', borderRadius: 999, border: 'none', background: 'rgba(239,68,68,0.1)', color: '#EF4444', fontSize: 10, cursor: 'pointer', fontWeight: 700 }}>
+              <button onClick={() => handleDelete(sv)} style={{ padding: '6px 8px', borderRadius: 999, border: 'none', background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)', fontSize: 10, cursor: 'pointer', fontWeight: 700 }}>
                 Hapus
               </button>
             </div>
@@ -198,7 +197,7 @@ export default function ServProviderServicesPage() {
           { icon: '👤', label: 'Akun',      path: '/serv/provider/settings' },
         ].map(item => (
           <button key={item.label} onClick={() => item.path && navigate(item.path)}
-            style={{ flex: 1, padding: '10px 4px 8px', border: 'none', cursor: 'pointer', background: 'transparent', color: !item.path ? '#059669' : 'var(--k-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+            style={{ flex: 1, padding: '10px 4px 8px', border: 'none', cursor: 'pointer', background: 'transparent', color: !item.path ? SVC.zasaserv.fg : 'var(--k-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
             <span style={{ fontSize: 20 }}>{item.icon}</span>
             <span style={{ fontSize: 10, fontWeight: !item.path ? 700 : 400 }}>{item.label}</span>
           </button>
