@@ -75,7 +75,7 @@ export default function DaftarMitraPage() {
 
       <div style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Hero */}
-        <div style={{ background: 'linear-gradient(135deg,#0C0C16,#1a1a2e)', borderRadius: 20, padding: '24px 20px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ background: 'linear-gradient(135deg, var(--k-primary), var(--k-primary2))', borderRadius: 20, padding: '24px 20px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: -30, bottom: -30, width: 160, height: 160, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.06)' }} />
           <div style={{ position: 'absolute', left: -20, top: -20, width: 100, height: 100, borderRadius: '50%', background: 'rgba(var(--k-warn-rgb),0.05)' }} />
           <p style={{ fontSize: 11, color: 'rgba(var(--k-accent-rgb),0.8)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 10px' }}>Program Mitra ZasaQu</p>

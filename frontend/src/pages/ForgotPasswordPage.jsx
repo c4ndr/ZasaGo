@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
       {/* Hero */}
       <div style={{
         padding: '60px 28px 36px',
-        background: 'linear-gradient(160deg, #0F1E25 0%, var(--k-bg) 100%)',
+        background: 'linear-gradient(160deg, var(--k-primary) 0%, var(--k-bg) 100%)',
       }}>
         <Link to="/login" style={{
           display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 28,

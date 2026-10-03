@@ -23,7 +23,7 @@ export default function AboutPage() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--k-bg)', paddingBottom: 40 }}>
       {/* Hero header */}
-      <div style={{ background: 'linear-gradient(135deg,#0C0C16 0%,#1a1a2e 100%)', padding: '20px 20px 50px', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ background: 'linear-gradient(135deg, var(--k-primary) 0%, var(--k-primary2) 100%)', padding: '20px 20px 50px', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', right: -40, top: -40, width: 180, height: 180, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.06)' }} />
         <div style={{ position: 'absolute', left: -20, bottom: -40, width: 140, height: 140, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.04)' }} />
         <button onClick={() => navigate(-1)} style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.08)', border: 'none', color: '#fff', fontSize: 18, cursor: 'pointer', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>←</button>

@@ -1,6 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 const SERVICES = [
   { emoji: '🛵', name: 'ZasaRide', tagline: 'Ojek & Antar',       desc: 'Antar jemput & perjalanan ekspres ke seluruh area layanan.',   svc: 'zasaride', route: '/ride' },
@@ -133,7 +133,6 @@ export default function LandingPage() {
               <button key={s.name} onClick={() => navigate(s.route)}
                 style={{ background: bg, borderRadius: 20, border: 'none', padding: '20px 16px', textAlign: 'left', cursor: 'pointer',
                   transition: 'transform 0.15s, box-shadow 0.15s', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(rgb) }}>
-                <Gloss />
                 <div style={{ position: 'relative', width: 52, height: 52, borderRadius: 16, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, marginBottom: 12,
                   boxShadow: `0 3px 8px rgba(${rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${rgb},0.4)` }}>{s.emoji}</div>
                 <p style={{ position: 'relative', fontSize: 15, fontWeight: 900, color: fg, margin: '0 0 3px' }}>{s.name}</p>

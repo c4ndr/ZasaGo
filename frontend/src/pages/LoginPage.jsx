@@ -47,23 +47,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(160deg, #0f0c29 0%, #302b63 45%, #24243e 100%)', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(160deg, var(--k-primary) 0%, var(--k-primary2) 100%)', overflowX: 'hidden' }}>
       <style>{`
         @keyframes fadeUp { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:none } }
       `}</style>
 
       {/* Decorative blobs */}
-      <div style={{ position: 'fixed', top: -80, right: -80, width: 280, height: 280, borderRadius: '50%', background: 'rgba(99,102,241,0.15)', pointerEvents: 'none' }} />
-      <div style={{ position: 'fixed', top: 100, left: -60, width: 180, height: 180, borderRadius: '50%', background: 'rgba(139,92,246,0.12)', pointerEvents: 'none' }} />
-      <div style={{ position: 'fixed', bottom: '35%', right: -40, width: 140, height: 140, borderRadius: '50%', background: 'rgba(236,72,153,0.08)', pointerEvents: 'none' }} />
+      <div style={{ position: 'fixed', top: -80, right: -80, width: 280, height: 280, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', pointerEvents: 'none' }} />
+      <div style={{ position: 'fixed', top: 100, left: -60, width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,0.05)', pointerEvents: 'none' }} />
+      <div style={{ position: 'fixed', bottom: '35%', right: -40, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.04)', pointerEvents: 'none' }} />
 
       {/* Logo + tagline (top half) */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px 32px', minHeight: '32vh' }}>
-        <div style={{ width: 84, height: 84, background: 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 60%, #EC4899 100%)', borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, boxShadow: '0 16px 48px rgba(99,102,241,0.55), 0 0 0 14px rgba(99,102,241,0.1)' }}>
-          <span style={{ fontSize: 38, fontWeight: 900, color: '#fff', letterSpacing: -1 }}>Z</span>
+        <div style={{ width: 84, height: 84, background: '#fff', borderRadius: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, boxShadow: '0 16px 48px rgba(0,0,0,0.25), 0 0 0 14px rgba(255,255,255,0.08)' }}>
+          <span style={{ fontSize: 38, fontWeight: 900, color: 'var(--k-primary)', letterSpacing: -1 }}>Z</span>
         </div>
         <h1 style={{ fontSize: 34, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 8, textShadow: '0 2px 12px rgba(0,0,0,0.3)' }}>ZasaQu</h1>
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14, letterSpacing: 0.2 }}>Platform layanan lokal terpercaya</p>
+        <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, letterSpacing: 0.2 }}>Platform layanan lokal terpercaya</p>
       </div>
 
       {/* Bottom sheet */}
@@ -191,7 +191,7 @@ export default function LoginPage() {
           </Link>
           <p style={{ textAlign: 'center', marginTop: 14, fontSize: 13, color: 'var(--k-muted)' }}>
             Ingin membuka usaha?{' '}
-            <Link to="/register?type=mitra" style={{ color: '#8B5CF6', fontWeight: 700, textDecoration: 'none' }}>
+            <Link to="/register?type=mitra" style={{ color: 'var(--k-primary-accent)', fontWeight: 700, textDecoration: 'none' }}>
               Daftar sebagai Mitra →
             </Link>
           </p>

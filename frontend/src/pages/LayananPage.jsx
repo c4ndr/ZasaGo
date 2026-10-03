@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { SVC, svcShadow, Gloss } from '../utils/svcTheme'
+import { SVC, svcShadow } from '../utils/svcTheme'
 
 const LOGO = () => (
   <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--k-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 20px rgba(var(--k-accent-rgb),0.3)', flexShrink: 0 }}>
@@ -153,7 +153,7 @@ export default function LayananPage() {
 
       <div style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Intro */}
-        <div style={{ background: 'linear-gradient(135deg,#0C0C16,#1a1a2e)', borderRadius: 20, padding: '22px 20px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ background: 'linear-gradient(135deg, var(--k-primary), var(--k-primary2))', borderRadius: 20, padding: '22px 20px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: -30, bottom: -30, width: 140, height: 140, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.06)' }} />
           <p style={{ fontSize: 11, color: 'rgba(var(--k-accent-rgb),0.8)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 8px' }}>ZasaQu Ecosystem</p>
           <p style={{ fontSize: 20, fontWeight: 900, color: '#fff', margin: '0 0 8px', lineHeight: 1.3 }}>Satu Aplikasi,{'\n'}Semua Kebutuhan</p>
@@ -165,7 +165,6 @@ export default function LayananPage() {
           <div key={s.key} style={{ background: 'var(--k-card)', borderRadius: 20, border: '1px solid var(--k-border)', overflow: 'hidden' }}>
             {/* Service header */}
             <div style={{ background: s.svc.bg, padding: '20px 18px', display: 'flex', alignItems: 'center', gap: 14, borderBottom: '1px solid var(--k-border)', position: 'relative', overflow: 'hidden' }}>
-              <Gloss />
               <div style={{ position: 'relative', width: 56, height: 56, borderRadius: 18, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0, boxShadow: svcShadow(s.svc.rgb) }}>{s.emoji}</div>
               <div style={{ position: 'relative' }}>
                 <p style={{ fontSize: 18, fontWeight: 900, color: s.svc.fg, margin: 0 }}>{s.name}</p>

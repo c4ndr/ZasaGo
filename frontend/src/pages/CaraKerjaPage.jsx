@@ -158,7 +158,7 @@ export default function CaraKerjaPage() {
         </div>
 
         {/* Intro banner */}
-        <div style={{ background: 'linear-gradient(135deg,#0C0C16,#1a1a2e)', borderRadius: 18, padding: '20px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ background: 'linear-gradient(135deg, var(--k-primary), var(--k-primary2))', borderRadius: 18, padding: '20px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', right: -20, top: -20, width: 100, height: 100, borderRadius: '50%', background: 'rgba(var(--k-accent-rgb),0.07)' }} />
           <p style={{ fontSize: 20, fontWeight: 900, color: '#fff', margin: '0 0 8px' }}>
             {tab === 'customer' ? '6 Langkah Mudah Memesan' : '6 Langkah Jadi Mitra'}

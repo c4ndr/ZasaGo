@@ -113,15 +113,15 @@ export default function RegisterPage() {
   // ── Step 0: choose account type ──────────────────────────────────────────
   if (!accountType) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(160deg, #0f0c29 0%, #302b63 45%, #24243e 100%)' }}>
+      <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(160deg, var(--k-primary) 0%, var(--k-primary2) 100%)' }}>
         <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}`}</style>
-        <div style={{ position: 'fixed', top: -80, right: -80, width: 260, height: 260, borderRadius: '50%', background: 'rgba(99,102,241,0.13)', pointerEvents: 'none' }} />
-        <div style={{ position: 'fixed', bottom: '40%', left: -50, width: 180, height: 180, borderRadius: '50%', background: 'rgba(139,92,246,0.1)', pointerEvents: 'none' }} />
+        <div style={{ position: 'fixed', top: -80, right: -80, width: 260, height: 260, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', pointerEvents: 'none' }} />
+        <div style={{ position: 'fixed', bottom: '40%', left: -50, width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,0.05)', pointerEvents: 'none' }} />
 
         {/* Logo */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px 32px', minHeight: '28vh' }}>
-          <div style={{ width: 76, height: 76, background: 'linear-gradient(135deg,#6366F1,#8B5CF6,#EC4899)', borderRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18, boxShadow: '0 14px 44px rgba(99,102,241,0.5), 0 0 0 12px rgba(99,102,241,0.1)' }}>
-            <span style={{ fontSize: 34, fontWeight: 900, color: '#fff' }}>Z</span>
+          <div style={{ width: 76, height: 76, background: '#fff', borderRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18, boxShadow: '0 14px 44px rgba(0,0,0,0.25), 0 0 0 12px rgba(255,255,255,0.08)' }}>
+            <span style={{ fontSize: 34, fontWeight: 900, color: 'var(--k-primary)' }}>Z</span>
           </div>
           <h1 style={{ fontSize: 30, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 6 }}>Buat Akun ZasaQu</h1>
           <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14 }}>Saya bergabung sebagai...</p>
@@ -133,7 +133,7 @@ export default function RegisterPage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <button onClick={() => setAccountType('pelanggan')} style={{ width: '100%', border: 'none', padding: 0, cursor: 'pointer', borderRadius: 22, overflow: 'hidden', background: 'none' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '22px 22px', background: 'linear-gradient(135deg, #1e1b4b, #312e81)', borderRadius: 22, border: '1.5px solid rgba(99,102,241,0.3)', boxShadow: '0 8px 28px rgba(99,102,241,0.2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '22px 22px', background: 'linear-gradient(135deg, var(--k-primary), var(--k-primary2))', borderRadius: 22, border: '1.5px solid rgba(var(--k-primary-rgb),0.3)', boxShadow: '0 8px 28px rgba(var(--k-primary-rgb),0.2)' }}>
                 <div style={{ width: 60, height: 60, background: 'rgba(255,255,255,0.12)', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0 }}>🛍️</div>
                 <div style={{ textAlign: 'left', flex: 1 }}>
                   <p style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginBottom: 4 }}>Pelanggan</p>
@@ -144,7 +144,7 @@ export default function RegisterPage() {
             </button>
 
             <button onClick={() => setAccountType('mitra')} style={{ width: '100%', border: 'none', padding: 0, cursor: 'pointer', borderRadius: 22, overflow: 'hidden', background: 'none' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '22px 22px', background: 'linear-gradient(135deg, #1c1917, #292524)', borderRadius: 22, border: '1.5px solid rgba(139,92,246,0.3)', boxShadow: '0 8px 28px rgba(139,92,246,0.2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '22px 22px', background: 'linear-gradient(135deg, var(--k-primary2), #141A24)', borderRadius: 22, border: '1.5px solid rgba(var(--k-primary-rgb),0.35)', boxShadow: '0 8px 28px rgba(var(--k-primary-rgb),0.25)' }}>
                 <div style={{ width: 60, height: 60, background: 'rgba(255,255,255,0.1)', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0 }}>🤝</div>
                 <div style={{ textAlign: 'left', flex: 1 }}>
                   <p style={{ fontSize: 18, fontWeight: 800, color: '#fff', marginBottom: 4 }}>Mitra / Usaha</p>
@@ -157,7 +157,7 @@ export default function RegisterPage() {
 
           <p style={{ textAlign: 'center', color: 'var(--k-muted)', fontSize: 14, marginTop: 28 }}>
             Sudah punya akun?{' '}
-            <Link to="/login" style={{ color: '#8B5CF6', fontWeight: 700, textDecoration: 'none' }}>Masuk</Link>
+            <Link to="/login" style={{ color: 'var(--k-primary-accent)', fontWeight: 700, textDecoration: 'none' }}>Masuk</Link>
           </p>
         </div>
       </div>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
       <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
         <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}`}</style>
 
-        <div style={{ background: 'linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95)', padding: '52px 24px 28px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ background: 'linear-gradient(160deg, var(--k-primary2), #141A24)', padding: '52px 24px 28px', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: -50, right: -50, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
           <button onClick={() => setAccountType(null)} style={{ background: 'rgba(255,255,255,0.12)', border: 'none', color: '#fff', fontSize: 13, cursor: 'pointer', marginBottom: 18, padding: '7px 16px', borderRadius: 20 }}>
             ← Kembali
@@ -215,7 +215,7 @@ export default function RegisterPage() {
       <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}`}</style>
 
       {/* Header */}
-      <div style={{ background: accountType === 'pelanggan' ? 'linear-gradient(135deg,#1e1b4b,#312e81,#4c1d95)' : 'linear-gradient(160deg,#1c1917,#292524,#4c1d95)', padding: '52px 24px 28px', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ background: accountType === 'pelanggan' ? 'linear-gradient(135deg, var(--k-primary), var(--k-primary2))' : 'linear-gradient(160deg, var(--k-primary2), #141A24)', padding: '52px 24px 28px', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -40, right: -40, width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,0.05)' }} />
         <button onClick={handleBack} style={{ background: 'rgba(255,255,255,0.12)', border: 'none', color: '#fff', fontSize: 13, cursor: 'pointer', marginBottom: 18, padding: '7px 16px', borderRadius: 20 }}>
           ← Kembali
@@ -458,7 +458,7 @@ export default function RegisterPage() {
                   <MerchantLocationPicker lat={form.provider_lat} lng={form.provider_lng}
                     onPick={({ lat, lng, address }) => setForm(f => ({ ...f, provider_lat: lat, provider_lng: lng, provider_address: f.provider_address || address }))} />
                 </div>
-                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.18)', fontSize: 12, color: '#818CF8', lineHeight: 1.5 }}>
+                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(var(--k-warn-rgb),0.08)', border: '1px solid rgba(var(--k-warn-rgb),0.2)', fontSize: 12, color: 'var(--k-warn)', lineHeight: 1.5 }}>
                   🏠 Usaha akan aktif setelah diverifikasi admin. Sambil menunggu, Anda sudah bisa mengatur layanan dan harga.
                 </div>
               </div>
@@ -488,7 +488,7 @@ export default function RegisterPage() {
                   <MerchantLocationPicker lat={form.seller_lat} lng={form.seller_lng}
                     onPick={({ lat, lng, address }) => setForm(f => ({ ...f, seller_lat: lat, seller_lng: lng, seller_address: address || f.seller_address }))} />
                 </div>
-                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(139,92,246,0.07)', border: '1px solid rgba(139,92,246,0.18)', fontSize: 12, color: '#A78BFA', lineHeight: 1.5 }}>
+                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(var(--k-warn-rgb),0.08)', border: '1px solid rgba(var(--k-warn-rgb),0.2)', fontSize: 12, color: 'var(--k-warn)', lineHeight: 1.5 }}>
                   🛒 Toko akan aktif setelah diverifikasi admin. Anda sudah bisa menambahkan produk sejak awal.
                 </div>
               </div>
@@ -527,7 +527,7 @@ export default function RegisterPage() {
                   <MerchantLocationPicker lat={form.serv_lat} lng={form.serv_lng}
                     onPick={({ lat, lng, address }) => setForm(f => ({ ...f, serv_lat: lat, serv_lng: lng, serv_address: f.serv_address || address }))} />
                 </div>
-                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(14,165,233,0.07)', border: '1px solid rgba(14,165,233,0.2)', fontSize: 12, color: '#38BDF8', lineHeight: 1.5 }}>
+                <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(var(--k-warn-rgb),0.08)', border: '1px solid rgba(var(--k-warn-rgb),0.2)', fontSize: 12, color: 'var(--k-warn)', lineHeight: 1.5 }}>
                   🔧 Akun teknisi akan aktif setelah diverifikasi admin. Anda sudah bisa menambahkan layanan servis sejak awal.
                 </div>
               </div>
@@ -544,7 +544,7 @@ export default function RegisterPage() {
 
         <p style={{ textAlign: 'center', color: 'var(--k-muted)', fontSize: 14, marginTop: 28 }}>
           Sudah punya akun?{' '}
-          <Link to="/login" style={{ color: '#8B5CF6', fontWeight: 700, textDecoration: 'none' }}>Masuk</Link>
+          <Link to="/login" style={{ color: 'var(--k-primary-accent)', fontWeight: 700, textDecoration: 'none' }}>Masuk</Link>
         </p>
 
         {/* Footer links */}
