@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 // ── Rating Modal ──────────────────────────────────────────────────────────────
 function Stars({ score, onChange, size = 26 }) {
@@ -63,7 +64,7 @@ function MartRatingModal({ order, onClose, onDone }) {
           </div>
         ))}
 
-        {error && <p style={{ fontSize: 13, color: '#EF4444', marginBottom: 12 }}>{error}</p>}
+        {error && <p style={{ fontSize: 13, color: 'var(--k-danger)', marginBottom: 12 }}>{error}</p>}
 
         <button onClick={submit} disabled={loading} style={{
           width: '100%', padding: '14px', borderRadius: 999,
@@ -90,15 +91,17 @@ const STATUS_TABS = [
   { value: 'cancelled', label: 'Batal' },
 ]
 
+/* Warna disamakan dgn registry status terpusat (lihat
+   utils/statusTones.js) — label tetap spesifik per status. */
 const STATUS_META = {
-  pending:     { label: 'Menunggu',    color: '#F59E0B', bg: 'rgba(245,158,11,0.1)' },
-  confirmed:   { label: 'Dikonfirmasi', color: '#3B82F6', bg: 'rgba(59,130,246,0.1)' },
-  packed:      { label: 'Dikemas',     color: '#8B5CF6', bg: 'rgba(139,92,246,0.1)' },
-  picking_up:  { label: 'Dijemput',   color: '#F97316', bg: 'rgba(249,115,22,0.1)' },
-  on_delivery: { label: 'Dikirim',    color: '#6366F1', bg: 'rgba(99,102,241,0.1)' },
-  delivered:   { label: 'Terkirim',   color: '#10B981', bg: 'rgba(16,185,129,0.1)' },
-  completed:   { label: 'Selesai',    color: '#22C55E', bg: 'rgba(34,197,94,0.1)' },
-  cancelled:   { label: 'Dibatalkan', color: '#EF4444', bg: 'rgba(239,68,68,0.1)' },
+  pending:     { label: 'Menunggu',     color: '#6B3410', bg: '#FBE3C9' },
+  confirmed:   { label: 'Dikonfirmasi', color: '#1B3F63', bg: '#D6E8F7' },
+  packed:      { label: 'Dikemas',      color: '#1B3F63', bg: '#D6E8F7' },
+  picking_up:  { label: 'Dijemput',     color: '#3F2A80', bg: '#E6DCFA' },
+  on_delivery: { label: 'Dikirim',      color: '#3F2A80', bg: '#E6DCFA' },
+  delivered:   { label: 'Terkirim',     color: '#1F4A36', bg: '#CDEBD7' },
+  completed:   { label: 'Selesai',      color: '#1F4A36', bg: '#CDEBD7' },
+  cancelled:   { label: 'Dibatalkan',   color: '#8A2A21', bg: '#F9D6D2' },
 }
 
 export default function MartOrdersPage() {
@@ -140,15 +143,12 @@ export default function MartOrdersPage() {
 
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, background: '#00C896', color: '#fff', fontWeight: 700, fontSize: 13, boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, background: 'var(--k-accent)', color: '#fff', fontWeight: 700, fontSize: 13, boxShadow: 'var(--k-shadow-lg)', whiteSpace: 'nowrap' }}>
           {toast}
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)' }}>Pesanan Saya</p>
-      </div>
+      <PageHeader title="Pesanan Saya" />
 
       {/* Status tabs */}
       <div style={{ display: 'flex', gap: 0, overflowX: 'auto', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', scrollbarWidth: 'none' }}>
@@ -163,7 +163,7 @@ export default function MartOrdersPage() {
       <div style={{ padding: '14px 16px' }}>
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}>
-            <div style={{ width: 24, height: 24, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ width: 24, height: 24, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
             <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
           </div>
         ) : orders.length === 0 ? (
@@ -188,7 +188,7 @@ export default function MartOrdersPage() {
                   </div>
                   {firstItem && (
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 8, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                         {firstItem.product_image
                           ? <img src={`${STORAGE}/${firstItem.product_image}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🛍️</div>

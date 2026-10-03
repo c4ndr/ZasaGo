@@ -220,11 +220,14 @@ function MartAvailableMap({ order, mitraLat, mitraLng }) {
 }
 
 // ── Status & step ─────────────────────────────────────────────────────────────
+/* picking_up/on_delivery/delivered sengaja TIDAK ditoken ulang —
+   warnanya konsisten dgn legenda pin peta (ungu=toko, indigo=antar)
+   di MartActiveMap/MartMapModal, bukan sekadar dekoratif. */
 const STATUS_META = {
   picking_up:  { label: 'Menuju Toko',  color: '#8B5CF6', bg: '#FAF5FF', border: '#8B5CF655', icon: '🛵' },
   on_delivery: { label: 'Mengantar',    color: '#6366F1', bg: '#EEF2FF', border: '#6366F155', icon: '🚀' },
   delivered:   { label: 'Terkirim',     color: '#22C55E', bg: '#F0FDF4', border: '#22C55E55', icon: '✓'  },
-  completed:   { label: 'Selesai',      color: '#374151', bg: '#F9FAFB', border: '#E5E7EB',   icon: '⭐' },
+  completed:   { label: 'Selesai',      color: 'var(--k-text)', bg: 'var(--k-card2)', border: 'var(--k-border2)', icon: '⭐' },
 }
 const NEXT_STATUS = {
   picking_up:  { label: '✅ Sudah di Toko — Ambil Barang', value: 'on_delivery', color: '#6366F1' },
@@ -320,7 +323,7 @@ export default function MitraMartOrdersPage() {
       {mapModal && <MartMapModal order={mapModal} mitraLat={mitraLat} mitraLng={mitraLng} onClose={() => setMapModal(null)} />}
 
       {toast && (
-        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap' }}>
           {toast.msg}
         </div>
       )}
@@ -330,7 +333,7 @@ export default function MitraMartOrdersPage() {
         <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontWeight: 800, fontSize: 17, color: 'var(--k-text)' }}>ZasaShop Kurir 🛵</div>
-            {todayEarning > 0 && <div style={{ fontSize: 12, color: '#027A48', fontWeight: 600 }}>Hari ini: +{fmtRp(todayEarning)}</div>}
+            {todayEarning > 0 && <div style={{ fontSize: 12, color: 'var(--k-accent)', fontWeight: 600 }}>Hari ini: +{fmtRp(todayEarning)}</div>}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             {mitraLat && <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 700, background: 'rgba(59,130,246,0.1)', padding: '3px 8px', borderRadius: 20 }}>📡 GPS aktif</span>}

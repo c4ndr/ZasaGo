@@ -5,6 +5,7 @@ import api from '../../services/api'
 import AddressPicker from '../../components/AddressPicker'
 import VoucherInput from '../../components/VoucherInput'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const fmtRp = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -88,10 +89,7 @@ export default function MartCheckoutPage() {
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 110 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)' }}>Checkout</p>
-      </div>
+      <PageHeader title="Checkout" />
 
       <div style={{ padding: '16px' }}>
 
@@ -116,7 +114,7 @@ export default function MartCheckoutPage() {
           </p>
           {items.map((item, i) => (
             <div key={item.id} style={{ padding: '10px 14px', display: 'flex', gap: 10, borderTop: i === 0 ? 'none' : '1px solid var(--k-border)' }}>
-              <div style={{ width: 50, height: 50, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+              <div style={{ width: 50, height: 50, borderRadius: 8, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                 {item.product?.images?.[0]
                   ? <img src={`${STORAGE}/${item.product.images[0]}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🛍️</div>
@@ -166,7 +164,7 @@ export default function MartCheckoutPage() {
             ))}
           </div>
           {payMethod === 'wallet' && balance !== null && balance < total && (
-            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', fontSize: 12, color: '#DC2626' }}>
+            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(var(--k-danger-rgb),0.08)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', fontSize: 12, color: 'var(--k-danger)' }}>
               ⚠ Saldo tidak cukup (kurang {fmtRp(total - balance)}). Pilih Bayar di Tempat atau top up dulu.
             </div>
           )}
@@ -217,7 +215,7 @@ export default function MartCheckoutPage() {
         </div>
 
         {err && (
-          <div style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#DC2626', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>
+          <div style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(var(--k-danger-rgb),0.08)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', color: 'var(--k-danger)', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>
             ⚠ {err}
           </div>
         )}

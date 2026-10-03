@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
 import useMartCartCount from '../../hooks/useMartCartCount'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -40,7 +41,7 @@ export default function MartProductPage() {
 
   if (!product) return (
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 28, height: 28, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -70,22 +71,19 @@ export default function MartProductPage() {
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 100 }}>
-      {/* Back */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 10, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)' }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <p style={{ fontWeight: 800, color: 'var(--k-text)', fontSize: 15, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Detail Produk</p>
-        <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: SVC.zasashop.fg }}>
-          🛒 Keranjang
+      <PageHeader title="Detail Produk" right={
+        <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: SVC.zasashop.fg, flexShrink: 0 }}>
+          Keranjang
           {cartCount > 0 && (
-            <span style={{ position: 'absolute', top: -6, right: -6, background: '#EF4444', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 17, height: 17, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px', lineHeight: 1 }}>
+            <span style={{ position: 'absolute', top: -6, right: -6, background: 'var(--k-danger)', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 17, height: 17, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px', lineHeight: 1 }}>
               {cartCount > 99 ? '99+' : cartCount}
             </span>
           )}
         </button>
-      </div>
+      } />
 
       {/* Images — swipeable */}
-      <div style={{ position: 'relative', background: '#f3f4f6', userSelect: 'none' }}
+      <div style={{ position: 'relative', background: 'var(--k-input)', userSelect: 'none' }}
         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div style={{ paddingBottom: '80%', position: 'relative' }}>
           {images.length > 0
@@ -94,7 +92,7 @@ export default function MartProductPage() {
             : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80 }}>🛍️</div>
           }
           {disc > 0 && (
-            <span style={{ position: 'absolute', top: 12, left: 12, background: '#EF4444', color: '#fff', fontSize: 13, fontWeight: 800, padding: '4px 10px', borderRadius: 8 }}>
+            <span style={{ position: 'absolute', top: 12, left: 12, background: 'var(--k-danger)', color: '#fff', fontSize: 13, fontWeight: 800, padding: '4px 10px', borderRadius: 8 }}>
               -{disc}%
             </span>
           )}
@@ -178,7 +176,7 @@ export default function MartProductPage() {
               <div key={r.id} style={{ background: 'var(--k-card)', borderRadius: 10, padding: '12px 14px', border: '1px solid var(--k-border)', marginBottom: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-text)' }}>{r.customer?.name ?? 'Anonim'}</span>
-                  <span style={{ fontSize: 11, color: '#F59E0B' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                  <span style={{ fontSize: 11, color: 'var(--k-warn)' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
                   <span style={{ fontSize: 10, color: 'var(--k-muted)', marginLeft: 'auto' }}>{fmtDate(r.created_at)}</span>
                 </div>
                 {r.comment && <p style={{ fontSize: 12, color: 'var(--k-sub)', lineHeight: 1.5 }}>{r.comment}</p>}
@@ -212,11 +210,11 @@ export default function MartProductPage() {
               ⚡ Beli Langsung
             </button>
           </div>
-          {msg && <p style={{ fontSize: 12, color: msg.startsWith('✓') ? '#22C55E' : '#EF4444', marginTop: 6, textAlign: 'center' }}>{msg}</p>}
+          {msg && <p style={{ fontSize: 12, color: msg.startsWith('✓') ? 'var(--k-accent)' : 'var(--k-danger)', marginTop: 6, textAlign: 'center' }}>{msg}</p>}
         </div>
       ) : (
         <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, background: 'var(--k-surface)', borderTop: '1px solid var(--k-border)', padding: '16px', paddingBottom: 'calc(16px + env(safe-area-inset-bottom,0px))', textAlign: 'center' }}>
-          <p style={{ color: '#EF4444', fontWeight: 700, fontSize: 14 }}>Stok Habis</p>
+          <p style={{ color: 'var(--k-danger)', fontWeight: 700, fontSize: 14 }}>Stok Habis</p>
         </div>
       )}
     </div>

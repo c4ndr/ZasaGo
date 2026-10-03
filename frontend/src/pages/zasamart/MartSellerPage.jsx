@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { ShoppingCart } from 'lucide-react'
 import api from '../../services/api'
 import useMartCartCount from '../../hooks/useMartCartCount'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE  = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -26,7 +28,7 @@ export default function MartSellerPage() {
 
   if (loading) return (
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--k-bg)' }}>
-      <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 28, height: 28, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -49,19 +51,16 @@ export default function MartSellerPage() {
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 32 }}>
-      {/* Header */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 10, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)' }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)', flexShrink: 0 }}>←</button>
-        <p style={{ fontWeight: 800, color: 'var(--k-text)', fontSize: 15, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{seller.name}</p>
-        <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, padding: '6px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: SVC.zasashop.fg, flexShrink: 0 }}>
-          🛒
+      <PageHeader title={seller.name} right={
+        <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 44, height: 44, cursor: 'pointer', color: SVC.zasashop.fg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <ShoppingCart size={18} strokeWidth={1.9} />
           {cartCount > 0 && (
-            <span style={{ position: 'absolute', top: -6, right: -6, background: '#EF4444', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 17, height: 17, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px' }}>
+            <span style={{ position: 'absolute', top: -6, right: -6, background: 'var(--k-danger)', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 17, height: 17, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px' }}>
               {cartCount > 99 ? '99+' : cartCount}
             </span>
           )}
         </button>
-      </div>
+      } />
 
       {/* Banner + Logo */}
       <div style={{ position: 'relative', background: SVC.zasashop.bg, height: 130 }}>
@@ -85,7 +84,7 @@ export default function MartSellerPage() {
           <div style={{ paddingBottom: 4 }}>
             <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)', lineHeight: 1.2 }}>{seller.name}</p>
             <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: seller.is_open ? '#00C896' : '#EF4444' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: seller.is_open ? 'var(--k-accent)' : 'var(--k-danger)' }}>
                 {seller.is_open ? '🟢 Buka' : '🔴 Tutup'}
               </span>
               {seller.average_rating > 0 && (
@@ -143,14 +142,14 @@ export default function MartSellerPage() {
                 <div key={product.id} onClick={() => navigate(`/mart/products/${product.id}`)}
                   style={{ background: 'var(--k-card)', borderRadius: 14, border: '1px solid var(--k-border)', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.1s', active: { transform: 'scale(0.97)' } }}>
                   {/* Image */}
-                  <div style={{ position: 'relative', paddingBottom: '80%', background: '#f3f4f6' }}>
+                  <div style={{ position: 'relative', paddingBottom: '80%', background: 'var(--k-input)' }}>
                     {img
                       ? <img src={`${STORAGE}/${img}`} alt={product.name}
                           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                       : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🛍️</div>
                     }
                     {disc > 0 && (
-                      <span style={{ position: 'absolute', top: 6, left: 6, background: '#EF4444', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6 }}>-{disc}%</span>
+                      <span style={{ position: 'absolute', top: 6, left: 6, background: 'var(--k-danger)', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6 }}>-{disc}%</span>
                     )}
                   </div>
                   {/* Info */}

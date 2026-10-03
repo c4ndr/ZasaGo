@@ -1,18 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Search, ShoppingCart, X, Store, Flame, Rocket, ShoppingBag } from 'lucide-react'
 import BottomNav from '../../components/BottomNav'
-import api, { storageUrl } from '../../services/api'
+import api from '../../services/api'
 import useMartCartCount from '../../hooks/useMartCartCount'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
-import { useTheme } from '../../hooks/useTheme'
+import { SVC } from '../../utils/svcTheme'
 
 const fmtRp = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
 
 const BANNERS = [
-  { emoji: '🛍️', title: 'Produk UMKM Lokal', sub: 'Dukung pengusaha daerahmu', cta: 'Belanja Sekarang' },
-  { emoji: '🔥', title: 'Harga Terbaik Hari Ini', sub: 'Diskon hingga 50% untuk produkmu', cta: 'Lihat Promo' },
-  { emoji: '🚀', title: 'Gratis Ongkir Pertama', sub: 'Untuk anggota baru ZasaShop', cta: 'Daftar Sekarang' },
+  { Icon: ShoppingBag, title: 'Produk UMKM Lokal', sub: 'Dukung pengusaha daerahmu', cta: 'Belanja Sekarang' },
+  { Icon: Flame, title: 'Harga Terbaik Hari Ini', sub: 'Diskon hingga 50% untuk produkmu', cta: 'Lihat Promo' },
+  { Icon: Rocket, title: 'Gratis Ongkir Pertama', sub: 'Untuk anggota baru ZasaShop', cta: 'Daftar Sekarang' },
 ]
 
 const SORT_OPTIONS = [
@@ -30,17 +30,18 @@ function ProductCard({ product, onClick }) {
   return (
     <div onClick={onClick} style={{
       background: 'var(--k-card)', borderRadius: 14,
-      border: '1px solid var(--k-border)', overflow: 'hidden',
-      cursor: 'pointer', transition: 'transform 0.12s, box-shadow 0.12s',
+      border: '1px solid var(--k-border)', overflow: 'hidden', cursor: 'pointer',
     }}>
-      <div style={{ position: 'relative', paddingBottom: '100%', background: '#f3f4f6' }}>
+      <div style={{ position: 'relative', paddingBottom: '100%', background: 'var(--k-input)' }}>
         {img
           ? <img src={`${STORAGE}/${img}`} alt={product.name}
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-          : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>🛍️</div>
+          : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ShoppingBag size={32} color="var(--k-muted)" strokeWidth={1.6} />
+            </div>
         }
         {disc > 0 && (
-          <span style={{ position: 'absolute', top: 8, left: 8, background: '#EF4444', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6 }}>
+          <span style={{ position: 'absolute', top: 8, left: 8, background: 'var(--k-danger)', color: '#fff', fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 6 }}>
             -{disc}%
           </span>
         )}
@@ -61,7 +62,7 @@ function ProductCard({ product, onClick }) {
         )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, flexWrap: 'wrap', gap: 2 }}>
           {product.average_rating > 0 && (
-            <span style={{ fontSize: 10, color: '#F59E0B', fontWeight: 600 }}>
+            <span style={{ fontSize: 10, color: 'var(--k-warn)', fontWeight: 600 }}>
               ★ {product.average_rating.toFixed(1)}
             </span>
           )}
@@ -71,7 +72,9 @@ function ProductCard({ product, onClick }) {
             </span>
           )}
         </div>
-        <p style={{ fontSize: 10, color: 'var(--k-muted)', marginTop: 3 }}>🏪 {product.seller?.name}</p>
+        <p style={{ fontSize: 10, color: 'var(--k-muted)', marginTop: 3, display: 'flex', alignItems: 'center', gap: 3 }}>
+          <Store size={11} strokeWidth={1.8} />{product.seller?.name}
+        </p>
       </div>
     </div>
   )
@@ -140,11 +143,9 @@ export default function ZasaShopPage() {
   }, [meta, page, loading]) // eslint-disable-line
 
   const banner = BANNERS[bannerIdx]
-  const { isDark } = useTheme()
-  const neu = isDark // dark neumorphic teal — cuma saat mode gelap
 
   return (
-    <div className={neu ? 'zq-neu' : ''} style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 80 }}>
+    <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 100 }}>
 
       {/* ── Sticky header ── */}
       <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)' }}>
@@ -153,16 +154,16 @@ export default function ZasaShopPage() {
             <>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 600 }}>Belanja produk lokal</p>
-                <p style={{ fontSize: 18, fontWeight: 900, color: 'var(--k-text)', letterSpacing: '-0.3px' }}>ZasaShop 🛍️</p>
+                <p style={{ fontSize: 18, fontWeight: 900, color: 'var(--k-text)', letterSpacing: '-0.3px' }}>ZasaShop</p>
               </div>
               <button onClick={() => { setShowSearch(true); setTimeout(() => searchRef.current?.focus(), 50) }}
-                style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 38, height: 38, cursor: 'pointer', fontSize: 17, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                🔍
+                style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 38, height: 38, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Search size={17} color="var(--k-text)" strokeWidth={1.9} />
               </button>
-              <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 38, height: 38, cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                🛒
+              <button onClick={() => navigate('/mart/cart')} style={{ position: 'relative', background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 38, height: 38, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ShoppingCart size={18} color="var(--k-text)" strokeWidth={1.9} />
                 {cartCount > 0 && (
-                  <span style={{ position: 'absolute', top: -5, right: -5, background: '#EF4444', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 16, height: 16, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px' }}>
+                  <span style={{ position: 'absolute', top: -5, right: -5, background: 'var(--k-danger)', color: '#fff', fontSize: 9, fontWeight: 900, minWidth: 16, height: 16, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--k-surface)', padding: '0 3px' }}>
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}
@@ -171,11 +172,11 @@ export default function ZasaShopPage() {
           ) : (
             <>
               <div style={{ flex: 1, background: 'var(--k-card)', border: `1.5px solid ${SVC.zasashop.fg}`, borderRadius: 12, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 8 }}>
-                <span style={{ color: 'var(--k-muted)', fontSize: 15 }}>🔍</span>
+                <Search size={15} color="var(--k-muted)" strokeWidth={1.9} />
                 <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)}
                   placeholder="Cari produk UMKM..."
                   style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--k-text)', fontSize: 13, padding: '10px 0' }} />
-                {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--k-muted)', cursor: 'pointer', fontSize: 16, padding: 0 }}>✕</button>}
+                {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--k-muted)', cursor: 'pointer', padding: 0, display: 'flex' }}><X size={15} strokeWidth={2} /></button>}
               </div>
               <button onClick={() => { setShowSearch(false); setSearch('') }}
                 style={{ background: 'none', border: 'none', color: SVC.zasashop.fg, fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: '0 4px', whiteSpace: 'nowrap' }}>
@@ -190,19 +191,17 @@ export default function ZasaShopPage() {
           <button onClick={() => setActiveCat('')} style={{
             padding: '6px 14px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
             background: !activecat ? 'var(--k-primary)' : 'var(--k-card)',
-            color: !activecat ? (neu ? '#0E2624' : '#fff') : 'var(--k-sub)',
+            color: !activecat ? '#fff' : 'var(--k-sub)',
             fontSize: 12, fontWeight: !activecat ? 700 : 500,
             border: !activecat ? 'none' : '1px solid var(--k-border)',
-            boxShadow: !activecat ? 'none' : (neu ? 'var(--k-shadow-sm)' : 'none'),
-          }}>🛍️ Semua</button>
+          }}>Semua</button>
           {categories.map(c => (
             <button key={c.id} onClick={() => setActiveCat(c.slug)} style={{
               padding: '6px 14px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
               background: activecat === c.slug ? 'var(--k-primary)' : 'var(--k-card)',
-              color: activecat === c.slug ? (neu ? '#0E2624' : '#fff') : 'var(--k-sub)',
+              color: activecat === c.slug ? '#fff' : 'var(--k-sub)',
               fontSize: 12, fontWeight: activecat === c.slug ? 700 : 500,
               border: activecat === c.slug ? 'none' : '1px solid var(--k-border)',
-              boxShadow: activecat === c.slug ? 'none' : (neu ? 'var(--k-shadow-sm)' : 'none'),
             }}>{c.icon} {c.name}</button>
           ))}
         </div>
@@ -214,28 +213,29 @@ export default function ZasaShopPage() {
         {!search && !activecat && (
           <div style={{ marginBottom: 18 }}>
             <div style={{
-              borderRadius: 20, overflow: 'hidden', position: 'relative', cursor: 'pointer',
-              background: SVC.zasashop.bg, minHeight: 110,
-              boxShadow: neu ? 'var(--k-shadow-lg)' : svcShadow(SVC.zasashop.rgb, true),
+              borderRadius: 22, overflow: 'hidden', position: 'relative', cursor: 'pointer',
+              background: SVC.zasashop.bg, minHeight: 110, border: '1px solid var(--k-border)',
             }}>
-              {!neu && <Gloss />}
+              <div style={{
+                position: 'absolute', right: -20, bottom: -30, width: 130, height: 130,
+                borderRadius: '50%', background: SVC.zasashop.decor,
+              }} />
               <div style={{
                 position: 'relative', padding: '20px 20px', minHeight: 110,
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               }}>
                 <div>
                   <p style={{ fontSize: 20, fontWeight: 900, color: SVC.zasashop.fg, marginBottom: 4, lineHeight: 1.2 }}>{banner.title}</p>
-                  <p style={{ fontSize: 12, color: neu ? 'var(--k-sub)' : SVC.zasashop.fg, opacity: neu ? 1 : 0.75, marginBottom: 12 }}>{banner.sub}</p>
+                  <p style={{ fontSize: 12, color: SVC.zasashop.sub, marginBottom: 12 }}>{banner.sub}</p>
                   <span style={{
-                    background: neu ? 'var(--k-primary-bg)' : 'var(--k-surface)',
-                    color: neu ? 'var(--k-accent)' : SVC.zasashop.fg,
-                    fontSize: 12, fontWeight: 700, padding: '6px 14px', borderRadius: 999,
-                    boxShadow: neu ? 'none' : `0 3px 8px rgba(${SVC.zasashop.rgb},0.28)`,
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    background: SVC.zasashop.fg, color: '#fff',
+                    fontSize: 12, fontWeight: 700, padding: '8px 14px', borderRadius: 999,
                   }}>
                     {banner.cta} →
                   </span>
                 </div>
-                <span style={{ fontSize: 64, opacity: 0.85, flexShrink: 0 }}>{banner.emoji}</span>
+                <banner.Icon size={56} color={SVC.zasashop.accent} strokeWidth={1.6} style={{ flexShrink: 0 }} />
               </div>
 
               {/* Dot indicator */}
@@ -244,9 +244,7 @@ export default function ZasaShopPage() {
                   <div key={i} onClick={e => { e.stopPropagation(); setBannerIdx(i) }}
                     style={{
                       width: bannerIdx === i ? 20 : 6, height: 6, borderRadius: 3,
-                      background: bannerIdx === i
-                        ? (neu ? 'var(--k-accent)' : SVC.zasashop.fg)
-                        : (neu ? 'rgba(255,255,255,0.15)' : `rgba(${SVC.zasashop.rgb},0.35)`),
+                      background: bannerIdx === i ? SVC.zasashop.fg : SVC.zasashop.decor,
                       transition: 'width 0.25s', cursor: 'pointer',
                     }} />
                 ))}
@@ -289,10 +287,10 @@ export default function ZasaShopPage() {
 
         {/* ── Product grid ── */}
         {products.length === 0 && !loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--k-muted)' }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🛍️</div>
-            <p style={{ fontSize: 14, fontWeight: 600 }}>Belum ada produk</p>
-            <p style={{ fontSize: 12, marginTop: 4 }}>Coba ubah filter atau kata kunci pencarian</p>
+          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+            <ShoppingBag size={44} color="var(--k-muted)" strokeWidth={1.4} style={{ marginBottom: 12 }} />
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--k-text)' }}>Belum ada produk</p>
+            <p style={{ fontSize: 12, marginTop: 4, color: 'var(--k-muted)' }}>Coba ubah filter atau kata kunci pencarian</p>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12 }}>
@@ -305,7 +303,7 @@ export default function ZasaShopPage() {
         {/* Infinite scroll trigger */}
         <div ref={loaderRef} style={{ height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}>
           {loading && (
-            <div style={{ width: 22, height: 22, border: '2.5px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ width: 22, height: 22, border: '2.5px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
           )}
           {!loading && meta && page > meta.last_page && products.length > 0 && (
             <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Semua produk telah ditampilkan</p>

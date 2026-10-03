@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import api from '../../services/api'
 import ReportComplaintModal from '../../components/ReportComplaintModal'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const COMPLAINT_WINDOW_HOURS = 24
 
@@ -23,22 +24,22 @@ const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
 
+/* Warna disamakan dgn registry status terpusat (statusTones.js) */
 const STATUS_META = {
-  pending:     { label: 'Menunggu Konfirmasi Penjual', color: '#F59E0B', icon: '⏳' },
-  confirmed:   { label: 'Pesanan Dikonfirmasi',        color: '#3B82F6', icon: '✅' },
-  packed:      { label: 'Sedang Dikemas',              color: '#8B5CF6', icon: '📦' },
-  picking_up:  { label: 'Kurir Menuju Penjual',        color: '#F97316', icon: '🛵' },
-  on_delivery: { label: 'Dalam Pengiriman',            color: '#6366F1', icon: '🚀' },
-  delivered:   { label: 'Pesanan Terkirim',            color: '#10B981', icon: '🎉' },
-  completed:   { label: 'Pesanan Selesai',             color: '#22C55E', icon: '✨' },
-  cancelled:   { label: 'Pesanan Dibatalkan',          color: '#EF4444', icon: '❌' },
+  pending:     { label: 'Menunggu Konfirmasi Penjual', color: '#6B3410', icon: '⏳' },
+  confirmed:   { label: 'Pesanan Dikonfirmasi',        color: '#1B3F63', icon: '✅' },
+  packed:      { label: 'Sedang Dikemas',              color: '#1B3F63', icon: '📦' },
+  picking_up:  { label: 'Kurir Menuju Penjual',        color: '#3F2A80', icon: '🛵' },
+  on_delivery: { label: 'Dalam Pengiriman',            color: '#3F2A80', icon: '🚀' },
+  delivered:   { label: 'Pesanan Terkirim',            color: '#1F4A36', icon: '🎉' },
+  completed:   { label: 'Pesanan Selesai',             color: '#1F4A36', icon: '✨' },
+  cancelled:   { label: 'Pesanan Dibatalkan',          color: '#8A2A21', icon: '❌' },
 }
 
 const STEPS = ['pending','confirmed','packed','picking_up','on_delivery','delivered','completed']
 
 export default function MartOrderDetailPage() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const [order, setOrder]         = useState(null)
   const [acting, setActing]       = useState(false)
   const [showReview, setShowReview] = useState(false)
@@ -70,7 +71,7 @@ export default function MartOrderDetailPage() {
 
   if (!order) return (
     <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+      <div style={{ width: 28, height: 28, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   )
@@ -87,13 +88,9 @@ export default function MartOrderDetailPage() {
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 100 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <div>
-          <p style={{ fontWeight: 800, fontSize: 15, color: 'var(--k-text)' }}>Detail Pesanan</p>
-          <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{order.order_number}</p>
-        </div>
-      </div>
+      <PageHeader title="Detail Pesanan" right={
+        <p style={{ fontSize: 11, color: 'var(--k-muted)', whiteSpace: 'nowrap' }}>{order.order_number}</p>
+      } />
 
       <div style={{ padding: '16px' }}>
         {/* Status */}
@@ -132,7 +129,7 @@ export default function MartOrderDetailPage() {
           <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', padding: '12px 14px 0', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Produk</p>
           {order.items?.map((item, i) => (
             <div key={item.id} style={{ padding: '10px 14px', display: 'flex', gap: 10, borderTop: i === 0 ? 'none' : '1px solid var(--k-border)' }}>
-              <div style={{ width: 44, height: 44, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 8, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                 {item.product_image
                   ? <img src={`${STORAGE}/${item.product_image}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🛍️</div>
@@ -199,9 +196,9 @@ export default function MartOrderDetailPage() {
         </div>
 
         {order.cancel_reason && (
-          <div style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(239,68,68,0.2)', marginBottom: 14 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: '#EF4444', marginBottom: 4 }}>Alasan Pembatalan</p>
-            <p style={{ fontSize: 12, color: '#EF4444' }}>{order.cancel_reason}</p>
+          <div style={{ background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(var(--k-danger-rgb),0.2)', marginBottom: 14 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-danger)', marginBottom: 4 }}>Alasan Pembatalan</p>
+            <p style={{ fontSize: 12, color: 'var(--k-danger)' }}>{order.cancel_reason}</p>
           </div>
         )}
       </div>
@@ -210,7 +207,7 @@ export default function MartOrderDetailPage() {
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, background: 'var(--k-surface)', borderTop: '1px solid var(--k-border)', padding: '12px 16px', paddingBottom: 'calc(12px + env(safe-area-inset-bottom,0px))', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {canReceive && (
           <button onClick={receive} disabled={acting}
-            style={{ width: '100%', padding: '13px', borderRadius: 12, border: 'none', background: '#22C55E', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
+            style={{ width: '100%', padding: '13px', borderRadius: 12, border: 'none', background: 'var(--k-accent)', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
             ✅ Konfirmasi Pesanan Diterima
           </button>
         )}
@@ -222,18 +219,18 @@ export default function MartOrderDetailPage() {
         )}
         {canCancel && (
           <button onClick={() => setShowCancel(true)}
-            style={{ width: '100%', padding: '11px', borderRadius: 12, border: '1px solid #EF4444', background: 'none', color: '#EF4444', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+            style={{ width: '100%', padding: '11px', borderRadius: 12, border: '1px solid var(--k-danger)', background: 'none', color: 'var(--k-danger)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             Batalkan Pesanan
           </button>
         )}
         {canComplain && (
           <button onClick={() => setShowComplaint(true)}
-            style={{ width: '100%', padding: '11px', borderRadius: 12, border: '1px solid #F6AD55', background: 'none', color: '#F6AD55', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+            style={{ width: '100%', padding: '11px', borderRadius: 12, border: '1px solid var(--k-warn)', background: 'none', color: 'var(--k-warn)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             ⚠️ Laporkan Masalah
           </button>
         )}
         {complaintSent && (
-          <p style={{ textAlign: 'center', fontSize: 12, color: '#22C55E', fontWeight: 700 }}>✓ Laporan sudah dikirim</p>
+          <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--k-accent)', fontWeight: 700 }}>✓ Laporan sudah dikirim</p>
         )}
       </div>
 
@@ -247,7 +244,7 @@ export default function MartOrderDetailPage() {
               style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 13, outline: 'none', boxSizing: 'border-box', marginBottom: 12 }} />
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={() => setShowCancel(false)} style={{ flex: 1, padding: '12px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>Kembali</button>
-              <button onClick={cancel} disabled={acting} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: '#EF4444', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>Batalkan</button>
+              <button onClick={cancel} disabled={acting} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: 'var(--k-danger)', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>Batalkan</button>
             </div>
           </div>
         </>

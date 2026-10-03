@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 const fmtRp = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -84,17 +85,13 @@ export default function MartCartPage() {
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 120 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10 }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 10, width: 36, height: 36, cursor: 'pointer', fontSize: 18, color: 'var(--k-text)' }}>←</button>
-        <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)', flex: 1 }}>Keranjang Belanja 🛒</p>
-        {items.length > 0 && (
-          <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>{items.length} produk</p>
-        )}
-      </div>
+      <PageHeader title="Keranjang Belanja" right={items.length > 0 && (
+        <p style={{ fontSize: 12, color: 'var(--k-muted)', whiteSpace: 'nowrap' }}>{items.length} produk</p>
+      )} />
 
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-          <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+          <div style={{ width: 28, height: 28, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
         </div>
       ) : items.length === 0 ? (
@@ -150,7 +147,7 @@ export default function MartCartPage() {
                       <div style={{ padding: '12px 14px', display: 'flex', gap: 10 }}>
                         <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleItem(item.id)}
                           style={{ width: 18, height: 18, accentColor: SVC.zasashop.fg, cursor: 'pointer', marginTop: 4, flexShrink: 0 }} />
-                        <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: '#f3f4f6', flexShrink: 0 }}>
+                        <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--k-input)', flexShrink: 0 }}>
                           {item.product?.images?.[0]
                             ? <img src={`${STORAGE}/${item.product.images[0]}`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>🛍️</div>
@@ -172,7 +169,7 @@ export default function MartCartPage() {
                             </div>
                             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-text)' }}>{fmtRp((item.product?.price || 0) * item.quantity)}</span>
                             <button onClick={() => removeItem(item.id)}
-                              style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#EF4444', fontSize: 12, fontWeight: 600 }}>Hapus</button>
+                              style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-danger)', fontSize: 12, fontWeight: 600 }}>Hapus</button>
                           </div>
                         </div>
                       </div>
@@ -233,7 +230,6 @@ export default function MartCartPage() {
       {/* Bottom bar — checkout semua terpilih jika lintas toko */}
       {selectedSellers.length > 1 && totalAll > 0 && (
         <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, background: SVC.zasashop.bg, borderRadius: '20px 20px 0 0', padding: '14px 18px', paddingBottom: 'calc(14px + env(safe-area-inset-bottom,0px))', overflow: 'hidden', boxShadow: svcShadow(SVC.zasashop.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <p style={{ fontSize: 12, color: SVC.zasashop.fg, opacity: 0.75 }}>{selected.size} produk dari {selectedSellers.length} toko</p>
