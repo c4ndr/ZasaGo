@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { Search, X, ChevronRight } from 'lucide-react'
 import BottomNav from '../../components/BottomNav'
 import api, { storageUrl } from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
-import { useTheme } from '../../hooks/useTheme'
+import { SVC } from '../../utils/svcTheme'
 
 function fmtRating(r) { return r > 0 ? r.toFixed(1) : '—' }
 
@@ -68,50 +68,28 @@ export default function FoodPage() {
       .catch(() => {})
   }, [userLat, userLng])
 
-  const { isDark } = useTheme()
-  const neu = isDark // dark neumorphic teal — cuma saat mode gelap
-
   return (
-    <div className={neu ? 'zq-neu' : ''} style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 80 }}>
+    <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
       {/* Header */}
-      <div style={{
-        background: 'var(--k-surface)',
-        borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10,
-      }}>
-        {/* Hero banner */}
-        <div style={{
-          background: SVC.zasafood.bg,
-          padding: '20px 20px 16px',
-          position: 'relative', overflow: 'hidden',
-          boxShadow: neu ? 'var(--k-shadow-lg)' : svcShadow(SVC.zasafood.rgb, true),
-        }}>
-          {!neu && <Gloss />}
-          <div style={{ position:'absolute', right:-10, top:-8, fontSize:90, opacity:0.12, transform:'rotate(10deg)', pointerEvents:'none' }}>🍱</div>
-          <div style={{ position:'absolute', right:64, bottom:-14, fontSize:60, opacity:0.1, transform:'rotate(-8deg)', pointerEvents:'none' }}>🍜</div>
-          <div style={{ position:'absolute', left:-14, bottom:-14, width:72, height:72, borderRadius:'50%', background:'rgba(255,255,255,0.14)', pointerEvents:'none' }} />
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, position:'relative', zIndex:1 }}>
-            <div style={{
-              width: 44, height: 44, borderRadius: neu ? 16 : 14,
-              background: neu ? 'linear-gradient(145deg, #232a42, #171c2b)' : 'var(--k-surface)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24,
-              boxShadow: neu ? 'var(--k-shadow-sm)' : `0 3px 8px rgba(${SVC.zasafood.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.zasafood.rgb},0.4)`,
-            }}>🍜</div>
+      <div style={{ background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10 }}>
+        {/* Hero */}
+        <div style={{ background: SVC.zasafood.bg, padding: '20px 20px 16px', position: 'relative', overflow: 'hidden', borderRadius: '0 0 24px 24px' }}>
+          <div style={{ position: 'absolute', right: -20, top: -30, width: 130, height: 130, borderRadius: '50%', background: SVC.zasafood.decor }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, position: 'relative' }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: 18, color: SVC.zasafood.fg }}>ZasaFood</div>
-              <div style={{ fontSize: 12, color: neu ? 'var(--k-sub)' : SVC.zasafood.fg, opacity: neu ? 1 : 0.75 }}>Pesan dari warung lokal favoritmu</div>
+              <div style={{ fontSize: 12, color: SVC.zasafood.sub }}>Pesan dari warung lokal favoritmu</div>
             </div>
           </div>
 
-          <input
-            type="text" placeholder="🔍  Cari nama warung..." value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{
-              width: '100%', padding: '11px 16px', borderRadius: 14, fontSize: 14, boxSizing: 'border-box',
-              border: 'none', background: 'var(--k-surface)', color: 'var(--k-text)',
-              outline: 'none', position: 'relative', zIndex: 1,
-            }}
-          />
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', height: 48, borderRadius: 14, background: 'var(--k-surface)', position: 'relative' }}>
+            <Search size={18} strokeWidth={2} color="var(--k-sub)" />
+            <input
+              type="text" placeholder="Cari nama warung..." value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', color: 'var(--k-text)', fontSize: 14, fontFamily: 'inherit' }}
+            />
+          </label>
         </div>
 
         {/* Category tabs */}
@@ -121,8 +99,7 @@ export default function FoodPage() {
               padding: '7px 18px', borderRadius: 20, border: 'none', cursor: 'pointer',
               fontWeight: category === t.key ? 700 : 500, fontSize: 13, whiteSpace: 'nowrap',
               background: category === t.key ? 'var(--k-primary)' : 'var(--k-input)',
-              color: category === t.key ? (neu ? '#0E2624' : '#fff') : 'var(--k-sub)',
-              boxShadow: category === t.key ? 'none' : (neu ? 'var(--k-shadow-sm)' : 'none'),
+              color: category === t.key ? '#fff' : 'var(--k-sub)',
               transition: 'all 0.18s',
             }}>{t.label}</button>
           ))}
@@ -135,25 +112,22 @@ export default function FoodPage() {
           <div style={{
             marginBottom: 16, padding: '14px 16px', borderRadius: 16,
             background: SVC.jastip.bg, position: 'relative', overflow: 'hidden',
-            boxShadow: neu ? 'var(--k-shadow)' : svcShadow(SVC.jastip.rgb),
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           }}>
-            {!neu && <Gloss />}
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 26 }}>🛵</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div>
                 <div style={{ fontWeight: 800, fontSize: 14, color: SVC.jastip.fg }}>
                   Pilih warung untuk sesi {autoJoinSession.mitra?.name ?? 'mitra'}
                 </div>
-                <div style={{ fontSize: 12, color: SVC.jastip.fg, opacity: 0.8 }}>
+                <div style={{ fontSize: 12, color: SVC.jastip.sub }}>
                   Ongkir akan digabung — tekan warung untuk memesan
                 </div>
               </div>
             </div>
-            <button
-              onClick={() => navigate('/food', { replace: true })}
-              style={{ position: 'relative', background: 'none', border: 'none', color: SVC.jastip.fg, fontSize: 22, cursor: 'pointer', padding: 4 }}
-            >✕</button>
+            <button onClick={() => navigate('/food', { replace: true })}
+              style={{ background: 'none', border: 'none', color: SVC.jastip.fg, cursor: 'pointer', padding: 4, display: 'flex' }}>
+              <X size={20} strokeWidth={2} />
+            </button>
           </div>
         )}
 
@@ -164,23 +138,20 @@ export default function FoodPage() {
             style={{
               marginBottom: 16, padding: '14px 16px', borderRadius: 16, cursor: 'pointer',
               background: SVC.jastip.bg, position: 'relative', overflow: 'hidden',
-              boxShadow: neu ? 'var(--k-shadow)' : svcShadow(SVC.jastip.rgb),
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}
           >
-            {!neu && <Gloss />}
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 26 }}>🛵</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div>
                 <div style={{ fontWeight: 800, fontSize: 14, color: SVC.jastip.fg }}>
                   Sesi Hemat Ongkir Tersedia!
                 </div>
-                <div style={{ fontSize: 12, color: SVC.jastip.fg, opacity: 0.8 }}>
+                <div style={{ fontSize: 12, color: SVC.jastip.sub }}>
                   {activeSessions.length} mitra siap, bayar 1 ongkir untuk multi warung
                 </div>
               </div>
             </div>
-            <span style={{ position: 'relative', color: SVC.jastip.fg, fontSize: 20 }}>›</span>
+            <ChevronRight size={20} color={SVC.jastip.fg} />
           </div>
         )}
 
@@ -201,7 +172,6 @@ export default function FoodPage() {
                   ? `2px solid ${SVC.jastip.fg}`
                   : '1px solid var(--k-border)',
                 cursor: 'pointer',
-                boxShadow: m.is_open ? 'var(--k-shadow)' : 'none',
               }}>
                 {/* Banner */}
                 <div style={{
@@ -216,7 +186,7 @@ export default function FoodPage() {
                   <span style={{
                     position: 'absolute', top: 10, right: 10,
                     padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-                    background: m.is_open ? 'rgba(0,200,150,0.9)' : 'rgba(0,0,0,0.5)',
+                    background: m.is_open ? 'var(--k-accent)' : 'rgba(0,0,0,0.5)',
                     color: '#fff',
                   }}>{m.is_open ? 'Buka' : 'Tutup'}</span>
 
@@ -225,8 +195,8 @@ export default function FoodPage() {
                     <span style={{
                       position: 'absolute', top: 10, left: 10,
                       padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-                      background: `rgb(${SVC.jastip.rgb})`, color: neu ? '#0E2624' : '#fff',
-                    }}>🛵 Ada di sesi</span>
+                      background: SVC.jastip.fg, color: '#fff',
+                    }}>Ada di sesi</span>
                   )}
                 </div>
 

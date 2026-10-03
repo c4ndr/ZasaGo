@@ -51,10 +51,10 @@ function DeliveryPhotoSlot({ orderId, uploaded, onUploaded, uploadUrl }) {
   }
 
   return (
-    <div style={{ background: 'var(--k-card2)', border: '1px solid rgba(0,200,150,0.2)', borderRadius: 14, padding: 12, marginTop: 12 }}>
+    <div style={{ background: 'var(--k-card2)', border: '1px solid rgba(var(--k-accent-rgb),0.2)', borderRadius: 14, padding: 12, marginTop: 12 }}>
       <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-sub)', marginBottom: 8 }}>
         📸 Foto Bukti Sampai
-        {done && <span style={{ marginLeft: 8, color: '#027A48', fontSize: 11 }}>✓ Terupload</span>}
+        {done && <span style={{ marginLeft: 8, color: 'var(--k-accent)', fontSize: 11 }}>✓ Terupload</span>}
       </p>
       {preview ? (
         <img src={preview} alt="preview" style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--k-border)', marginBottom: 6 }} />
@@ -64,7 +64,7 @@ function DeliveryPhotoSlot({ orderId, uploaded, onUploaded, uploadUrl }) {
       ) : null}
       {!done && (
         <>
-          <label htmlFor={inputId} style={{ display: 'block', width: '100%', padding: '10px', borderRadius: 10, border: '1.5px dashed rgba(0,200,150,0.4)', background: 'rgba(0,200,150,0.04)', color: 'var(--k-sub)', fontSize: 12, fontWeight: 600, textAlign: 'center', cursor: 'pointer', boxSizing: 'border-box' }}>
+          <label htmlFor={inputId} style={{ display: 'block', width: '100%', padding: '10px', borderRadius: 10, border: '1.5px dashed rgba(var(--k-accent-rgb),0.4)', background: 'rgba(var(--k-accent-rgb),0.04)', color: 'var(--k-sub)', fontSize: 12, fontWeight: 600, textAlign: 'center', cursor: 'pointer', boxSizing: 'border-box' }}>
             {busy ? 'Mengunggah...' : '📷 Pilih Foto'}
           </label>
           <input id={inputId} type="file" accept="image/*" capture="environment" onChange={handleFile} disabled={busy} style={{ display: 'none' }} />
@@ -311,18 +311,21 @@ function FoodAvailableMap({ order, mitraLat, mitraLng }) {
 }
 
 // ── Status metadata ───────────────────────────────────────────────────────────
+/* Warna disamakan dgn registry status terpusat (statusTones.js).
+   TIDAK terkait warna legenda pin peta (oranye=warung, biru=antar
+   di PinMarker/RoadPolyline) — ini lapisan status workflow terpisah. */
 const STATUS_META = {
-  mitra_on_pickup: { label: 'Menuju Warung',   color: '#F59E0B', bg: '#FFFBEB', border: '#F59E0B55', icon: '🏍️' },
-  picked_up:       { label: 'Pesanan Diambil', color: '#7C3AED', bg: '#FAF5FF', border: '#9F7AEA55', icon: '📦' },
-  on_delivery:     { label: 'Mengantar',        color: '#1D4ED8', bg: '#EFF6FF', border: '#3B82F655', icon: '🚀' },
-  delivered:       { label: 'Terkirim',         color: '#027A48', bg: '#ECFDF3', border: '#00C89655', icon: '✓'  },
-  completed:       { label: 'Selesai',          color: '#374151', bg: '#F9FAFB', border: '#E5E7EB',   icon: '⭐' },
-  cancelled:       { label: 'Dibatalkan',       color: '#6B7280', bg: '#F9FAFB', border: '#E5E7EB',   icon: '✕'  },
+  mitra_on_pickup: { label: 'Menuju Warung',   color: '#6B3410', bg: '#FBE3C9', border: '#6B341055', icon: '🏍️' },
+  picked_up:       { label: 'Pesanan Diambil', color: '#1B3F63', bg: '#D6E8F7', border: '#1B3F6355', icon: '📦' },
+  on_delivery:     { label: 'Mengantar',        color: '#3F2A80', bg: '#E6DCFA', border: '#3F2A8055', icon: '🚀' },
+  delivered:       { label: 'Terkirim',         color: '#1F4A36', bg: '#CDEBD7', border: '#1F4A3655', icon: '✓'  },
+  completed:       { label: 'Selesai',          color: 'var(--k-text)', bg: 'var(--k-card2)', border: 'var(--k-border2)', icon: '⭐' },
+  cancelled:       { label: 'Dibatalkan',       color: '#8A2A21', bg: '#F9D6D2', border: '#8A2A2155', icon: '✕'  },
 }
 const NEXT_STATUS = {
-  mitra_on_pickup: { label: '✓ Sudah di Warung — Ambil Pesanan', value: 'picked_up',  color: '#7C3AED', bg: '#EDE9FE' },
-  picked_up:       { label: '🚀 Berangkat Antar ke Pelanggan',   value: 'on_delivery', color: '#1D4ED8', bg: '#DBEAFE' },
-  on_delivery:     { label: '✓ Pesanan Sudah Diantar',           value: 'delivered',   color: '#027A48', bg: '#DCFCE7' },
+  mitra_on_pickup: { label: '✓ Sudah di Warung — Ambil Pesanan', value: 'picked_up',  color: '#1B3F63', bg: '#D6E8F7' },
+  picked_up:       { label: '🚀 Berangkat Antar ke Pelanggan',   value: 'on_delivery', color: '#3F2A80', bg: '#E6DCFA' },
+  on_delivery:     { label: '✓ Pesanan Sudah Diantar',           value: 'delivered',   color: '#1F4A36', bg: '#CDEBD7' },
 }
 const ACTIVE_STATUSES = ['mitra_on_pickup', 'picked_up', 'on_delivery']
 const STEPS = ['Menuju Warung', 'Ambil', 'Antar', 'Selesai']
@@ -343,7 +346,7 @@ function DeliverySteps({ status }) {
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         {STEPS.map((l, i) => (
-          <span key={i} style={{ fontSize: 9, color: i <= idx ? sm.color : '#9CA3AF', fontWeight: i === idx ? 700 : 400 }}>{l}</span>
+          <span key={i} style={{ fontSize: 9, color: i <= idx ? sm.color : 'var(--k-muted)', fontWeight: i === idx ? 700 : 400 }}>{l}</span>
         ))}
       </div>
     </div>
@@ -360,7 +363,7 @@ function ConfirmModal({ title, message, confirmLabel, danger, onConfirm, onCance
         <div style={{ fontSize: 13, color: 'var(--k-sub)', marginBottom: 20, lineHeight: 1.5 }}>{message}</div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button onClick={onCancel} style={{ flex: 1, padding: '12px', borderRadius: 10, border: '1.5px solid var(--k-border)', background: 'transparent', color: 'var(--k-sub)', cursor: 'pointer', fontWeight: 600 }}>Batal</button>
-          <button onClick={onConfirm} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: danger ? '#FEF2F2' : '#ECFDF3', color: danger ? '#DC2626' : '#027A48', cursor: 'pointer', fontWeight: 700 }}>{confirmLabel}</button>
+          <button onClick={onConfirm} style={{ flex: 1, padding: '12px', borderRadius: 10, border: 'none', background: danger ? 'rgba(var(--k-danger-rgb),0.1)' : 'rgba(var(--k-accent-rgb),0.1)', color: danger ? 'var(--k-danger)' : 'var(--k-accent)', cursor: 'pointer', fontWeight: 700 }}>{confirmLabel}</button>
         </div>
       </div>
     </div>
@@ -529,7 +532,7 @@ export default function MitraFoodOrdersPage() {
 
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, padding: '11px 20px', borderRadius: 12, fontWeight: 700, fontSize: 13, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff', boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap' }}>
           {toast.msg}
         </div>
       )}
@@ -541,11 +544,11 @@ export default function MitraFoodOrdersPage() {
         <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontWeight: 800, fontSize: 17, color: 'var(--k-text)' }}>Delivery Makanan 🍜</div>
-            {todayEarning > 0 && <div style={{ fontSize: 12, color: '#027A48', fontWeight: 600 }}>Hari ini: +{fmtRp(todayEarning)}</div>}
+            {todayEarning > 0 && <div style={{ fontSize: 12, color: 'var(--k-accent)', fontWeight: 600 }}>Hari ini: +{fmtRp(todayEarning)}</div>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {mitraLat && <span style={{ fontSize: 10, color: '#3B82F6', fontWeight: 700, background: 'rgba(59,130,246,0.1)', padding: '3px 8px', borderRadius: 20 }}>📡 GPS aktif</span>}
-            {jastipSession && <span style={{ padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: 'rgba(0,200,150,0.12)', color: '#027A48' }}>● Sesi Aktif</span>}
+            {jastipSession && <span style={{ padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: 'rgba(var(--k-accent-rgb),0.12)', color: 'var(--k-accent)' }}>● Sesi Aktif</span>}
           </div>
         </div>
 
@@ -566,7 +569,7 @@ export default function MitraFoodOrdersPage() {
               <div style={{ fontSize: 18, lineHeight: 1, position: 'relative', display: 'inline-block' }}>
                 {emoji}
                 {count > 0 && (
-                  <span style={{ position: 'absolute', top: -5, right: -8, background: k === 'sesi_kuliner' ? '#00C896' : '#DC2626', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 4px', borderRadius: 20, lineHeight: 1.4, animation: k === 'available' && pendingAvail > 0 ? 'blink 2s infinite' : 'none' }}>{k === 'sesi_kuliner' ? '●' : count}</span>
+                  <span style={{ position: 'absolute', top: -5, right: -8, background: k === 'sesi_kuliner' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff', fontSize: 9, fontWeight: 800, padding: '1px 4px', borderRadius: 20, lineHeight: 1.4, animation: k === 'available' && pendingAvail > 0 ? 'blink 2s infinite' : 'none' }}>{k === 'sesi_kuliner' ? '●' : count}</span>
                 )}
               </div>
               <div style={{ marginTop: 2 }}>{l}</div>
@@ -623,7 +626,7 @@ export default function MitraFoodOrdersPage() {
                         <div style={{ background: sm.bg, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                           <span style={{ fontWeight: 800, fontSize: 14, color: sm.color }}>{sm.icon} {sm.label}</span>
                           <div style={{ display: 'flex', gap: 6 }}>
-                            {isCOD && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(220,38,38,0.1)', color: '#DC2626' }}>💵 COD</span>}
+                            {isCOD && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)' }}>💵 COD</span>}
                             <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--k-sub)', fontFamily: 'monospace' }}>#{order.order_number}</span>
                           </div>
                         </div>
@@ -689,29 +692,29 @@ export default function MitraFoodOrdersPage() {
                               <Link
                                 to={`/mitra/food/orders/${order.id}/chat`}
                                 state={{ otherName: order.customer.name }}
-                                style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(0,200,150,0.12)', border: '1px solid rgba(0,200,150,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, textDecoration: 'none', flexShrink: 0 }}
+                                style={{ width: 38, height: 38, borderRadius: 11, background: 'rgba(var(--k-accent-rgb),0.12)', border: '1px solid rgba(var(--k-accent-rgb),0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, textDecoration: 'none', flexShrink: 0 }}
                               >💬</Link>
                             </div>
                           )}
 
                           {/* COD info — rincian uang yang harus dibayar & diterima */}
                           {isCOD && (
-                            <div style={{ fontSize: 12, padding: '10px 12px', borderRadius: 9, background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.2)', marginBottom: 12 }}>
-                              <div style={{ color: '#DC2626', fontWeight: 700, marginBottom: 8 }}>
+                            <div style={{ fontSize: 12, padding: '10px 12px', borderRadius: 9, background: 'rgba(var(--k-danger-rgb),0.07)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', marginBottom: 12 }}>
+                              <div style={{ color: 'var(--k-danger)', fontWeight: 700, marginBottom: 8 }}>
                                 {goingToMerchant ? '💵 COD — Bayar ke merchant saat ambil pesanan' : '💵 COD — Terima uang tunai dari pelanggan'}
                               </div>
                               <div style={{ display: 'flex', gap: 6 }}>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Bayar ke merchant</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>{fmtRp(order.merchant_income)}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Bayar ke merchant</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.merchant_income)}</div>
                                 </div>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Terima dari pelanggan</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>{fmtRp(order.total_amount)}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Terima dari pelanggan</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.total_amount)}</div>
                                 </div>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
                                 </div>
                               </div>
                             </div>
@@ -780,12 +783,12 @@ export default function MitraFoodOrdersPage() {
                     const showMap = showMapAvail[order.id]
 
                     return (
-                      <div key={order.id} style={{ borderRadius: 16, background: 'var(--k-card)', border: '2px solid rgba(0,200,150,0.35)', overflow: 'hidden' }}>
+                      <div key={order.id} style={{ borderRadius: 16, background: 'var(--k-card)', border: '2px solid rgba(var(--k-accent-rgb),0.35)', overflow: 'hidden' }}>
                         {/* Banner */}
-                        <div style={{ background: 'rgba(0,200,150,0.08)', padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,200,150,0.2)' }}>
-                          <span style={{ fontWeight: 800, fontSize: 13, color: '#027A48' }}>🟢 Siap Diambil</span>
+                        <div style={{ background: 'rgba(var(--k-accent-rgb),0.08)', padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(var(--k-accent-rgb),0.2)' }}>
+                          <span style={{ fontWeight: 800, fontSize: 13, color: 'var(--k-accent)' }}>🟢 Siap Diambil</span>
                           <div style={{ display: 'flex', gap: 6 }}>
-                            {isCOD && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(220,38,38,0.1)', color: '#DC2626' }}>💵 COD</span>}
+                            {isCOD && <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)' }}>💵 COD</span>}
                             <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: 'rgba(99,179,237,0.15)', color: '#1D4ED8' }}>#{order.order_number}</span>
                           </div>
                         </div>
@@ -831,20 +834,20 @@ export default function MitraFoodOrdersPage() {
 
                           {/* COD info — rincian uang sebelum order diambil */}
                           {isCOD && (
-                            <div style={{ fontSize: 12, padding: '10px 12px', borderRadius: 9, background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.2)', marginBottom: 12 }}>
-                              <div style={{ color: '#DC2626', fontWeight: 700, marginBottom: 8 }}>💵 COD — Rincian uang yang perlu kamu siapkan</div>
+                            <div style={{ fontSize: 12, padding: '10px 12px', borderRadius: 9, background: 'rgba(var(--k-danger-rgb),0.07)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', marginBottom: 12 }}>
+                              <div style={{ color: 'var(--k-danger)', fontWeight: 700, marginBottom: 8 }}>💵 COD — Rincian uang yang perlu kamu siapkan</div>
                               <div style={{ display: 'flex', gap: 6 }}>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Bayar ke merchant</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>{fmtRp(order.merchant_income)}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Bayar ke merchant</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.merchant_income)}</div>
                                 </div>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Terima dari pelanggan</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>{fmtRp(order.total_amount)}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Terima dari pelanggan</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.total_amount)}</div>
                                 </div>
-                                <div style={{ flex: 1, background: 'rgba(220,38,38,0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: '#DC2626', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
-                                  <div style={{ fontWeight: 800, fontSize: 14, color: '#DC2626' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
+                                <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
+                                  <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
                                 </div>
                               </div>
                             </div>
@@ -857,7 +860,7 @@ export default function MitraFoodOrdersPage() {
                               <div style={{ fontWeight: 800, fontSize: 20, color: '#F97316' }}>{fmtRp(order.mitra_income)}</div>
                             </div>
                             <button onClick={() => handleAccept(order.id)} disabled={accepting === order.id}
-                              style={{ padding: '13px 26px', borderRadius: 12, border: 'none', background: accepting === order.id ? 'var(--k-border)' : '#00C896', color: '#fff', fontWeight: 900, fontSize: 15, cursor: accepting === order.id ? 'default' : 'pointer', animation: accepting !== order.id ? 'pulse 1.5s infinite' : 'none' }}>
+                              style={{ padding: '13px 26px', borderRadius: 12, border: 'none', background: accepting === order.id ? 'var(--k-border)' : 'var(--k-accent)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: accepting === order.id ? 'default' : 'pointer', animation: accepting !== order.id ? 'pulse 1.5s infinite' : 'none' }}>
                               {accepting === order.id ? 'Memproses...' : 'Ambil Order'}
                             </button>
                           </div>
@@ -880,7 +883,7 @@ export default function MitraFoodOrdersPage() {
                     <div style={{ position: 'relative' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                       <div style={{ fontWeight: 800, fontSize: 16, color: SVC.jastip.fg }}>{jastipSession.vehicle_type === 'motor' ? '🛵' : '🚗'} Sesi Aktif</div>
-                      <span style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 800, background: 'rgba(0,200,150,0.15)', color: '#027A48' }}>● LIVE</span>
+                      <span style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 800, background: 'rgba(var(--k-accent-rgb),0.15)', color: 'var(--k-accent)' }}>● LIVE</span>
                     </div>
                     <div style={{ fontSize: 12, color: SVC.jastip.fg, opacity: 0.85, marginBottom: 4 }}>📍 {jastipSession.origin_address}</div>
                     <div style={{ fontSize: 12, color: SVC.jastip.fg, opacity: 0.85, marginBottom: 12 }}>🎯 {jastipSession.destination_address}</div>
@@ -894,7 +897,7 @@ export default function MitraFoodOrdersPage() {
                         <div style={{ fontSize: 11, color: 'var(--k-sub)' }}>koridor</div>
                       </div>
                     </div>
-                    <button onClick={askCloseSession} disabled={closingSession} style={{ width: '100%', padding: '11px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'rgba(220,38,38,0.12)', color: '#DC2626', fontWeight: 700, fontSize: 14 }}>
+                    <button onClick={askCloseSession} disabled={closingSession} style={{ width: '100%', padding: '11px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'rgba(var(--k-danger-rgb),0.12)', color: 'var(--k-danger)', fontWeight: 700, fontSize: 14 }}>
                       {closingSession ? 'Menutup...' : '🔴 Tutup Sesi'}
                     </button>
                     </div>
@@ -911,15 +914,15 @@ export default function MitraFoodOrdersPage() {
                       {merchantGroups.map(({ merchant, orders }) => {
                         const allPickedUp = orders.every(o => o.mitra_picked_up_from_merchant_at)
                         return (
-                          <div key={merchant?.id} style={{ borderRadius: 14, background: 'var(--k-card)', border: `1.5px solid ${allPickedUp ? 'rgba(0,200,150,0.3)' : 'var(--k-border)'}`, overflow: 'hidden' }}>
-                            <div style={{ padding: '10px 14px', background: allPickedUp ? 'rgba(0,200,150,0.08)' : 'rgba(249,115,22,0.06)', borderBottom: '1px solid var(--k-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div key={merchant?.id} style={{ borderRadius: 14, background: 'var(--k-card)', border: `1.5px solid ${allPickedUp ? 'rgba(var(--k-accent-rgb),0.3)' : 'var(--k-border)'}`, overflow: 'hidden' }}>
+                            <div style={{ padding: '10px 14px', background: allPickedUp ? 'rgba(var(--k-accent-rgb),0.08)' : 'rgba(249,115,22,0.06)', borderBottom: '1px solid var(--k-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                               <div>
                                 <div style={{ fontWeight: 800, fontSize: 14 }}>🏪 {merchant?.name || 'Warung'}</div>
                                 <div style={{ fontSize: 11, color: 'var(--k-sub)', marginTop: 1 }}>{merchant?.address || '—'}</div>
                               </div>
                               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
                                 {allPickedUp
-                                  ? <span style={{ fontSize: 12, fontWeight: 700, color: '#027A48' }}>✓ Diambil</span>
+                                  ? <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-accent)' }}>✓ Diambil</span>
                                   : <span style={{ fontSize: 12, fontWeight: 700, color: '#F97316' }}>{orders.length} order</span>
                                 }
                                 {merchant?.lat && (
@@ -936,7 +939,7 @@ export default function MitraFoodOrdersPage() {
                                 <div key={o.id} style={{ marginBottom: idx < orders.length - 1 ? 10 : 0, paddingBottom: idx < orders.length - 1 ? 10 : 0, borderBottom: idx < orders.length - 1 ? '1px solid var(--k-border)' : 'none' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
                                     <span style={{ fontWeight: 700, fontSize: 13 }}>#{o.order_number}</span>
-                                    <span style={{ fontSize: 11, color: o.mitra_picked_up_from_merchant_at ? '#027A48' : '#9CA3AF', fontWeight: 600 }}>
+                                    <span style={{ fontSize: 11, color: o.mitra_picked_up_from_merchant_at ? 'var(--k-accent)' : 'var(--k-muted)', fontWeight: 600 }}>
                                       {o.mitra_picked_up_from_merchant_at ? '✓ Diambil' : 'Belum diambil'}
                                     </span>
                                   </div>
@@ -946,7 +949,7 @@ export default function MitraFoodOrdersPage() {
                                     <Link
                                       to={`/mitra/food/orders/${o.id}/chat`}
                                       state={{ otherName: o.customer?.name }}
-                                      style={{ fontSize: 11, fontWeight: 700, color: '#027A48', textDecoration: 'none', background: 'rgba(0,200,150,0.1)', padding: '3px 10px', borderRadius: 8, flexShrink: 0 }}
+                                      style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-accent)', textDecoration: 'none', background: 'rgba(var(--k-accent-rgb),0.1)', padding: '3px 10px', borderRadius: 8, flexShrink: 0 }}
                                     >💬</Link>
                                   </div>
                                 </div>
@@ -988,7 +991,7 @@ export default function MitraFoodOrdersPage() {
                         onChange={v => setSessionForm(f => ({ ...f, origin_address: v, origin_lat: null, origin_lng: null }))}
                         onSelect={r => setSessionForm(f => ({ ...f, origin_address: r.display, origin_lat: r.lat, origin_lng: r.lng }))}
                       />
-                      <button onClick={getGps} disabled={gettingGps} style={{ marginTop: 6, padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', background: sessionForm.origin_lat ? 'rgba(0,200,150,0.15)' : 'var(--k-input)', color: sessionForm.origin_lat ? '#027A48' : 'var(--k-sub)', fontWeight: 700, fontSize: 12 }}>
+                      <button onClick={getGps} disabled={gettingGps} style={{ marginTop: 6, padding: '6px 12px', borderRadius: 8, border: 'none', cursor: 'pointer', background: sessionForm.origin_lat ? 'rgba(var(--k-accent-rgb),0.15)' : 'var(--k-input)', color: sessionForm.origin_lat ? 'var(--k-accent)' : 'var(--k-sub)', fontWeight: 700, fontSize: 12 }}>
                         {gettingGps ? '...' : sessionForm.origin_lat ? '✓ GPS aktif' : '📍 Gunakan GPS saya'}
                       </button>
                     </div>

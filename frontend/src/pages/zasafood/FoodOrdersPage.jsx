@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../../components/BottomNav'
 import api from '../../services/api'
 import echo from '../../services/echo'
+import { SVC } from '../../utils/svcTheme'
 
 // ── Rating Modal ──────────────────────────────────────────────────────────────
 function Stars({ score, onChange, size = 28 }) {
@@ -69,7 +70,7 @@ function FoodRatingModal({ order, onClose, onDone }) {
           </div>
         )}
 
-        {error && <p style={{ fontSize: 13, color: '#EF4444', marginBottom: 12 }}>{error}</p>}
+        {error && <p style={{ fontSize: 13, color: 'var(--k-danger)', marginBottom: 12 }}>{error}</p>}
 
         <button onClick={submit} disabled={loading} style={{
           width: '100%', padding: '14px', borderRadius: 999,
@@ -86,18 +87,20 @@ function FoodRatingModal({ order, onClose, onDone }) {
 function fmtRp(v)   { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 function fmtDate(d) { return new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }
 
+/* Warna disamakan dgn registry status terpusat (statusTones.js) —
+   label & icon tetap spesifik per status. */
 const STATUS_META = {
-  pending:           { label: 'Menunggu Konfirmasi',  color: '#E88B00', bg: '#FFF8EC', border: '#F6AD5540', icon: '⏳', pulse: true  },
-  merchant_accepted: { label: 'Pesanan Diterima',     color: '#027A48', bg: '#ECFDF3', border: '#00C89640', icon: '✅', pulse: false },
-  preparing:         { label: 'Sedang Dimasak',       color: '#6B21A8', bg: '#FAF5FF', border: '#9F7AEA40', icon: '👨‍🍳', pulse: true  },
-  ready_for_pickup:  { label: 'Siap, Mencari Mitra',  color: '#027A48', bg: '#ECFDF3', border: '#00C89640', icon: '🎉', pulse: true  },
-  mitra_on_pickup:   { label: 'Mitra Menuju Warung',  color: '#1D4ED8', bg: '#EFF6FF', border: '#3B82F640', icon: '🏍️', pulse: true  },
-  picked_up:         { label: 'Pesanan Diambil',      color: '#1D4ED8', bg: '#EFF6FF', border: '#3B82F640', icon: '📦', pulse: false },
-  on_delivery:       { label: 'Dalam Perjalanan',     color: '#C2410C', bg: '#FFF7ED', border: '#F9731640', icon: '🚀', pulse: true  },
-  delivered:         { label: 'Pesanan Tiba!',        color: '#027A48', bg: '#ECFDF3', border: '#00C89655', icon: '🎊', pulse: true  },
-  completed:         { label: 'Selesai',              color: '#374151', bg: '#F9FAFB', border: '#E5E7EB',   icon: '⭐', pulse: false },
-  cancelled:         { label: 'Dibatalkan',           color: '#6B7280', bg: '#F9FAFB', border: '#E5E7EB',   icon: '✕',  pulse: false },
-  rejected:          { label: 'Ditolak Merchant',     color: '#DC2626', bg: '#FEF2F2', border: '#F5656540', icon: '✕',  pulse: false },
+  pending:           { label: 'Menunggu Konfirmasi',  color: '#6B3410', bg: '#FBE3C9', border: '#6B341040', icon: '⏳', pulse: true  },
+  merchant_accepted: { label: 'Pesanan Diterima',     color: '#1B3F63', bg: '#D6E8F7', border: '#1B3F6340', icon: '✅', pulse: false },
+  preparing:         { label: 'Sedang Dimasak',       color: '#1B3F63', bg: '#D6E8F7', border: '#1B3F6340', icon: '👨‍🍳', pulse: true  },
+  ready_for_pickup:  { label: 'Siap, Mencari Mitra',  color: '#1B3F63', bg: '#D6E8F7', border: '#1B3F6340', icon: '🎉', pulse: true  },
+  mitra_on_pickup:   { label: 'Mitra Menuju Warung',  color: '#3F2A80', bg: '#E6DCFA', border: '#3F2A8040', icon: '🏍️', pulse: true  },
+  picked_up:         { label: 'Pesanan Diambil',      color: '#3F2A80', bg: '#E6DCFA', border: '#3F2A8040', icon: '📦', pulse: false },
+  on_delivery:       { label: 'Dalam Perjalanan',     color: '#3F2A80', bg: '#E6DCFA', border: '#3F2A8040', icon: '🚀', pulse: true  },
+  delivered:         { label: 'Pesanan Tiba!',        color: '#1F4A36', bg: '#CDEBD7', border: '#1F4A3655', icon: '🎊', pulse: true  },
+  completed:         { label: 'Selesai',              color: '#1F4A36', bg: '#CDEBD7', border: '#1F4A3640', icon: '⭐', pulse: false },
+  cancelled:         { label: 'Dibatalkan',           color: '#8A2A21', bg: '#F9D6D2', border: '#8A2A2140', icon: '✕',  pulse: false },
+  rejected:          { label: 'Ditolak Merchant',     color: '#8A2A21', bg: '#F9D6D2', border: '#8A2A2140', icon: '✕',  pulse: false },
 }
 
 const ACTIVE_STATUSES = ['pending','merchant_accepted','preparing','ready_for_pickup','mitra_on_pickup','picked_up','on_delivery','delivered']
@@ -143,7 +146,7 @@ function OrderCard({ order, onTrack, onConfirm, onReorder, onRate, confirming, i
       border: `1.5px solid ${sm.border}`,
       overflow: 'hidden', cursor: 'pointer',
       boxShadow: order.status === 'delivered'
-        ? '0 4px 24px rgba(0,200,150,0.15)'
+        ? '0 4px 24px rgba(var(--k-accent-rgb),0.15)'
         : '0 1px 4px rgba(0,0,0,0.06)',
     }}>
 
@@ -184,8 +187,8 @@ function OrderCard({ order, onTrack, onConfirm, onReorder, onRate, confirming, i
         </div>
         <span style={{
           fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
-          background: order.payment_method === 'cod' ? 'rgba(249,115,22,0.1)' : 'rgba(0,200,150,0.1)',
-          color: order.payment_method === 'cod' ? '#C2410C' : '#027A48',
+          background: order.payment_method === 'cod' ? 'rgba(var(--k-warn-rgb),0.1)' : 'rgba(var(--k-accent-rgb),0.1)',
+          color: order.payment_method === 'cod' ? 'var(--k-warn)' : 'var(--k-accent)',
         }}>{order.payment_method === 'cod' ? 'COD' : 'Wallet'}</span>
       </div>
 
@@ -213,7 +216,7 @@ function OrderCard({ order, onTrack, onConfirm, onReorder, onRate, confirming, i
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--k-muted)', marginBottom: 6 }}>
           <span>Ongkos kirim</span><span>{fmtRp(order.delivery_fee)}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 800, color: '#F97316' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 800, color: SVC.zasafood.accent }}>
           <span>Total</span><span>{fmtRp(order.total_amount)}</span>
         </div>
       </div>
@@ -244,7 +247,7 @@ function OrderCard({ order, onTrack, onConfirm, onReorder, onRate, confirming, i
         {order.status === 'delivered' && (
           <button onClick={e => { e.stopPropagation(); onConfirm(order.id) }} disabled={confirming === order.id} style={{
             flex: 2, padding: '10px', borderRadius: 10, border: 'none',
-            background: confirming === order.id ? 'var(--k-muted)' : '#00C896',
+            background: confirming === order.id ? 'var(--k-muted)' : 'var(--k-accent)',
             color: '#fff', fontSize: 13, fontWeight: 700,
             cursor: confirming === order.id ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -379,7 +382,7 @@ export default function FoodOrdersPage() {
         <div style={{
           position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)',
           zIndex: 9999, padding: '11px 20px', borderRadius: 12,
-          background: toast.ok ? '#00C896' : '#F56565',
+          background: toast.ok ? 'var(--k-accent)' : 'var(--k-danger)',
           color: '#fff', fontWeight: 700, fontSize: 13,
           boxShadow: '0 4px 16px rgba(0,0,0,0.15)', whiteSpace: 'nowrap',
         }}>{toast.msg}</div>
@@ -404,7 +407,7 @@ export default function FoodOrdersPage() {
       <div style={{ padding: '14px 14px' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--k-muted)' }}>
-            <div style={{ width: 28, height: 28, border: '3px solid #F97316', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
+            <div style={{ width: 28, height: 28, border: '3px solid var(--k-primary-accent)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }} />
             <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
             <p style={{ fontSize: 13 }}>Memuat pesanan...</p>
           </div>

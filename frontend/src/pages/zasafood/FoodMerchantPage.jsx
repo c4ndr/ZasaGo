@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import api, { storageUrl } from '../../services/api'
+import { SVC } from '../../utils/svcTheme'
 
 function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
@@ -57,7 +58,7 @@ function ItemDetailModal({ item, qty, notes, onClose, onChange }) {
         <div style={{ padding: '20px' }}>
           <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 4 }}>{item.name}</div>
           {item.description && <div style={{ fontSize: 13, color: 'var(--k-sub)', marginBottom: 10, lineHeight: 1.5 }}>{item.description}</div>}
-          <div style={{ fontWeight: 800, fontSize: 18, color: '#F97316', marginBottom: 16 }}>{fmtRp(item.price)}</div>
+          <div style={{ fontWeight: 800, fontSize: 18, color: SVC.zasafood.accent, marginBottom: 16 }}>{fmtRp(item.price)}</div>
 
           {/* Catatan per item */}
           <div style={{ marginBottom: 20 }}>
@@ -225,7 +226,7 @@ export default function FoodMerchantPage() {
           <span style={{
             position: 'absolute', bottom: 10, right: 12,
             padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-            background: merchant?.is_open ? 'rgba(0,200,150,0.9)' : 'rgba(0,0,0,0.6)', color: '#fff',
+            background: merchant?.is_open ? 'var(--k-accent)' : 'rgba(0,0,0,0.6)', color: '#fff',
           }}>{merchant?.is_open ? '● Buka' : '● Tutup'}</span>
         </div>
 
@@ -269,7 +270,7 @@ export default function FoodMerchantPage() {
       {/* ── Konten menu ── */}
       <div style={{ padding: '12px 14px' }}>
         {!merchant?.is_open && (
-          <div style={{ padding: '12px 16px', borderRadius: 12, marginBottom: 14, background: 'rgba(245,101,101,0.09)', border: '1px solid rgba(245,101,101,0.2)', fontSize: 13, color: '#DC2626', fontWeight: 600 }}>
+          <div style={{ padding: '12px 16px', borderRadius: 12, marginBottom: 14, background: 'rgba(var(--k-danger-rgb),0.09)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', fontSize: 13, color: 'var(--k-danger)', fontWeight: 600 }}>
             Toko sedang tutup. Tidak bisa memesan saat ini.
           </div>
         )}
@@ -327,9 +328,9 @@ export default function FoodMerchantPage() {
                       {item.description && (
                         <div style={{ fontSize: 12, color: 'var(--k-sub)', marginBottom: 6, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{item.description}</div>
                       )}
-                      <div style={{ fontWeight: 800, color: '#F97316', fontSize: 14 }}>{fmtRp(item.price)}</div>
+                      <div style={{ fontWeight: 800, color: SVC.zasafood.accent, fontSize: 14 }}>{fmtRp(item.price)}</div>
                       {item.stock !== null && item.stock <= 5 && item.stock > 0 && (
-                        <div style={{ fontSize: 11, color: '#F59E0B', fontWeight: 600, marginTop: 2 }}>Sisa {item.stock}</div>
+                        <div style={{ fontSize: 11, color: 'var(--k-warn)', fontWeight: 600, marginTop: 2 }}>Sisa {item.stock}</div>
                       )}
                       {cart[item.id]?.notes && (
                         <div style={{ fontSize: 11, color: 'var(--k-sub)', marginTop: 3, fontStyle: 'italic' }}>📝 {cart[item.id].notes}</div>
@@ -339,7 +340,7 @@ export default function FoodMerchantPage() {
                     {/* Kontrol qty */}
                     <div style={{ display: 'flex', alignItems: 'flex-end', flexShrink: 0 }}>
                       {!available ? (
-                        <span style={{ fontSize: 11, color: '#F56565', fontWeight: 700 }}>Habis</span>
+                        <span style={{ fontSize: 11, color: 'var(--k-danger)', fontWeight: 700 }}>Habis</span>
                       ) : qty === 0 ? (
                         <button onClick={e => { e.stopPropagation(); openItem(item) }} style={{
                           width: 32, height: 32, borderRadius: '50%', border: 'none', cursor: 'pointer',

@@ -5,6 +5,7 @@ import api from '../../services/api'
 import AddressPicker from '../../components/AddressPicker'
 import VoucherInput from '../../components/VoucherInput'
 import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
@@ -104,17 +105,14 @@ export default function FoodCartPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
 
-      {/* Header */}
-      <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, background: 'var(--k-card)', borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 50 }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--k-text)' }}>‹</button>
-        <div style={{ fontWeight: 800, fontSize: 17 }}>Keranjang</div>
-        <div style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--k-sub)' }}>{merchant.name}</div>
-      </div>
+      <PageHeader title="Keranjang" right={
+        <p style={{ fontSize: 12, color: 'var(--k-muted)', whiteSpace: 'nowrap' }}>{merchant.name}</p>
+      } />
 
       <div style={{ padding: '14px', maxWidth: 520, margin: '0 auto' }}>
 
         {err && (
-          <div style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(245,101,101,0.1)', color: '#DC2626', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>
+          <div style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>
             ⚠ {err}
           </div>
         )}
@@ -177,7 +175,7 @@ export default function FoodCartPage() {
             loadingSessions ? (
               <div style={{ textAlign: 'center', padding: '16px 0', fontSize: 13, color: 'var(--k-sub)' }}>Mencari sesi aktif...</div>
             ) : sessions.length === 0 ? (
-              <div style={{ padding: '12px', borderRadius: 10, background: 'rgba(246,173,85,0.1)', color: '#F59E0B', fontSize: 13, textAlign: 'center' }}>
+              <div style={{ padding: '12px', borderRadius: 10, background: 'rgba(246,173,85,0.1)', color: 'var(--k-warn)', fontSize: 13, textAlign: 'center' }}>
                 😕 Belum ada sesi di sekitarmu. Coba kirim reguler.
               </div>
             ) : (
@@ -250,7 +248,7 @@ export default function FoodCartPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
             <span style={{ color: 'var(--k-sub)' }}>Ongkos kirim</span>
             <span style={{ fontWeight: 600 }}>
-              {loadingEst ? <span style={{ color: '#F59E0B' }}>Menghitung...</span> : estimate ? fmtRp(deliveryFee) : <span style={{ color: '#9CA3AF' }}>—</span>}
+              {loadingEst ? <span style={{ color: 'var(--k-warn)' }}>Menghitung...</span> : estimate ? fmtRp(deliveryFee) : <span style={{ color: 'var(--k-muted)' }}>—</span>}
             </span>
           </div>
           {promo.discountAmount > 0 && (
@@ -260,7 +258,7 @@ export default function FoodCartPage() {
             </div>
           )}
           {estimate?.estimated_minutes && (
-            <div style={{ fontSize: 12, color: '#027A48', fontWeight: 600, marginBottom: 6 }}>
+            <div style={{ fontSize: 12, color: 'var(--k-accent)', fontWeight: 600, marginBottom: 6 }}>
               ⏱ Estimasi tiba ~{estimate.estimated_minutes} menit
             </div>
           )}
@@ -268,7 +266,7 @@ export default function FoodCartPage() {
             <>
               <div style={{ borderTop: '1px solid var(--k-border)', margin: '10px 0' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 16 }}>
-                <span>Total</span><span style={{ color: '#F97316' }}>{fmtRp(total)}</span>
+                <span>Total</span><span style={{ color: SVC.zasafood.accent }}>{fmtRp(total)}</span>
               </div>
             </>
           )}
@@ -282,12 +280,12 @@ export default function FoodCartPage() {
         background: 'var(--k-card)', borderTop: '1px solid var(--k-border)',
       }}>
         {!deliveryInfo?.lat && (
-          <div style={{ fontSize: 12, color: '#F59E0B', textAlign: 'center', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: 'var(--k-warn)', textAlign: 'center', marginBottom: 6 }}>
             ⚠ Tentukan lokasi pengiriman terlebih dahulu
           </div>
         )}
         {estimate?.error && (
-          <div style={{ fontSize: 12, color: '#F59E0B', textAlign: 'center', marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: 'var(--k-warn)', textAlign: 'center', marginBottom: 6 }}>
             ⚠ Biaya antar tidak tersedia — hubungi merchant. Akan dilanjutkan dengan biaya Rp 0.
           </div>
         )}

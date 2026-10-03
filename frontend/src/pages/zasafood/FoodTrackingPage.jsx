@@ -282,7 +282,7 @@ export default function FoodTrackingPage() {
       {notifStatus && <StatusNotif status={notifStatus} onDismiss={() => setNotifStatus(null)} />}
 
       {toast && (
-        <div style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 9998, padding: '12px 24px', borderRadius: 12, fontWeight: 700, fontSize: 14, background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 9998, padding: '12px 24px', borderRadius: 12, fontWeight: 700, fontSize: 14, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff', whiteSpace: 'nowrap' }}>
           {toast.msg}
         </div>
       )}

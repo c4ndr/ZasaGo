@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { storageUrl } from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC } from '../../utils/svcTheme'
+import PageHeader from '../../components/shared/PageHeader'
 
 function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
@@ -34,20 +35,15 @@ export default function FoodJastipSessionsPage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 80 }}>
-      {/* Header */}
-      <div style={{
-        padding: '16px 20px', background: 'var(--k-card)',
-        borderBottom: '1px solid var(--k-border)', position: 'sticky', top: 0, zIndex: 10,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-          <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'var(--k-text)' }}>‹</button>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>🛵 Sesi Hemat Ongkir</div>
-            <div style={{ fontSize: 12, color: 'var(--k-sub)' }}>Pesan dari multi warung, bayar 1 ongkir</div>
-          </div>
+      <PageHeader title={
+        <div>
+          <div style={{ fontWeight: 800, fontSize: 17, color: 'var(--k-text)' }}>Sesi Hemat Ongkir</div>
+          <div style={{ fontSize: 12, color: 'var(--k-sub)', fontWeight: 400 }}>Pesan dari multi warung, bayar 1 ongkir</div>
         </div>
+      } />
 
-        {/* Filter kendaraan */}
+      {/* Filter kendaraan */}
+      <div style={{ padding: '0 20px 14px', background: 'var(--k-card)', borderBottom: '1px solid var(--k-border)' }}>
         <div style={{ display: 'flex', gap: 8 }}>
           {[['', 'Semua'], ['motor', '🛵 Motor'], ['mobil', '🚗 Mobil']].map(([v, l]) => (
             <button key={v} onClick={() => setVehicleFilter(v)} style={{
@@ -63,15 +59,11 @@ export default function FoodJastipSessionsPage() {
       {/* Penjelasan */}
       <div style={{
         margin: '16px 16px 0', padding: '14px 16px', borderRadius: 14,
-        background: SVC.jastip.bg, position: 'relative', overflow: 'hidden',
-        boxShadow: svcShadow(SVC.jastip.rgb),
+        background: SVC.jastip.bg,
       }}>
-        <Gloss />
-        <div style={{ position: 'relative' }}>
         <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4, color: SVC.jastip.fg }}>Bagaimana cara kerjanya?</div>
-        <div style={{ fontSize: 12, color: SVC.jastip.fg, opacity: 0.85, lineHeight: 1.6 }}>
+        <div style={{ fontSize: 12, color: SVC.jastip.sub, lineHeight: 1.6 }}>
           Mitra membuka sesi dengan rute tertentu. Kamu bisa pesan dari warung-warung yang berada di rute tersebut dan berbagi ongkir dengan sesama pembeli.
-        </div>
         </div>
       </div>
 
@@ -130,8 +122,8 @@ function SessionCard({ session: s, navigate }) {
         </div>
         <div style={{
           padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-          background: slotsLeft > 0 ? 'rgba(0,200,150,0.15)' : 'rgba(245,101,101,0.15)',
-          color: slotsLeft > 0 ? '#00C896' : '#F56565',
+          background: slotsLeft > 0 ? 'rgba(var(--k-accent-rgb),0.15)' : 'rgba(var(--k-danger-rgb),0.15)',
+          color: slotsLeft > 0 ? 'var(--k-accent)' : 'var(--k-danger)',
         }}>
           {slotsLeft > 0 ? `${slotsLeft} slot tersisa` : 'Penuh'}
         </div>
