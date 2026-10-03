@@ -43,26 +43,25 @@ export default function LocationSearch({
   const debounceRef    = useRef(null)
   const touchingRef    = useRef(false)
   const nearbyCacheKey = useRef(null)
-  const [dropPos, setDropPos] = useState({ top: 0, left: 0, width: 0, above: false })
+  const [dropPos, setDropPos] = useState({ bottom: 0, left: 0, width: 0 })
 
-  // Hitung posisi dropdown relatif viewport — supaya tembus iframe Google Maps
-  // Pakai visualViewport agar akurat saat keyboard virtual Android muncul
+  // Dropdown SELALU tampil DI ATAS input (bukan deteksi ruang tersedia lalu
+  // flip atas/bawah) -- di WebView Capacitor Android dengan windowSoftInputMode
+  // "pan", keyboard virtual TIDAK mengubah window.innerHeight/visualViewport
+  // sama sekali (beda dari browser biasa), jadi deteksi "ruang di bawah sempit"
+  // tidak pernah ketrigger dan dropdown kebawah ketutup keyboard. Selalu-di-atas
+  // menghindari masalah deteksi ini sepenuhnya, berlaku utk semua pemakaian
+  // komponen ini (ZasaRide, Jastip, ZasaHome, ZasaServ, dst).
   const updateDropPos = useCallback(() => {
     if (!containerRef.current) return
     const rect = containerRef.current.getBoundingClientRect()
     const vh = window.visualViewport?.height ?? window.innerHeight
-    const spaceBelow = vh - rect.bottom
     const spaceAbove = rect.top
-    const above = spaceBelow < 220 && spaceAbove > spaceBelow
     setDropPos({
       left: rect.left,
       width: rect.width,
-      top:    rect.bottom + 4,   // posisi untuk mode bawah
-      bottom: vh - rect.top + 4, // posisi untuk mode atas
-      above,
-      maxH: above
-        ? Math.max(80, Math.min(300, spaceAbove - 12))
-        : Math.max(80, Math.min(300, spaceBelow - 12)),
+      bottom: vh - rect.top + 4,
+      maxH: Math.max(80, Math.min(300, spaceAbove - 12)),
     })
   }, [])
 
@@ -253,11 +252,13 @@ export default function LocationSearch({
   const showFreeText = open && suggestions.length === 0 && !geocodeFallback && value.length >= 2
   const showAny      = showNearby || showSuggest || showGeocode || showFreeText
 
-  // Style untuk dropdown via portal — position: fixed agar tembus iframe peta
+  // Style untuk dropdown via portal — position: fixed agar tembus iframe peta,
+  // selalu di ATAS input (bottom, bukan top) -- lihat komentar updateDropPos.
   const portalStyle = {
     position: 'fixed',
     left: dropPos.left,
     width: dropPos.width,
+    bottom: dropPos.bottom,
     zIndex: 999999,
     background: 'var(--k-card)',
     border: '1px solid var(--k-border)',
@@ -266,9 +267,6 @@ export default function LocationSearch({
     boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
     maxHeight: dropPos.maxH ?? 300,
     overflowY: 'auto',
-    ...(dropPos.above
-      ? { bottom: dropPos.bottom, top: 'auto' }
-      : { top: dropPos.top, bottom: 'auto' }),
   }
 
   return (
