@@ -5,6 +5,7 @@ import api from '../../services/api'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { isNative } from '../../utils/nativePlatform'
 import { compressImage } from '../../utils/compressImage'
+import { SVC } from '../../utils/svcTheme'
 
 async function pickImageNative() {
   const photo = await Camera.getPhoto({
@@ -39,7 +40,7 @@ function fmtStatus(s) {
   return { pending: 'Menunggu Persetujuan', active: 'Aktif', suspended: 'Disuspend' }[s] ?? s
 }
 function statusColor(s) {
-  return { pending: '#F6AD55', active: '#00C896', suspended: '#F56565' }[s] ?? '#A0A0BC'
+  return { pending: 'var(--k-warn)', active: 'var(--k-accent)', suspended: 'var(--k-danger)' }[s] ?? 'var(--k-muted)'
 }
 
 export default function SellerSettingsPage() {
@@ -134,7 +135,7 @@ export default function SellerSettingsPage() {
   if (loading) return (
     <MartSellerLayout title="Pengaturan Toko">
       <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-        <div style={{ width: 24, height: 24, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+        <div style={{ width: 24, height: 24, border: `3px solid ${SVC.zasashop.fg}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </div>
     </MartSellerLayout>
@@ -156,7 +157,7 @@ export default function SellerSettingsPage() {
   return (
     <MartSellerLayout title="Pengaturan Toko">
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, padding: '12px 20px', borderRadius: 12, fontSize: 14, fontWeight: 600, background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff' }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 9999, padding: '12px 20px', borderRadius: 12, fontSize: 14, fontWeight: 600, background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff' }}>
           {toast.msg}
         </div>
       )}
@@ -175,8 +176,8 @@ export default function SellerSettingsPage() {
             <button onClick={toggleOpen} style={{
               padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer',
               fontWeight: 700, fontSize: 13,
-              background: profile.is_open ? 'rgba(245,101,101,0.12)' : 'rgba(0,200,150,0.12)',
-              color: profile.is_open ? '#F56565' : '#00C896',
+              background: profile.is_open ? 'rgba(var(--k-danger-rgb),0.12)' : 'rgba(var(--k-accent-rgb),0.12)',
+              color: profile.is_open ? 'var(--k-danger)' : 'var(--k-accent)',
             }}>
               {profile.is_open ? 'Tutup Toko' : 'Buka Toko'}
             </button>

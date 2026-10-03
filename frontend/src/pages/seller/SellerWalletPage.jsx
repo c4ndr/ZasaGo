@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import MartSellerLayout from '../../components/MartSellerLayout'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const fmtRp   = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 const TYPE_META = {
-  order_income:  { label: 'Pendapatan Order', icon: '💰', color: '#22C55E', rgb: '34,197,94' },
+  order_income:  { label: 'Pendapatan Order', icon: '💰', color: 'var(--k-accent)', rgb: 'var(--k-accent-rgb)' },
   mart_payment:  { label: 'Pembayaran',        icon: '🛒', color: 'var(--k-primary2)', rgb: '29,41,57' },
   mart_refund:   { label: 'Refund',            icon: '↩️', color: 'var(--k-warn)', rgb: '184,134,11' },
   topup_manual:  { label: 'Top Up Manual',     icon: '🏦', color: 'var(--k-primary)', rgb: '40,55,75' },
@@ -73,7 +73,6 @@ export default function SellerWalletPage() {
 
         {/* Saldo card */}
         <div style={{ background: 'var(--k-wallet-bg)', borderRadius: 20, padding: '24px 22px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'absolute', right: -20, top: -20, width: 110, height: 110, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
           <div style={{ position: 'absolute', right: 40, bottom: -30, width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', pointerEvents: 'none' }} />
           <div style={{ position: 'relative' }}>
@@ -92,7 +91,7 @@ export default function SellerWalletPage() {
           <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--k-text)', marginBottom: 12 }}>Ringkasan ZasaShop</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {[
-              { label: 'Total Pendapatan', value: fmtRp(totalIncome), icon: '💰', color: '#22C55E' },
+              { label: 'Total Pendapatan', value: fmtRp(totalIncome), icon: '💰', color: 'var(--k-accent)' },
               { label: 'Transaksi Mart',   value: martTxs.length,     icon: '📊', color: SVC.zasashop.fg },
             ].map(s => (
               <div key={s.label} style={{ background: 'var(--k-bg)', borderRadius: 12, padding: '12px', border: '1px solid var(--k-border)' }}>

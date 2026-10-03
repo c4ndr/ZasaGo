@@ -24,7 +24,7 @@ function fmtStatus(s) {
   return { pending: 'Menunggu Persetujuan', active: 'Aktif', suspended: 'Disuspend' }[s] ?? s
 }
 function statusColor(s) {
-  return { pending: 'var(--k-warn)', active: 'var(--k-accent)', suspended: 'var(--k-danger)' }[s] ?? '#A0A0BC'
+  return { pending: 'var(--k-warn)', active: 'var(--k-accent)', suspended: 'var(--k-danger)' }[s] ?? 'var(--k-muted)'
 }
 
 export default function MerchantSettingsPage() {

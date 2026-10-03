@@ -3,6 +3,7 @@ import MartSellerLayout from '../../components/MartSellerLayout'
 import api from '../../services/api'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { isNative } from '../../utils/nativePlatform'
+import { SVC } from '../../utils/svcTheme'
 
 // ── Native photo picker ───────────────────────────────────────────────────────
 // Catatan: TIDAK pakai Camera.requestPermissions() karena di beberapa Android
@@ -203,7 +204,7 @@ export default function SellerProductsPage() {
           position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)',
           zIndex: 9999, padding: '11px 20px', borderRadius: 100, fontSize: 13,
           fontWeight: 600, whiteSpace: 'nowrap', boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
-          background: toast.type === 'success' ? '#00C896' : '#F56565', color: '#fff',
+          background: toast.type === 'success' ? 'var(--k-accent)' : 'var(--k-danger)', color: '#fff',
           animation: 'slideDown 0.25s ease',
         }}>
           <style>{`@keyframes slideDown{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}`}</style>
@@ -227,7 +228,7 @@ export default function SellerProductsPage() {
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
               <button onClick={() => setConfirmDel(null)} style={{ flex: 1, padding: '12px', borderRadius: 12, border: '1.5px solid var(--k-border)', background: 'none', color: 'var(--k-text)', fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>Batal</button>
-              <button onClick={deleteProduct} style={{ flex: 1, padding: '12px', borderRadius: 12, border: 'none', background: '#EF4444', color: '#fff', fontWeight: 800, cursor: 'pointer', fontSize: 14 }}>Hapus</button>
+              <button onClick={deleteProduct} style={{ flex: 1, padding: '12px', borderRadius: 12, border: 'none', background: 'var(--k-danger)', color: '#fff', fontWeight: 800, cursor: 'pointer', fontSize: 14 }}>Hapus</button>
             </div>
           </div>
         </>
@@ -253,7 +254,7 @@ export default function SellerProductsPage() {
         {/* ── Daftar produk ───────────────────────────────────────────────── */}
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: 50 }}>
-            <div style={{ width: 28, height: 28, border: '3px solid #6366F1', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ width: 28, height: 28, border: `3px solid ${SVC.zasashop.fg}`, borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
             <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
           </div>
         ) : products.length === 0 ? (
@@ -270,7 +271,7 @@ export default function SellerProductsPage() {
             {products.map(p => (
               <div key={p.id} style={{
                 background: 'var(--k-card)', borderRadius: 14,
-                border: `1px solid ${p.is_active ? 'var(--k-border)' : 'rgba(239,68,68,0.2)'}`,
+                border: `1px solid ${p.is_active ? 'var(--k-border)' : 'rgba(var(--k-danger-rgb),0.2)'}`,
                 padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center',
                 opacity: p.is_active ? 1 : 0.65,
               }}>
@@ -286,9 +287,9 @@ export default function SellerProductsPage() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
                     <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{p.name}</p>
-                    {!p.is_active && <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 6, background: 'rgba(239,68,68,0.12)', color: '#EF4444', fontWeight: 700, whiteSpace: 'nowrap' }}>Nonaktif</span>}
+                    {!p.is_active && <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 6, background: 'rgba(var(--k-danger-rgb),0.12)', color: 'var(--k-danger)', fontWeight: 700, whiteSpace: 'nowrap' }}>Nonaktif</span>}
                   </div>
-                  <p style={{ fontSize: 13, fontWeight: 800, color: '#6366F1', marginBottom: 2 }}>{fmtRp(p.price)}</p>
+                  <p style={{ fontSize: 13, fontWeight: 800, color: SVC.zasashop.fg, marginBottom: 2 }}>{fmtRp(p.price)}</p>
                   <div style={{ display: 'flex', gap: 10, fontSize: 11, color: 'var(--k-muted)' }}>
                     <span>📦 Stok: {p.stock ?? 0}</span>
                     <span>✅ Terjual: {p.total_sold ?? 0}</span>
@@ -299,12 +300,12 @@ export default function SellerProductsPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flexShrink: 0 }}>
                   <button onClick={() => openEdit(p)} style={{
                     padding: '6px 14px', borderRadius: 8, border: 'none',
-                    background: 'rgba(99,102,241,0.12)', color: '#6366F1',
+                    background: `rgba(${SVC.zasashop.rgb},0.12)`, color: SVC.zasashop.fg,
                     fontSize: 12, cursor: 'pointer', fontWeight: 700,
                   }}>✏️ Edit</button>
                   <button onClick={() => setConfirmDel({ id: p.id, name: p.name })} style={{
                     padding: '6px 14px', borderRadius: 8, border: 'none',
-                    background: 'rgba(239,68,68,0.1)', color: '#EF4444',
+                    background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)',
                     fontSize: 12, cursor: 'pointer', fontWeight: 700,
                   }}>🗑️ Hapus</button>
                 </div>
@@ -340,7 +341,7 @@ export default function SellerProductsPage() {
                   {modal !== 'add' && (
                     <button onClick={() => setConfirmDel(products.find(p => p.id === modal) || { id: modal, name: form.name })} style={{
                       padding: '6px 12px', borderRadius: 8, border: 'none',
-                      background: 'rgba(239,68,68,0.1)', color: '#EF4444',
+                      background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)',
                       fontSize: 12, cursor: 'pointer', fontWeight: 700,
                     }}>🗑️ Hapus</button>
                   )}
@@ -370,7 +371,7 @@ export default function SellerProductsPage() {
                         )}
                         <button onClick={() => deleteImage(img)} style={{
                           position: 'absolute', top: -6, right: -6, width: 22, height: 22,
-                          borderRadius: '50%', background: '#EF4444', border: '2px solid var(--k-surface)',
+                          borderRadius: '50%', background: 'var(--k-danger)', border: '2px solid var(--k-surface)',
                           color: '#fff', fontSize: 13, cursor: 'pointer', fontWeight: 900,
                           display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
                         }}>×</button>
@@ -381,11 +382,11 @@ export default function SellerProductsPage() {
                       isNative ? (
                         <button onClick={pickAndUploadNative} disabled={uploadingImg} style={{
                           width: 70, height: 70, borderRadius: 10,
-                          border: `2px dashed ${uploadingImg ? '#6366F1' : 'var(--k-border)'}`,
-                          background: uploadingImg ? 'rgba(99,102,241,0.06)' : 'var(--k-input)',
+                          border: `2px dashed ${uploadingImg ? SVC.zasashop.fg : 'var(--k-border)'}`,
+                          background: uploadingImg ? `rgba(${SVC.zasashop.rgb},0.06)` : 'var(--k-input)',
                           cursor: uploadingImg ? 'not-allowed' : 'pointer',
                           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                          gap: 4, color: uploadingImg ? '#6366F1' : 'var(--k-muted)',
+                          gap: 4, color: uploadingImg ? SVC.zasashop.fg : 'var(--k-muted)',
                         }}>
                           <span style={{ fontSize: uploadingImg ? 18 : 24 }}>{uploadingImg ? '⏳' : '+'}</span>
                           <span style={{ fontSize: 10, fontWeight: 600 }}>{uploadingImg ? 'Upload...' : 'Foto'}</span>
@@ -394,11 +395,11 @@ export default function SellerProductsPage() {
                         <>
                           <label htmlFor="prod-img-input" style={{
                             width: 70, height: 70, borderRadius: 10,
-                            border: `2px dashed ${uploadingImg ? '#6366F1' : 'var(--k-border)'}`,
-                            background: uploadingImg ? 'rgba(99,102,241,0.06)' : 'var(--k-input)',
+                            border: `2px dashed ${uploadingImg ? SVC.zasashop.fg : 'var(--k-border)'}`,
+                            background: uploadingImg ? `rgba(${SVC.zasashop.rgb},0.06)` : 'var(--k-input)',
                             cursor: uploadingImg ? 'not-allowed' : 'pointer',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                            gap: 4, color: uploadingImg ? '#6366F1' : 'var(--k-muted)',
+                            gap: 4, color: uploadingImg ? SVC.zasashop.fg : 'var(--k-muted)',
                           }}>
                             <span style={{ fontSize: uploadingImg ? 18 : 24 }}>{uploadingImg ? '⏳' : '+'}</span>
                             <span style={{ fontSize: 10, fontWeight: 600 }}>{uploadingImg ? 'Upload...' : 'Foto'}</span>
@@ -414,8 +415,8 @@ export default function SellerProductsPage() {
                   </p>
                 </div>
               ) : (
-                <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(99,102,241,0.08)', border: '1px dashed rgba(99,102,241,0.3)', marginBottom: 16 }}>
-                  <p style={{ fontSize: 12, color: '#6366F1', fontWeight: 600 }}>📸 Foto bisa ditambahkan setelah produk disimpan</p>
+                <div style={{ padding: '10px 14px', borderRadius: 10, background: `rgba(${SVC.zasashop.rgb},0.08)`, border: `1px dashed rgba(${SVC.zasashop.rgb},0.3)`, marginBottom: 16 }}>
+                  <p style={{ fontSize: 12, color: SVC.zasashop.fg, fontWeight: 600 }}>📸 Foto bisa ditambahkan setelah produk disimpan</p>
                 </div>
               )}
 
@@ -458,7 +459,7 @@ export default function SellerProductsPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
                     <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-muted)' }}>Kategori</label>
                     {catError && (
-                      <button onClick={loadCats} style={{ fontSize: 11, color: '#F59E0B', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>⚠️ Retry</button>
+                      <button onClick={loadCats} style={{ fontSize: 11, color: 'var(--k-warn)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>⚠️ Retry</button>
                     )}
                   </div>
                   <select value={form.category_id || ''} onChange={e => setForm(p => ({ ...p, category_id: e.target.value }))} style={inp}>
@@ -477,7 +478,7 @@ export default function SellerProductsPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 12, background: 'var(--k-card)', border: '1px solid var(--k-border)' }}>
                     <input type="checkbox" id="is_active" checked={!!form.is_active}
                       onChange={e => setForm(p => ({ ...p, is_active: e.target.checked }))}
-                      style={{ width: 18, height: 18, cursor: 'pointer', accentColor: '#6366F1' }} />
+                      style={{ width: 18, height: 18, cursor: 'pointer', accentColor: SVC.zasashop.fg }} />
                     <label htmlFor="is_active" style={{ fontSize: 13, color: 'var(--k-text)', cursor: 'pointer', flex: 1, userSelect: 'none' }}>
                       Produk aktif (tampil di halaman toko)
                     </label>
