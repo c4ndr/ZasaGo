@@ -285,7 +285,15 @@ function AppRoutes() {
   useFloatingBubble()
 
   useEffect(() => {
-    const handler = () => { logout(); navigate('/login', { replace: true }) }
+    // Tanpa pesan ini, logout paksa akibat sesi habis (401) membuat user
+    // "terlempar" ke login tanpa penjelasan -- aksi yang baru saja dilakukan
+    // (misal klik approve di admin) terlihat berhasil di UI tapi sebenarnya
+    // tidak pernah sampai ke server, dan errornya tidak sempat terlihat
+    // karena halaman langsung navigasi pergi sebelum toast error muncul.
+    const handler = () => {
+      logout()
+      navigate('/login', { replace: true, state: { successMsg: 'Sesi Anda berakhir, silakan masuk kembali. Jika sebelumnya ada aksi yang belum sempat tersimpan, coba ulangi setelah masuk.' } })
+    }
     window.addEventListener('zasaqu:unauthorized', handler)
     return () => window.removeEventListener('zasaqu:unauthorized', handler)
   }, [navigate])

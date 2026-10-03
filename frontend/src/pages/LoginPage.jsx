@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
@@ -16,6 +16,13 @@ export default function LoginPage() {
   const navigate   = useNavigate()
   const location   = useLocation()
   const redirectTo = (() => { const r = new URLSearchParams(location.search).get('redirect') || ''; return r.startsWith('/') ? r : '/dashboard' })()
+  const [successMsg] = useState(location.state?.successMsg || '')
+
+  // Bersihkan state navigasi supaya pesan tidak muncul lagi kalau halaman
+  // di-refresh/dibuka ulang dari history yang sama.
+  useEffect(() => {
+    if (location.state?.successMsg) window.history.replaceState({}, '')
+  }, [])
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const handleSendOtp = async () => {
@@ -91,6 +98,7 @@ export default function LoginPage() {
           ))}
         </div>
 
+        {successMsg && <div className="success-box fade-in" style={{ marginBottom: 18 }}>{successMsg}</div>}
         {error && <div className="error-box fade-in" style={{ marginBottom: 18 }}>{error}</div>}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
