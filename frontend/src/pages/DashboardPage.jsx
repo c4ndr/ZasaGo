@@ -397,14 +397,17 @@ export default function DashboardPage() {
             onClick={() => { setShowAllSheet(false); navigate('/orders') }}
             right={<ChevronRight size={18} color="var(--k-sub)" />}
           />
-          {feat.zasaserv === true && (
-            <ListTile
-              icon={<span style={{ fontSize: 20 }}>🔧</span>} iconBg="var(--k-zasaserv-bg)"
-              title="ZasaServis" subtitle="Servis & perbaikan"
-              onClick={() => { setShowAllSheet(false); navigate('/serv') }}
-              right={<ChevronRight size={18} color="var(--k-sub)" />}
-            />
-          )}
+          <ListTile
+            icon={<span style={{ fontSize: 20 }}>🔧</span>} iconBg="var(--k-zasaserv-bg)"
+            title="ZasaServis" subtitle="Servis & perbaikan"
+            disabled={feat.zasaserv !== true}
+            onClick={() => {
+              setShowAllSheet(false)
+              if (feat.zasaserv === true) navigate('/serv')
+              else setPollService({ key: 'zasaserv', label: 'ZasaServis' })
+            }}
+            right={<ChevronRight size={18} color="var(--k-sub)" />}
+          />
         </div>
       </BottomSheet>
 
