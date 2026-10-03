@@ -4,12 +4,12 @@ import api from '../../services/api'
 const fmt = (n) => new Intl.NumberFormat('id-ID').format(n)
 
 const STATUS_COLOR = {
-  pending:   { color: 'var(--k-warn)',    rgb: '184,134,11' },
-  accepted:  { color: 'var(--k-primary)', rgb: '40,55,75'   },
-  on_pickup: { color: 'var(--k-primary)', rgb: '40,55,75'   },
-  on_ride:   { color: 'var(--k-accent)',  rgb: '46,125,91'  },
-  completed: { color: 'var(--k-accent)',  rgb: '46,125,91'  },
-  cancelled: { color: 'var(--k-danger)',  rgb: '192,67,92'  },
+  pending:   { color: 'var(--k-warn)',    rgb: 'var(--k-warn-rgb)'    },
+  accepted:  { color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  on_pickup: { color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)' },
+  on_ride:   { color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)'  },
+  completed: { color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)'  },
+  cancelled: { color: 'var(--k-danger)',  rgb: 'var(--k-danger-rgb)' },
 }
 const STATUS_LABEL = {
   pending:   'Menunggu',

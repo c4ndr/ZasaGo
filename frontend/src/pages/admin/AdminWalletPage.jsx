@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
-import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
+import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const fmtRp  = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const fmtDt  = (s) => s ? new Date(s).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '-'
 
+// Warna hex literal (bukan var(--k-*)) di TYPE_LABEL/mode-toggle sengaja
+// dipertahankan -- dikonsumsi lewat alpha-blend dinamis `${color}18`/rgba(${rgb},x)
+// di atas var(--k-card) yang reaktif tema, butuh medium-brightness dual-mode-safe
+// (lihat pola yang sama di OrdersPage.jsx/WalletPage.jsx).
 const TYPE_LABEL = {
   topup:              { label: 'Top Up',          color: '#10B981', rgb: '16,185,129', sign: '+' },
   withdraw:           { label: 'Withdraw',         color: '#C0435C', rgb: '192,67,92',  sign: '-' },
@@ -32,11 +36,11 @@ const ROLE_LABEL = {
 // ── Chip warna role ──────────────────────────────────────────────────────────
 function RoleChip({ role }) {
   const colors = {
-    customer:    { color: 'var(--k-primary)',  rgb: '40,55,75'   },
+    customer:    { color: 'var(--k-primary)',  rgb: 'var(--k-primary-rgb)' },
     mitra_motor: { color: '#10B981',           rgb: '16,185,129' },
-    mitra_mobil: { color: 'var(--k-accent)',   rgb: '46,125,91'  },
-    seller:      { color: 'var(--k-primary2)', rgb: '29,41,57'   },
-    merchant:    { color: 'var(--k-primary)',  rgb: '40,55,75'   },
+    mitra_mobil: { color: 'var(--k-accent)',   rgb: 'var(--k-accent-rgb)'  },
+    seller:      { color: 'var(--k-primary2)', rgb: '26,38,56'   },
+    merchant:    { color: 'var(--k-primary)',  rgb: 'var(--k-primary-rgb)' },
   }
   const c = colors[role] || { color: '#6B7280', rgb: '107,114,128' }
   return (
@@ -112,7 +116,6 @@ function UserWalletModal({ user, onClose, onRefresh }) {
 
         {/* Saldo card */}
         <div style={{ margin: '16px 16px 0', borderRadius: 16, padding: '16px', position: 'relative', overflow: 'hidden', background: SVC.wallet.bg, boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative' }}>
             <p style={{ color: SVC.wallet.fg, opacity: 0.7, fontSize: 11, fontWeight: 600, marginBottom: 2 }}>💰 Total Saldo</p>
             <p style={{ color: SVC.wallet.fg, fontSize: 26, fontWeight: 900, margin: 0 }}>{fmtRp(balance)}</p>
@@ -297,7 +300,6 @@ export default function AdminWalletPage() {
 
         {/* Hero */}
         <div style={{ borderRadius: 16, padding: '18px', position: 'relative', overflow: 'hidden', background: SVC.wallet.bg, boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
-          <Gloss />
           <div style={{ position: 'relative' }}>
             <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>🏦 Manajemen Saldo</p>
             <p style={{ color: SVC.wallet.fg, fontSize: 16, fontWeight: 900, margin: 0 }}>Tambah & Kurangi Saldo User</p>

@@ -15,12 +15,15 @@ const CATEGORIES = {
   lainnya:    { label: 'Lainnya',      emoji: '🛠️' },
 }
 
+// pemula/terlatih sengaja pakai hue tetap (abu/hijau terang) di luar token --
+// tangga 5 level skill butuh warna yang beda-beda jelas dari primary/primary2/warn
+// yang dipakai level di atasnya, supaya progresnya terlihat.
 const SKILL_META = {
-  pemula:        { label: 'Pemula',        color: '#94A3B8',            rgb: '148,163,184', stars: '⭐' },
-  terlatih:      { label: 'Terlatih',      color: '#22C55E',            rgb: '34,197,94',   stars: '⭐⭐' },
-  berpengalaman: { label: 'Berpengalaman', color: 'var(--k-primary)',   rgb: '40,55,75',    stars: '⭐⭐⭐' },
-  profesional:   { label: 'Profesional',   color: 'var(--k-primary2)', rgb: '29,41,57',    stars: '⭐⭐⭐⭐' },
-  master:        { label: 'Master',        color: 'var(--k-warn)',      rgb: '184,134,11',  stars: '⭐⭐⭐⭐⭐' },
+  pemula:        { label: 'Pemula',        color: '#94A3B8',            rgb: '148,163,184',          stars: '⭐' },
+  terlatih:      { label: 'Terlatih',      color: '#22C55E',            rgb: '34,197,94',            stars: '⭐⭐' },
+  berpengalaman: { label: 'Berpengalaman', color: 'var(--k-primary)',   rgb: 'var(--k-primary-rgb)', stars: '⭐⭐⭐' },
+  profesional:   { label: 'Profesional',   color: 'var(--k-primary2)', rgb: '26,38,56',             stars: '⭐⭐⭐⭐' },
+  master:        { label: 'Master',        color: 'var(--k-warn)',      rgb: 'var(--k-warn-rgb)',    stars: '⭐⭐⭐⭐⭐' },
 }
 
 // ── Kartu review satu provider ────────────────────────────────────────────────

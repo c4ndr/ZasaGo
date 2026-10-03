@@ -20,7 +20,7 @@ const DEFAULT_FORM = {
 
 function StatusBadge({ voucher }) {
   const now = new Date()
-  if (!voucher.is_active) return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 100, background: 'rgba(160,160,188,0.15)', color: '#A0A0BC' }}>Nonaktif</span>
+  if (!voucher.is_active) return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 100, background: 'var(--k-card2)', color: 'var(--k-muted)' }}>Nonaktif</span>
   if (voucher.expires_at && new Date(voucher.expires_at) < now) return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 100, background: 'rgba(var(--k-danger-rgb),0.1)', color: 'var(--k-danger)' }}>Kedaluwarsa</span>
   if (voucher.max_uses && voucher.used_count >= voucher.max_uses) return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 100, background: 'rgba(var(--k-warn-rgb),0.1)', color: 'var(--k-warn)' }}>Habis</span>
   return <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 100, background: 'rgba(var(--k-accent-rgb),0.1)', color: 'var(--k-accent)' }}>Aktif</span>

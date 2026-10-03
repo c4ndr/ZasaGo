@@ -5,13 +5,16 @@ import api from '../../services/api'
 function fmtDate(d) { return d ? new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-' }
 function fmtRp(v)   { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
+// in_progress sengaja dipertahankan pink (#EC4899) -- status ke-6 di luar 5 warna
+// dasar palet, butuh hue yang beda dari primary/accent/warn/danger agar "sedang
+// dikerjakan" tetap terbedakan di tab/badge. rgb literal sudah persis sama dengan hex-nya.
 const STATUS_META = {
-  pending:     { label: 'Pending',          color: 'var(--k-warn)',    rgb: '184,134,11', bg: 'rgba(var(--k-warn-rgb),0.12)'  },
-  confirmed:   { label: 'Dikonfirmasi',     color: 'var(--k-primary)', rgb: '40,55,75',    bg: 'rgba(var(--k-primary-rgb),0.12)'  },
-  traveling:   { label: 'Menuju Lokasi',    color: 'var(--k-primary)', rgb: '40,55,75',    bg: 'rgba(var(--k-primary-rgb),0.12)'  },
-  in_progress: { label: 'Sedang Dikerjakan',color: '#EC4899',          rgb: '236,72,153',  bg: 'rgba(236,72,153,0.12)'  },
-  completed:   { label: 'Selesai',          color: 'var(--k-accent)',  rgb: '46,125,91',   bg: 'rgba(var(--k-accent-rgb),0.12)'   },
-  cancelled:   { label: 'Dibatalkan',       color: 'var(--k-danger)',  rgb: '192,67,92',   bg: 'rgba(var(--k-danger-rgb),0.12)' },
+  pending:     { label: 'Pending',          color: 'var(--k-warn)',    rgb: 'var(--k-warn-rgb)',    bg: 'rgba(var(--k-warn-rgb),0.12)'  },
+  confirmed:   { label: 'Dikonfirmasi',     color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)', bg: 'rgba(var(--k-primary-rgb),0.12)'  },
+  traveling:   { label: 'Menuju Lokasi',    color: 'var(--k-primary)', rgb: 'var(--k-primary-rgb)', bg: 'rgba(var(--k-primary-rgb),0.12)'  },
+  in_progress: { label: 'Sedang Dikerjakan',color: '#EC4899',          rgb: '236,72,153',           bg: 'rgba(236,72,153,0.12)'  },
+  completed:   { label: 'Selesai',          color: 'var(--k-accent)',  rgb: 'var(--k-accent-rgb)',  bg: 'rgba(var(--k-accent-rgb),0.12)'   },
+  cancelled:   { label: 'Dibatalkan',       color: 'var(--k-danger)',  rgb: 'var(--k-danger-rgb)',  bg: 'rgba(var(--k-danger-rgb),0.12)' },
 }
 
 const STATUS_TABS = [
@@ -29,7 +32,7 @@ function OrderDetail({ order, onCancel, onClose }) {
   const [showCancel,  setShowCancel]  = useState(false)
   const [reason,      setReason]      = useState('')
   const [cancelling,  setCancelling]  = useState(false)
-  const sm   = STATUS_META[order.status] ?? { label: order.status, color: '#94A3B8', bg: 'var(--k-input)' }
+  const sm   = STATUS_META[order.status] ?? { label: order.status, color: 'var(--k-muted)', bg: 'var(--k-input)' }
   const done = order.status === 'completed' || order.status === 'cancelled'
 
   async function handleCancel() {
@@ -166,7 +169,7 @@ export default function AdminServOrdersPage() {
   }
 
   function showToast(type, msg) { setToast({ type, msg }); setTimeout(() => setToast(null), 3000) }
-  const sm = s => STATUS_META[s] ?? { label: s, color: '#94A3B8', bg: 'var(--k-input)' }
+  const sm = s => STATUS_META[s] ?? { label: s, color: 'var(--k-muted)', bg: 'var(--k-input)' }
 
   return (
     <AdminLayout title="ZasaServis — Pesanan">
@@ -190,7 +193,7 @@ export default function AdminServOrdersPage() {
         {STATUS_TABS.map(t => {
           const meta = STATUS_META[t.key]
           const color = meta?.color ?? 'var(--k-accent)'
-          const rgb   = meta?.rgb   ?? '46,125,91'
+          const rgb   = meta?.rgb   ?? 'var(--k-accent-rgb)'
           const active = tab === t.key
           return (
             <button key={t.key} onClick={() => setTab(t.key)} style={{

@@ -23,7 +23,7 @@ const GRADIENT_PRESETS = [
 function PromoPreview({ form, imageUrl }) {
   return (
     <div style={{
-      background: form.gradient || '#1a1a2e',
+      background: form.gradient || 'var(--k-primary)',
       borderRadius: 16, padding: '22px 24px',
       display: 'flex', alignItems: 'center', gap: 18,
       minHeight: 110, overflow: 'hidden', position: 'relative',
@@ -202,7 +202,7 @@ export default function AdminPromosPage() {
               transition: 'opacity 0.2s',
             }}>
               {/* Preview strip */}
-              <div style={{ background: promo.gradient || '#1a1a2e', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ background: promo.gradient || 'var(--k-primary)', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
                 {promo.image_path ? (
                   <img src={`${STORAGE_URL}/${promo.image_path}`} alt="" style={{ width: 56, height: 56, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }} />
                 ) : (
@@ -214,8 +214,8 @@ export default function AdminPromosPage() {
                 </div>
                 <span style={{
                   fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 100,
-                  background: promo.is_active ? 'rgba(0,200,150,0.25)' : 'rgba(160,160,188,0.2)',
-                  color: promo.is_active ? '#00C896' : '#A0A0BC',
+                  background: promo.is_active ? 'rgba(var(--k-accent-rgb),0.25)' : 'rgba(255,255,255,0.2)',
+                  color: promo.is_active ? 'var(--k-accent)' : '#fff',
                 }}>
                   {promo.is_active ? 'Aktif' : 'Nonaktif'}
                 </span>
@@ -229,7 +229,7 @@ export default function AdminPromosPage() {
                 </span>
                 <button onClick={() => toggleActive(promo)} style={{
                   padding: '5px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                  background: promo.is_active ? 'rgba(160,160,188,0.15)' : 'rgba(0,200,150,0.12)',
+                  background: promo.is_active ? 'var(--k-card2)' : 'rgba(var(--k-accent-rgb),0.12)',
                   color: promo.is_active ? 'var(--k-muted)' : 'var(--k-accent)',
                   border: '1px solid var(--k-border)', cursor: 'pointer',
                 }}>
@@ -244,8 +244,8 @@ export default function AdminPromosPage() {
                 </button>
                 <button onClick={() => handleDelete(promo.id)} disabled={deleting === promo.id} style={{
                   padding: '5px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,
-                  background: 'rgba(245,101,101,0.08)', color: 'var(--k-danger)',
-                  border: '1px solid rgba(245,101,101,0.2)', cursor: 'pointer',
+                  background: 'rgba(var(--k-danger-rgb),0.08)', color: 'var(--k-danger)',
+                  border: '1px solid rgba(var(--k-danger-rgb),0.2)', cursor: 'pointer',
                   opacity: deleting === promo.id ? 0.5 : 1,
                 }}>
                   {deleting === promo.id ? '...' : 'Hapus'}
@@ -348,7 +348,7 @@ export default function AdminPromosPage() {
                     <button onClick={() => { setImageFile(null); setImagePreview(null) }} style={{
                       padding: '8px 12px', borderRadius: 10, fontSize: 12,
                       background: 'none', color: 'var(--k-danger)',
-                      border: '1px solid rgba(245,101,101,0.3)', cursor: 'pointer',
+                      border: '1px solid rgba(var(--k-danger-rgb),0.3)', cursor: 'pointer',
                     }}>
                       Hapus
                     </button>
