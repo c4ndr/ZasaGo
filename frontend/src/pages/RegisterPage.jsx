@@ -121,7 +121,7 @@ export default function RegisterPage() {
         {/* Logo */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px 32px', minHeight: '28vh' }}>
           <div style={{ width: 76, height: 76, background: '#fff', borderRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18, boxShadow: '0 14px 44px rgba(0,0,0,0.25), 0 0 0 12px rgba(255,255,255,0.08)' }}>
-            <span style={{ fontSize: 34, fontWeight: 900, color: 'var(--k-primary)' }}>Z</span>
+            <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 50, height: 50, objectFit: 'contain' }} />
           </div>
           <h1 style={{ fontSize: 30, fontWeight: 900, color: '#fff', letterSpacing: -0.5, marginBottom: 6 }}>Buat Akun ZasaQu</h1>
           <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14 }}>Saya bergabung sebagai...</p>

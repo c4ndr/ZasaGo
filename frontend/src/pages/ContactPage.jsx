@@ -1,9 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 
 const LOGO = () => (
-  <div style={{ width: 48, height: 48, borderRadius: 16, background: 'var(--k-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 20px rgba(var(--k-accent-rgb),0.3)', flexShrink: 0 }}>
-    <span style={{ fontSize: 24, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-  </div>
+  <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 48, height: 48, objectFit: 'contain', flexShrink: 0 }} />
 )
 
 const WA_NUMBER = '+62 852-8038-1600'

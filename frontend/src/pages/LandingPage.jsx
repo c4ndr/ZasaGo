@@ -32,9 +32,7 @@ export default function LandingPage() {
       {/* ── NAVBAR ─────────────────────────────────── */}
       <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 11, background: 'linear-gradient(135deg,var(--k-accent),var(--k-accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(var(--k-accent-rgb),0.35)' }}>
-            <span style={{ fontSize: 18, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-          </div>
+          <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 36, height: 36, objectFit: 'contain' }} />
           <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--k-text)', letterSpacing: '-0.3px' }}>ZasaQu</span>
         </div>
 
@@ -66,9 +64,7 @@ export default function LandingPage() {
 
         <div style={{ position: 'relative' }}>
           {/* Logo */}
-          <div style={{ width: 96, height: 96, borderRadius: 30, background: 'linear-gradient(135deg,var(--k-accent),var(--k-accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: '0 20px 60px rgba(var(--k-accent-rgb),0.4), 0 0 0 18px rgba(var(--k-accent-rgb),0.07)' }}>
-            <span style={{ fontSize: 48, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-          </div>
+          <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 96, height: 96, objectFit: 'contain', display: 'block', margin: '0 auto 24px' }} />
 
           {/* Badge */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20, background: 'rgba(var(--k-accent-rgb),0.1)', border: '1px solid rgba(var(--k-accent-rgb),0.25)', marginBottom: 18 }}>
@@ -237,9 +233,7 @@ export default function LandingPage() {
       <footer style={{ padding: '32px 20px 40px', borderTop: '1px solid var(--k-border)' }}>
         {/* Brand */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 11, background: 'linear-gradient(135deg,var(--k-accent),var(--k-accent2))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ fontSize: 18, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-          </div>
+          <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 36, height: 36, objectFit: 'contain' }} />
           <div>
             <p style={{ fontSize: 15, fontWeight: 900, color: 'var(--k-text)', margin: 0 }}>ZasaQu</p>
             <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0 }}>Platform Layanan Lokal Terpercaya</p>

@@ -298,13 +298,7 @@ function Sidebar({ onNavClick, counts }) {
         height: 56, padding: '0 16px', flexShrink: 0,
         borderBottom: '1px solid var(--k-border)',
       }}>
-        <div style={{
-          width: 30, height: 30, borderRadius: 8, flexShrink: 0,
-          background: 'linear-gradient(135deg,var(--k-primary),var(--k-primary2))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontWeight: 900, fontSize: 17, color: '#fff',
-          boxShadow: '0 2px 8px rgba(var(--k-primary-rgb),0.35)',
-        }}>Z</div>
+        <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
         <div>
           <p style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-text)', lineHeight: 1.25 }}>{app_name || 'ZasaQu'}</p>
           <p style={{ fontSize: 9, color: 'var(--k-muted)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Admin Panel</p>

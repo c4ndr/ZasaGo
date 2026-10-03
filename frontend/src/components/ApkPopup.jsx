@@ -80,14 +80,7 @@ export default function ApkPopup() {
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <div style={{
-                width: 56, height: 56, borderRadius: 18, flexShrink: 0,
-                background: 'linear-gradient(135deg, var(--k-accent), var(--k-accent2))',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 6px 20px rgba(var(--k-accent-rgb),0.35)',
-              }}>
-                <span style={{ fontSize: 26, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-              </div>
+              <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 56, height: 56, objectFit: 'contain', flexShrink: 0 }} />
               <div>
                 <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--k-text)', margin: 0, lineHeight: 1.3 }}>
                   ZasaQu untuk Android

@@ -29,9 +29,7 @@ export default function AboutPage() {
         <button onClick={() => navigate(-1)} style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.08)', border: 'none', color: '#fff', fontSize: 18, cursor: 'pointer', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>←</button>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, position: 'relative' }}>
           {/* Logo */}
-          <div style={{ width: 80, height: 80, borderRadius: 24, background: 'var(--k-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 40px rgba(var(--k-accent-rgb),0.4)' }}>
-            <span style={{ fontSize: 40, fontWeight: 900, color: '#0C0C16' }}>Z</span>
-          </div>
+          <img src="/logo-zasaqu.png" alt="ZasaQu" style={{ width: 80, height: 80, objectFit: 'contain' }} />
           <div style={{ textAlign: 'center' }}>
             <p style={{ color: '#fff', fontSize: 28, fontWeight: 900, margin: 0, letterSpacing: '-0.5px' }}>ZasaQu</p>
             <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, margin: '4px 0 0' }}>Platform Layanan Lokal Terpercaya</p>
