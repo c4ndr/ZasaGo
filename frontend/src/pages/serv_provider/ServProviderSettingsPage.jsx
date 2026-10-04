@@ -389,13 +389,13 @@ export default function ServProviderSettingsPage() {
       {/* Bottom nav */}
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100, background: 'var(--k-card)', borderTop: '1px solid var(--k-border)', display: 'flex', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         {[
-          { icon: '📋', label: 'Dashboard', path: '/serv/provider' },
-          { icon: '🔧', label: 'Layanan',   path: '/serv/provider/services' },
-          { icon: '👤', label: 'Akun',      path: null },
+          { illustration: '/illustrations/zasaserv.svg',    label: 'Dashboard', path: '/serv/provider' },
+          { illustration: '/illustrations/nav_layanan.svg', label: 'Layanan',   path: '/serv/provider/services' },
+          { illustration: '/illustrations/nav_akun.svg',    label: 'Akun',      path: null },
         ].map(item => (
           <button key={item.label} onClick={() => item.path && navigate(item.path)}
             style={{ flex: 1, padding: '10px 4px 8px', border: 'none', cursor: 'pointer', background: 'transparent', color: !item.path ? 'var(--k-accent)' : 'var(--k-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-            <span style={{ fontSize: 20 }}>{item.icon}</span>
+            <img src={item.illustration} alt="" style={{ width: 22, height: 22, filter: !item.path ? 'none' : 'grayscale(1) opacity(0.5)' }} />
             <span style={{ fontSize: 10, fontWeight: !item.path ? 700 : 400 }}>{item.label}</span>
           </button>
         ))}

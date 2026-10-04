@@ -3,26 +3,32 @@
 export const CATEGORY_CONFIG = {
   laundry: {
     flow: 'item_based', addressLabel: 'Alamat Pickup', pickupOption: true, schedulable: false, icon: '👕',
+    illustration: '/illustrations/categories/home_laundry.svg',
     skills: ['Cuci Kiloan', 'Cuci Setrika', 'Dry Cleaning', 'Cuci Sepatu', 'Cuci Tas', 'Cuci Karpet', 'Express 3 Jam'],
   },
   pijat: {
     flow: 'on_site', addressLabel: 'Alamat Kunjungan', pickupOption: false, schedulable: true, icon: '💆', scheduleLabel: 'Waktu Kunjungan',
+    illustration: '/illustrations/categories/home_pijat.svg',
     skills: ['Pijat Tradisional', 'Refleksi Kaki', 'Terapi Bekam', 'Pijat Bayi', 'Pijat Sport', 'Shiatsu', 'Pijat Prenatal', 'Urut Patah Tulang'],
   },
   cleaning: {
     flow: 'on_site', addressLabel: 'Alamat Layanan', pickupOption: false, schedulable: true, icon: '🧹', scheduleLabel: 'Waktu Kunjungan',
+    illustration: '/illustrations/categories/home_cleaning.svg',
     skills: ['Bersih Rumah', 'Deep Cleaning', 'Cuci Sofa', 'Cuci Karpet', 'Bersih Kamar Mandi', 'Bersih Dapur', 'Pasca Renovasi', 'Bersih Kantor'],
   },
   tukang: {
     flow: 'on_site', addressLabel: 'Alamat Layanan', pickupOption: false, schedulable: true, icon: '🔧', scheduleLabel: 'Waktu Kunjungan',
+    illustration: '/illustrations/categories/home_tukang.svg',
     skills: ['Instalasi Listrik', 'Plumbing / Pipa', 'Cat Tembok', 'Pasang Keramik', 'Las Besi', 'AC Service', 'Atap & Bocor', 'Bongkar Pasang Furnitur'],
   },
   cukur: {
     flow: 'on_site', addressLabel: 'Alamat Kunjungan', pickupOption: false, schedulable: true, icon: '💈', scheduleLabel: 'Waktu Kunjungan',
+    illustration: '/illustrations/categories/home_cukur.svg',
     skills: ['Potong Rambut', 'Cukur Jenggot', 'Trim & Styling', 'Cuci Rambut', 'Creambath', 'Pewarnaan Rambut', 'Perawatan Kumis', 'Cukur Kepala'],
   },
   lainnya: {
     flow: 'on_site', addressLabel: 'Alamat Layanan', pickupOption: false, schedulable: true, icon: '⚡', scheduleLabel: 'Waktu Kunjungan',
+    illustration: '/illustrations/categories/home_lainnya.svg',
     skills: [],
   },
 }

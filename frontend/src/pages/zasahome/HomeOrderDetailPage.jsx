@@ -102,8 +102,8 @@ export default function HomeOrderDetailPage() {
               {order.cancel_reason && <p style={{ fontSize: 12, color: 'var(--k-danger)', marginTop: 4 }}>Alasan: {order.cancel_reason}</p>}
             </div>
             {cfg.flow === 'on_site' ? (
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20, flexShrink: 0, background: `rgba(${SVC.zasahome.rgb},0.12)`, color: SVC.zasahome.fg }}>
-                {cfg.icon} On-Site
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20, flexShrink: 0, background: `rgba(${SVC.zasahome.rgb},0.12)`, color: SVC.zasahome.fg }}>
+                <img src={cfg.illustration} alt="" style={{ width: 14, height: 14 }} /> On-Site
               </span>
             ) : (
               <span style={{

@@ -338,8 +338,8 @@ export default function HomeProviderSettingsPage() {
             })
             return (
               <div style={{ padding: '14px 16px', borderRadius: 14, background: 'var(--k-input)', border: '1px solid var(--k-border)' }}>
-                <p style={{ fontWeight: 700, fontSize: 14, color: 'var(--k-text)', marginBottom: 4 }}>
-                  {cfg.icon} Keahlian / Spesialisasi
+                <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 14, color: 'var(--k-text)', marginBottom: 4 }}>
+                  <img src={cfg.illustration} alt="" style={{ width: 18, height: 18 }} /> Keahlian / Spesialisasi
                 </p>
                 <p style={{ fontSize: 12, color: 'var(--k-muted)', marginBottom: 12 }}>
                   Pilih yang sesuai dengan layanan Anda

@@ -119,8 +119,8 @@ function OrderCard({ order, onUpdateStatus }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <p style={{ fontWeight: 700, fontSize: 14, color: 'var(--k-text)' }}>{order.customer?.name}</p>
                 {isOnSite ? (
-                  <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, flexShrink: 0, background: `rgba(${SVC.zasahome.rgb},0.14)`, color: SVC.zasahome.fg }}>
-                    {cfg.icon} On-Site
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, flexShrink: 0, background: `rgba(${SVC.zasahome.rgb},0.14)`, color: SVC.zasahome.fg }}>
+                    <img src={cfg.illustration} alt="" style={{ width: 12, height: 12 }} /> On-Site
                   </span>
                 ) : (
                   <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, flexShrink: 0,
@@ -296,10 +296,10 @@ export default function HomeProviderDashboardPage() {
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <div style={{
               width: 48, height: 48, borderRadius: 16, background: 'var(--k-surface)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               boxShadow: `0 3px 8px rgba(${SVC.zasahome.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.zasahome.rgb},0.4)`,
             }}>
-              {cfg.icon}
+              <img src={cfg.illustration} alt="" style={{ width: 30, height: 30 }} />
             </div>
             <div>
               <p style={{ fontWeight: 800, fontSize: 16, color: SVC.zasahome.fg, lineHeight: 1.2 }}>{provider?.name ?? '...'}</p>
@@ -421,9 +421,9 @@ export default function HomeProviderDashboardPage() {
         display: 'flex', paddingBottom: 'env(safe-area-inset-bottom, 0px)',
       }}>
         {[
-          { icon: '📋', label: 'Dashboard', action: null          },
-          { icon: '🧺', label: 'Layanan',   action: '/home/provider/services'  },
-          { icon: '👤', label: 'Akun',      action: '/home/provider/settings'  },
+          { illustration: '/illustrations/zasahome.svg',        label: 'Dashboard', action: null          },
+          { illustration: '/illustrations/nav_layanan.svg',     label: 'Layanan',   action: '/home/provider/services'  },
+          { illustration: '/illustrations/nav_akun.svg',        label: 'Akun',      action: '/home/provider/settings'  },
         ].map(item => (
           <button key={item.label} onClick={() => item.action && navigate(item.action)}
             style={{
@@ -431,7 +431,7 @@ export default function HomeProviderDashboardPage() {
               color: !item.action ? SVC.zasahome.fg : 'var(--k-sub)',
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
             }}>
-            <span style={{ fontSize: 20 }}>{item.icon}</span>
+            <img src={item.illustration} alt="" style={{ width: 22, height: 22, filter: !item.action ? 'none' : 'grayscale(1) opacity(0.5)' }} />
             <span style={{ fontSize: 10, fontWeight: !item.action ? 700 : 400 }}>{item.label}</span>
           </button>
         ))}
