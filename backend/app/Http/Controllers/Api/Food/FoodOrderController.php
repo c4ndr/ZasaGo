@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Food;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
+use App\Models\FoodMenuItem;
 use App\Models\FoodMerchant;
 use App\Models\FoodOrder;
 use App\Services\FoodOrderService;
@@ -14,6 +15,26 @@ use Illuminate\Support\Facades\Redis;
 class FoodOrderController extends Controller
 {
     public function __construct(private FoodOrderService $foodOrderService) {}
+
+    // ── Browse menu lintas-merchant (ZasaFood tampilkan produk langsung,
+    // bukan daftar warung -- sama seperti Mart\CustomerController::products()) ──
+
+    public function indexItems(Request $request): JsonResponse
+    {
+        $items = FoodMenuItem::with(['merchant:id,name,slug,logo_path,is_open,average_rating,category'])
+            ->where('is_available', true)
+            ->whereHas('merchant', function ($q) use ($request) {
+                $q->where('status', 'active')
+                    ->when($request->category, fn($q2) => $q2->where('category', $request->category));
+            })
+            ->when($request->search, fn($q) => $q->where('name', 'like', "%{$request->search}%"))
+            ->when($request->sort === 'price_asc',  fn($q) => $q->orderBy('price'))
+            ->when($request->sort === 'price_desc', fn($q) => $q->orderByDesc('price'))
+            ->when(!$request->sort,                 fn($q) => $q->orderByDesc('id'))
+            ->paginate(20);
+
+        return response()->json($items);
+    }
 
     // ── Browse merchant (publik, tapi butuh login) ────────────────────────────
 

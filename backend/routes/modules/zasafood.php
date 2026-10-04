@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 // ── Publik (pelanggan & semua role login) ─────────────────────────────────
 Route::prefix('food')->group(function () {
+    Route::get('items',                        [FoodOrderController::class, 'indexItems']);
     Route::get('merchants',                    [FoodOrderController::class, 'indexMerchants']);
     Route::get('merchants/{id}',               [FoodOrderController::class, 'showMerchant']);
     Route::get('delivery-estimate',            [FoodOrderController::class, 'estimateDelivery']);
