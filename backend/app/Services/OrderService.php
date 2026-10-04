@@ -35,7 +35,7 @@ class OrderService
         $shippingFeeInt = (int) $data['shipping_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
+                $this->promoService->validate($customer, $data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
         } else {
             $auto = $this->promoService->findAutoApply($customer, 'zasago', $shippingFeeInt, $shippingFeeInt);
             if ($auto) {
@@ -148,7 +148,7 @@ class OrderService
         $shippingFeeInt = (int) $data['shipping_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
+                $this->promoService->validate($customer, $data['promo_code'], 'zasago', $shippingFeeInt, $shippingFeeInt);
         } else {
             $auto = $this->promoService->findAutoApply($customer, 'zasago', $shippingFeeInt, $shippingFeeInt);
             if ($auto) {

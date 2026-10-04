@@ -5,17 +5,22 @@ import api from '../../services/api'
 const fmt = (n) => new Intl.NumberFormat('id-ID').format(n ?? 0)
 
 const MODULES = [
-  { key: 'zasago',    label: 'ZasaGo' },
-  { key: 'zasafood',  label: 'ZasaFood' },
-  { key: 'zasamart',  label: 'ZasaMart' },
-  { key: 'zasaride',  label: 'ZasaRide' },
-  { key: 'zasaserv',  label: 'ZasaServis' },
+  { key: 'zasamart',     label: 'ZasaShop' },
+  { key: 'zasaride',     label: 'ZasaRide' },
+  { key: 'zasafood',     label: 'ZasaFood' },
+  { key: 'zasago',       label: 'Kirim Barang / Jastip Kurir' },
+  { key: 'jastip',       label: 'Jastip (titip beli)' },
+  { key: 'kirim_barang', label: 'Kirim Barang' },
+  { key: 'zasahome',     label: 'ZasaHome' },
+  { key: 'zasaserv',     label: 'ZasaServis' },
 ]
 
 const DEFAULT_FORM = {
-  code: '', title: '', discount_type: 'flat', discount_value: '',
-  max_discount: '', min_order_amount: '', max_uses: '',
+  code: '', title: '', discount_type: 'fixed', discount_value: '',
+  max_discount: '', min_order_amount: '', max_uses: '', max_uses_per_user: '',
   expires_at: '', applicable_modules: [], is_active: true,
+  // Mode pemakaian -- auto_apply=true: sistem pasang otomatis tanpa kode (lihat PromoService::findAutoApply()).
+  auto_apply: false, audience: 'all', new_user_window_days: 30,
 }
 
 function StatusBadge({ voucher }) {
@@ -51,34 +56,42 @@ export default function AdminVouchersPage() {
     setForm({
       code:                v.code ?? '',
       title:               v.title ?? '',
-      discount_type:       v.discount_type ?? 'flat',
+      discount_type:       v.discount_type ?? 'fixed',
       discount_value:      v.discount_value ?? '',
       max_discount:        v.max_discount ?? '',
       min_order_amount:    v.min_order_amount ?? '',
       max_uses:            v.max_uses ?? '',
+      max_uses_per_user:   v.max_uses_per_user ?? '',
       expires_at:          v.expires_at ? v.expires_at.slice(0, 16) : '',
       applicable_modules:  v.applicable_modules ?? [],
       is_active:           v.is_active ?? true,
+      auto_apply:          v.auto_apply ?? false,
+      audience:            v.audience ?? 'all',
+      new_user_window_days: v.new_user_window_days ?? 30,
     })
     setErr(''); setShowForm(true)
   }
 
   const handleSave = async () => {
-    if (!form.code.trim())            { setErr('Kode wajib diisi.'); return }
+    if (!form.auto_apply && !form.code.trim()) { setErr('Kode wajib diisi (atau aktifkan mode Otomatis).'); return }
     if (!form.title.trim())           { setErr('Nama wajib diisi.'); return }
-    if (!form.discount_value)         { setErr('Nilai diskon wajib diisi.'); return }
+    if (form.discount_type !== 'free_shipping' && !form.discount_value) { setErr('Nilai diskon wajib diisi.'); return }
     setSaving(true); setErr('')
     try {
       const payload = {
         ...form,
-        code:             form.code.toUpperCase().trim(),
-        discount_value:   Number(form.discount_value),
+        code:             form.auto_apply ? null : form.code.toUpperCase().trim(),
+        discount_value:   form.discount_value ? Number(form.discount_value) : 0,
         max_discount:     form.max_discount ? Number(form.max_discount) : null,
         min_order_amount: form.min_order_amount ? Number(form.min_order_amount) : null,
         max_uses:         form.max_uses ? Number(form.max_uses) : null,
+        max_uses_per_user: form.max_uses_per_user ? Number(form.max_uses_per_user) : null,
         expires_at:       form.expires_at || null,
         applicable_modules: form.applicable_modules.length ? form.applicable_modules : null,
         is_active:        form.is_active ? 1 : 0,
+        auto_apply:       form.auto_apply ? 1 : 0,
+        audience:         form.auto_apply ? form.audience : null,
+        new_user_window_days: (form.auto_apply && form.audience === 'new_user') ? Number(form.new_user_window_days) : null,
       }
       if (editing) {
         await api.patch(`/admin/vouchers/${editing.id}`, payload)
@@ -139,20 +152,30 @@ export default function AdminVouchersPage() {
           {vouchers.map(v => (
             <div key={v.id} style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 14, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
 
-              {/* Kode + Nama */}
+              {/* Kode/Mode + Nama */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-accent)', fontFamily: 'monospace', letterSpacing: '0.05em' }}>{v.code}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                  {v.auto_apply ? (
+                    <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--k-accent)' }}>⚡ Otomatis (tanpa kode)</span>
+                  ) : (
+                    <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-accent)', fontFamily: 'monospace', letterSpacing: '0.05em' }}>{v.code}</span>
+                  )}
                   <StatusBadge voucher={v} />
+                  {v.audience === 'new_user' && (
+                    <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 100, background: 'var(--k-card2)', color: 'var(--k-muted)' }}>
+                      Pengguna baru ({v.new_user_window_days ?? 30}h)
+                    </span>
+                  )}
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--k-text)', marginBottom: 4 }}>{v.title}</p>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>
-                    {v.discount_type === 'percent' ? `${v.discount_value}%` : `Rp ${fmt(v.discount_value)}`}
+                    {v.discount_type === 'percent' ? `${v.discount_value}%` : v.discount_type === 'free_shipping' ? 'Gratis Ongkir' : `Rp ${fmt(v.discount_value)}`}
                     {v.max_discount ? ` (maks Rp ${fmt(v.max_discount)})` : ''}
                   </span>
                   {v.min_order_amount > 0 && <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>Min Rp {fmt(v.min_order_amount)}</span>}
                   <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>Dipakai: {v.used_count ?? 0}{v.max_uses ? `/${v.max_uses}` : ''}</span>
+                  {v.max_uses_per_user && <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>Maks {v.max_uses_per_user}x/pengguna</span>}
                   {v.expires_at && <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>Exp: {new Date(v.expires_at).toLocaleDateString('id-ID')}</span>}
                   {v.applicable_modules?.length > 0 && (
                     <span style={{ fontSize: 11, color: 'var(--k-muted)' }}>{v.applicable_modules.join(', ')}</span>
@@ -185,38 +208,82 @@ export default function AdminVouchersPage() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-              {/* Kode + Nama */}
-              <div style={{ display: 'flex', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <label style={lbl}>Kode Voucher *</label>
-                  <input style={{ ...inp, fontFamily: 'monospace', textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                    value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
-                    placeholder="PROMO10" />
+              {/* Mode pemakaian */}
+              <div>
+                <label style={lbl}>Cara Pemakaian</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" onClick={() => setForm(f => ({ ...f, auto_apply: false }))} style={{
+                    flex: 1, padding: '10px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    border: `1.5px solid ${!form.auto_apply ? 'var(--k-accent)' : 'var(--k-border)'}`,
+                    background: !form.auto_apply ? 'rgba(var(--k-accent-rgb),0.08)' : 'var(--k-card2)',
+                    color: !form.auto_apply ? 'var(--k-accent)' : 'var(--k-muted)',
+                  }}>
+                    Kode Manual
+                  </button>
+                  <button type="button" onClick={() => setForm(f => ({ ...f, auto_apply: true }))} style={{
+                    flex: 1, padding: '10px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    border: `1.5px solid ${form.auto_apply ? 'var(--k-accent)' : 'var(--k-border)'}`,
+                    background: form.auto_apply ? 'rgba(var(--k-accent-rgb),0.08)' : 'var(--k-card2)',
+                    color: form.auto_apply ? 'var(--k-accent)' : 'var(--k-muted)',
+                  }}>
+                    ⚡ Otomatis (tanpa kode)
+                  </button>
                 </div>
+              </div>
+
+              {/* Kode ATAU Target pengguna, + Nama */}
+              <div style={{ display: 'flex', gap: 12 }}>
+                {form.auto_apply ? (
+                  <div style={{ flex: 1 }}>
+                    <label style={lbl}>Target</label>
+                    <select style={{ ...inp, cursor: 'pointer' }} value={form.audience} onChange={e => setForm(f => ({ ...f, audience: e.target.value }))}>
+                      <option value="all">Semua Pengguna</option>
+                      <option value="new_user">Pengguna Baru</option>
+                    </select>
+                  </div>
+                ) : (
+                  <div style={{ flex: 1 }}>
+                    <label style={lbl}>Kode Voucher *</label>
+                    <input style={{ ...inp, fontFamily: 'monospace', textTransform: 'uppercase', letterSpacing: '0.05em' }}
+                      value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
+                      placeholder="PROMO10" />
+                  </div>
+                )}
                 <div style={{ flex: 2 }}>
                   <label style={lbl}>Nama / Deskripsi *</label>
                   <input style={inp} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Diskon Ongkir 10%" />
                 </div>
               </div>
 
+              {form.auto_apply && form.audience === 'new_user' && (
+                <div>
+                  <label style={lbl}>Berlaku bagi pengguna yang daftar dalam (hari)</label>
+                  <input style={{ ...inp, maxWidth: 160 }} type="number" min="1" max="365" value={form.new_user_window_days}
+                    onChange={e => setForm(f => ({ ...f, new_user_window_days: e.target.value }))} placeholder="30" />
+                </div>
+              )}
+
               {/* Tipe + Nilai */}
               <div style={{ display: 'flex', gap: 12 }}>
                 <div style={{ flex: 1 }}>
                   <label style={lbl}>Tipe Diskon *</label>
                   <select style={{ ...inp, cursor: 'pointer' }} value={form.discount_type} onChange={e => setForm(f => ({ ...f, discount_type: e.target.value }))}>
-                    <option value="flat">Nominal (Rp)</option>
+                    <option value="fixed">Nominal (Rp)</option>
                     <option value="percent">Persentase (%)</option>
+                    <option value="free_shipping">Gratis Ongkir</option>
                   </select>
                 </div>
-                <div style={{ flex: 1 }}>
-                  <label style={lbl}>{form.discount_type === 'percent' ? 'Persen (%)' : 'Nominal (Rp)'} *</label>
-                  <input style={inp} type="number" min="1" value={form.discount_value}
-                    onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
-                    placeholder={form.discount_type === 'percent' ? '10' : '5000'} />
-                </div>
-                {form.discount_type === 'percent' && (
+                {form.discount_type !== 'free_shipping' && (
                   <div style={{ flex: 1 }}>
-                    <label style={lbl}>Maks Diskon (Rp)</label>
+                    <label style={lbl}>{form.discount_type === 'percent' ? 'Persen (%)' : 'Nominal (Rp)'} *</label>
+                    <input style={inp} type="number" min="1" value={form.discount_value}
+                      onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
+                      placeholder={form.discount_type === 'percent' ? '10' : '5000'} />
+                  </div>
+                )}
+                {(form.discount_type === 'percent' || form.discount_type === 'free_shipping') && (
+                  <div style={{ flex: 1 }}>
+                    <label style={lbl}>{form.discount_type === 'free_shipping' ? 'Maks. Gratis Ongkir (Rp)' : 'Maks Diskon (Rp)'}</label>
                     <input style={inp} type="number" min="0" value={form.max_discount}
                       onChange={e => setForm(f => ({ ...f, max_discount: e.target.value }))} placeholder="50000" />
                   </div>
@@ -231,9 +298,14 @@ export default function AdminVouchersPage() {
                     onChange={e => setForm(f => ({ ...f, min_order_amount: e.target.value }))} placeholder="20000" />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={lbl}>Maks. Pemakaian</label>
+                  <label style={lbl}>Maks. Pemakaian (total)</label>
                   <input style={inp} type="number" min="1" value={form.max_uses}
                     onChange={e => setForm(f => ({ ...f, max_uses: e.target.value }))} placeholder="100 (kosong = unlimited)" />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={lbl}>Maks. Pemakaian / Pengguna</label>
+                  <input style={inp} type="number" min="1" value={form.max_uses_per_user}
+                    onChange={e => setForm(f => ({ ...f, max_uses_per_user: e.target.value }))} placeholder="kosong = unlimited" />
                 </div>
               </div>
 

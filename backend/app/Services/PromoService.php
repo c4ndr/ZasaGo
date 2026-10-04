@@ -18,7 +18,7 @@ class PromoService
      * Validasi ini dilakukan di luar transaksi order (untuk early-return yang cepat).
      * Increment used_count yang sesungguhnya harus dilakukan via use() di dalam transaksi order.
      */
-    public function validate(string $code, string $module, int $subtotal, int $shippingFee = 0): array
+    public function validate(User $user, string $code, string $module, int $subtotal, int $shippingFee = 0): array
     {
         $promo = Promo::where('code', strtoupper($code))
             ->where('is_active', true)
@@ -27,14 +27,25 @@ class PromoService
         if (!$promo || !$promo->isVoucher()) {
             throw new \Exception('Kode promo tidak ditemukan.');
         }
-        if ($promo->expires_at && $promo->expires_at->isPast()) {
+        if ($promo->isExpired()) {
             throw new \Exception('Kode promo sudah kedaluwarsa.');
         }
-        if ($promo->max_uses !== null && $promo->used_count >= $promo->max_uses) {
+        if ($promo->isGlobalQuotaExceeded()) {
             throw new \Exception('Kode promo sudah habis digunakan.');
         }
         if (!$promo->isValidForModule($module)) {
             throw new \Exception('Kode promo tidak berlaku untuk layanan ini.');
+        }
+        if (!$promo->isEligibleAudience($user)) {
+            throw new \Exception('Kode promo ini khusus untuk pengguna baru.');
+        }
+        if ($promo->max_uses_per_user !== null) {
+            $usedByUser = PromoRedemption::where('promo_id', $promo->id)
+                ->where('user_id', $user->id)
+                ->count();
+            if ($usedByUser >= $promo->max_uses_per_user) {
+                throw new \Exception('Anda sudah mencapai batas pemakaian kode promo ini.');
+            }
         }
 
         $discount = $promo->calculateDiscount($subtotal, $shippingFee);

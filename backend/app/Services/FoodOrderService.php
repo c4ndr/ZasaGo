@@ -36,7 +36,7 @@ class FoodOrderService
         $deliveryFeeInt = (int) $data['delivery_fee'];
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                $this->promoService->validate($data['promo_code'], 'zasafood', $deliveryFeeInt, $deliveryFeeInt);
+                $this->promoService->validate($customer, $data['promo_code'], 'zasafood', $deliveryFeeInt, $deliveryFeeInt);
         } else {
             $auto = $this->promoService->findAutoApply($customer, 'zasafood', $deliveryFeeInt, $deliveryFeeInt);
             if ($auto) {

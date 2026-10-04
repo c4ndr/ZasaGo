@@ -172,7 +172,7 @@ class CustomerController extends Controller
         $subtotalEst    = (int) ($cartItems->sum(fn($i) => $i->product->price * $i->quantity) + $data['shipping_fee']);
         if (!empty($data['promo_code'])) {
             ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                app(PromoService::class)->validate($data['promo_code'], 'zasamart', $subtotalEst, (int) $data['shipping_fee']);
+                app(PromoService::class)->validate($user, $data['promo_code'], 'zasamart', $subtotalEst, (int) $data['shipping_fee']);
         } else {
             $auto = app(PromoService::class)->findAutoApply($user, 'zasamart', $subtotalEst, (int) $data['shipping_fee']);
             if ($auto) {

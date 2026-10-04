@@ -131,7 +131,7 @@ class CustomerController extends Controller
         if (!empty($data['promo_code'])) {
             try {
                 ['promo' => $validatedPromo, 'discount' => $promoDiscount] =
-                    $this->promoService->validate($data['promo_code'], 'zasahome', $grandTotal, $pickupFee);
+                    $this->promoService->validate($user, $data['promo_code'], 'zasahome', $grandTotal, $pickupFee);
             } catch (\Exception $e) {
                 return response()->json(['message' => $e->getMessage()], 422);
             }
