@@ -39,6 +39,39 @@ const CATEGORY_ILLUSTRATIONS = {
 // (mis. Sembako -- pembeli biasanya mau pilih toko langganan dulu).
 const CATEGORIES_SHOW_SELLERS_FIRST = ['sembako']
 
+// Kategori yang ditonjolkan (ring glow + badge "Baru") di chip/grid kategori --
+// dipisah dari CATEGORIES_SHOW_SELLERS_FIRST karena beda konsen (tampilan vs
+// alur data), walau kebetulan saat ini sama-sama cuma 'sembako'.
+const CATEGORIES_HIGHLIGHTED = ['sembako']
+
+function CategoryIcon({ slug, illustration, fallbackIcon, size, active }) {
+  const highlighted = CATEGORIES_HIGHLIGHTED.includes(slug)
+  const img = illustration
+    ? <img src={illustration} alt="" style={{ width: size, height: size, opacity: active ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+    : <span style={{ fontSize: size * 0.75, opacity: active ? 1 : 0.7 }}>{fallbackIcon}</span>
+
+  if (!highlighted) return img
+
+  const ringSize = size + 10
+  return (
+    <div style={{ position: 'relative' }}>
+      <div style={{
+        width: ringSize, height: ringSize, borderRadius: '50%',
+        background: 'rgba(224,163,90,0.16)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        animation: 'sembakoGlow 2.2s ease-in-out infinite',
+      }}>
+        {img}
+      </div>
+      <span style={{
+        position: 'absolute', top: -4, right: -8,
+        background: 'var(--k-danger)', color: '#fff', fontSize: 7, fontWeight: 800,
+        padding: '1.5px 4px', borderRadius: 6, lineHeight: 1.4, whiteSpace: 'nowrap',
+      }}>Baru</span>
+    </div>
+  )
+}
+
 function ProductCard({ product, onClick }) {
   const img = product.images?.[0]
   const disc = product.compare_price > product.price
@@ -251,9 +284,7 @@ export default function ZasaShopPage() {
               flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
               background: 'none', border: 'none', padding: '4px 2px', cursor: 'pointer', width: 52,
             }}>
-              {CATEGORY_ILLUSTRATIONS[c.slug]
-                ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 32, height: 32, opacity: activecat === c.slug ? 1 : 0.7, transition: 'opacity 0.2s' }} />
-                : <span style={{ fontSize: 24, opacity: activecat === c.slug ? 1 : 0.7 }}>{c.icon}</span>}
+              <CategoryIcon slug={c.slug} illustration={CATEGORY_ILLUSTRATIONS[c.slug]} fallbackIcon={c.icon} size={32} active={activecat === c.slug} />
               <span style={{ fontSize: 10, fontWeight: activecat === c.slug ? 800 : 600, color: activecat === c.slug ? SVC.zasashop.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
             </button>
           ))}
@@ -318,9 +349,7 @@ export default function ZasaShopPage() {
                   background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
                 }}>
-                  {CATEGORY_ILLUSTRATIONS[c.slug]
-                    ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 44, height: 44, opacity: activecat === c.slug ? 1 : 0.7, transition: 'opacity 0.2s' }} />
-                    : <span style={{ fontSize: 34, opacity: activecat === c.slug ? 1 : 0.7 }}>{c.icon}</span>}
+                  <CategoryIcon slug={c.slug} illustration={CATEGORY_ILLUSTRATIONS[c.slug]} fallbackIcon={c.icon} size={44} active={activecat === c.slug} />
                   <span style={{ fontSize: 11, fontWeight: activecat === c.slug ? 800 : 600, color: activecat === c.slug ? SVC.zasashop.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
                 </button>
               ))}
@@ -400,7 +429,7 @@ export default function ZasaShopPage() {
       </div>
 
       <BottomNav />
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}} @keyframes sembakoGlow{0%,100%{box-shadow:0 0 0 0 rgba(224,163,90,0.4)}50%{box-shadow:0 0 0 7px rgba(224,163,90,0.12)}}`}</style>
     </div>
   )
 }
