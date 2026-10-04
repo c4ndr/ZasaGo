@@ -87,19 +87,17 @@ export default function ZasaHomePage() {
 
       {/* ── Kategori ── */}
       <div style={{ padding: '20px 16px 0' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
           {CATEGORIES.map(c => {
             const active = category === c.value
             return (
               <button key={c.value} onClick={() => setCategory(c.value)}
                 style={{
-                  padding: '12px 8px', borderRadius: 16, cursor: 'pointer',
-                  background: active ? `rgba(${SVC.zasahome.rgb},0.1)` : 'var(--k-card)',
-                  border: active ? `1.5px solid rgba(${SVC.zasahome.rgb},0.4)` : '1.5px solid transparent',
-                  transition: 'all 0.2s',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                  background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer',
                 }}>
-                <img src={c.illustration} alt="" style={{ width: 36, height: 36, marginBottom: 4 }} />
-                <div style={{ fontSize: 12, fontWeight: active ? 800 : 600, color: active ? SVC.zasahome.fg : 'var(--k-sub)' }}>{c.label}</div>
+                <img src={c.illustration} alt="" style={{ width: 44, height: 44, opacity: active ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+                <span style={{ fontSize: 11, fontWeight: active ? 800 : 600, color: active ? SVC.zasahome.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.label}</span>
               </button>
             )
           })}

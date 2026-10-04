@@ -298,17 +298,16 @@ export default function ZasaShopPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)' }}>Kategori</p>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
               {categories.slice(0, 8).map(c => (
                 <button key={c.id} onClick={() => setActiveCat(c.slug)} style={{
-                  background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 14,
-                  padding: '12px 8px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
-                  alignItems: 'center', gap: 6,
+                  background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
                 }}>
                   {CATEGORY_ILLUSTRATIONS[c.slug]
-                    ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 32, height: 32 }} />
-                    : <span style={{ fontSize: 26 }}>{c.icon}</span>}
-                  <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--k-text)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
+                    ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 44, height: 44, opacity: activecat === c.slug ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+                    : <span style={{ fontSize: 34, opacity: activecat === c.slug ? 1 : 0.7 }}>{c.icon}</span>}
+                  <span style={{ fontSize: 11, fontWeight: activecat === c.slug ? 800 : 600, color: activecat === c.slug ? SVC.zasashop.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
                 </button>
               ))}
             </div>

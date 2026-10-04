@@ -77,19 +77,19 @@ export default function ZasaServPage() {
       </div>
 
       {/* Category chips */}
-      <div style={{ display: 'flex', gap: 8, padding: '14px 16px 0', overflowX: 'auto', scrollbarWidth: 'none' }}>
-        {CATEGORIES.map(c => (
-          <button key={c.value} onClick={() => setCategory(c.value)} style={{
-            flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6,
-            padding: '5px 14px 5px 8px', borderRadius: 20, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
-            background: category === c.value ? 'var(--k-accent)' : 'var(--k-card)',
-            color: category === c.value ? '#fff' : 'var(--k-text)',
-            boxShadow: category === c.value ? '0 2px 8px rgba(var(--k-accent-rgb),0.3)' : 'none',
-          }}>
-            <img src={c.illustration} alt="" style={{ width: 20, height: 20 }} />
-            {c.label}
-          </button>
-        ))}
+      <div style={{ display: 'flex', gap: 16, padding: '14px 16px 4px', overflowX: 'auto', scrollbarWidth: 'none' }}>
+        {CATEGORIES.map(c => {
+          const active = category === c.value
+          return (
+            <button key={c.value} onClick={() => setCategory(c.value)} style={{
+              flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+              background: 'none', border: 'none', padding: '4px 2px', cursor: 'pointer', width: 56,
+            }}>
+              <img src={c.illustration} alt="" style={{ width: 36, height: 36, opacity: active ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+              <span style={{ fontSize: 10, fontWeight: active ? 800 : 600, color: active ? 'var(--k-accent)' : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.label}</span>
+            </button>
+          )
+        })}
       </div>
 
       {/* Provider list */}
