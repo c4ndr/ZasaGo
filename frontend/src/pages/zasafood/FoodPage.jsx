@@ -18,6 +18,15 @@ const CAT_TABS = [
   { key: 'snack',         label: 'Snack',   illustration: '/illustrations/categories/food_snack.svg' },
 ]
 
+// Item menu tidak punya hitungan "terjual" sendiri (beda dari MartProduct) --
+// default-nya Terbaru, bukan Terlaris seperti ZasaShop.
+const SORT_OPTIONS = [
+  { value: '', label: 'Terbaru' },
+  { value: 'price_asc', label: 'Harga ↑' },
+  { value: 'price_desc', label: 'Harga ↓' },
+  { value: 'rating', label: 'Rating Warung' },
+]
+
 function ItemCard({ item, onClick, inSession }) {
   return (
     <div onClick={onClick} style={{
@@ -69,6 +78,7 @@ export default function FoodPage() {
   const [loading,        setLoading]        = useState(false)
   const [category,       setCategory]       = useState('')
   const [search,         setSearch]         = useState('')
+  const [sort,           setSort]           = useState('')
   const [showSearch,     setShowSearch]     = useState(false)
   const [page,           setPage]           = useState(1)
   const [meta,           setMeta]           = useState(null)
@@ -97,20 +107,20 @@ export default function FoodPage() {
     const p = reset ? 1 : page
     try {
       const r = await api.get('/food/items', {
-        params: { category: category || undefined, search: search || undefined, page: p },
+        params: { category: category || undefined, search: search || undefined, sort: sort || undefined, page: p },
       })
       setItems(prev => reset ? r.data.data : [...prev, ...r.data.data])
       setMeta(r.data)
       // Selalu naikkan page (termasuk saat reset) -- lihat catatan yang sama di ZasaShopPage.
       setPage(p + 1)
     } finally { setLoading(false) }
-  }, [category, search, page])
+  }, [category, search, sort, page])
 
   useEffect(() => {
     setPage(1)
     setItems([])
     loadItems(true)
-  }, [category, search]) // eslint-disable-line
+  }, [category, search, sort]) // eslint-disable-line
 
   const latestRef = useRef({ page, meta, loading, loadItems })
   useEffect(() => { latestRef.current = { page, meta, loading, loadItems } }, [page, meta, loading, loadItems])
@@ -250,6 +260,17 @@ export default function FoodPage() {
             <ChevronRight size={20} color={SVC.jastip.fg} />
           </div>
         )}
+
+        {/* ── Menu list header ── */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)' }}>
+            {search ? `Hasil: "${search}"` : category ? CAT_TABS.find(t => t.key === category)?.label ?? 'Menu' : 'Menu Pilihan'}
+          </p>
+          <select value={sort} onChange={e => setSort(e.target.value)}
+            style={{ padding: '5px 10px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 12, cursor: 'pointer' }}>
+            {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
 
         {/* Grid menu */}
         {items.length === 0 && !loading ? (

@@ -37,6 +37,13 @@ class FoodOrderController extends Controller
             })
             ->when($request->sort === 'price_asc',  fn($q) => $q->orderBy('price'))
             ->when($request->sort === 'price_desc', fn($q) => $q->orderByDesc('price'))
+            ->when($request->sort === 'rating', function ($q) {
+                // FoodMenuItem sendiri tidak punya rating (rating ada di level merchant) --
+                // join buat urutkan, tapi select food_menu_items.* biar kolomnya tidak numpuk/ambigu.
+                $q->select('food_menu_items.*')
+                    ->join('food_merchants', 'food_menu_items.merchant_id', '=', 'food_merchants.id')
+                    ->orderByDesc('food_merchants.average_rating');
+            })
             ->when(!$request->sort,                 fn($q) => $q->orderByDesc('id'))
             ->paginate(20);
 
