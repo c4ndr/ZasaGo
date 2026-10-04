@@ -26,6 +26,7 @@ const SORT_OPTIONS = [
 // Kategori Mart dikelola admin (dinamis dari DB) -- dipetakan ke ilustrasi 3D
 // kalau slug-nya dikenal, sisanya tetap jatuh ke emoji c.icon dari backend.
 const CATEGORY_ILLUSTRATIONS = {
+  sembako:                '/illustrations/categories/shop_sembako.svg',
   'makanan-minuman':      '/illustrations/categories/shop_makanan_minuman.svg',
   'fashion-pakaian':      '/illustrations/categories/shop_fashion.svg',
   'kerajinan-seni':       '/illustrations/categories/shop_kerajinan.svg',
@@ -33,6 +34,10 @@ const CATEGORY_ILLUSTRATIONS = {
   'perawatan-kecantikan': '/illustrations/categories/shop_kecantikan.svg',
   lainnya:                '/illustrations/categories/shop_lainnya.svg',
 }
+
+// Kategori yang perlu tampilkan daftar toko dulu sebelum grid produk
+// (mis. Sembako -- pembeli biasanya mau pilih toko langganan dulu).
+const CATEGORIES_SHOW_SELLERS_FIRST = ['sembako']
 
 function ProductCard({ product, onClick }) {
   const img = product.images?.[0]
@@ -105,12 +110,25 @@ export default function ZasaShopPage() {
   const [loading, setLoading]       = useState(false)
   const [bannerIdx, setBannerIdx]   = useState(0)
   const [showSearch, setShowSearch] = useState(false)
+  const [sellers, setSellers]       = useState([])
+  const [sellersLoading, setSellersLoading] = useState(false)
   const searchRef = useRef(null)
   const loaderRef = useRef(null)
+
+  const showSellersFirst = CATEGORIES_SHOW_SELLERS_FIRST.includes(activecat) && !search
 
   useEffect(() => {
     api.get('/mart/categories').then(r => setCategories(r.data))
   }, [])
+
+  // Kategori seperti Sembako: tampilkan daftar toko dulu sebelum grid produk.
+  useEffect(() => {
+    if (!showSellersFirst) { setSellers([]); return }
+    setSellersLoading(true)
+    api.get('/mart/sellers', { params: { category: activecat } })
+      .then(r => setSellers(r.data.data))
+      .finally(() => setSellersLoading(false))
+  }, [showSellersFirst, activecat])
 
   // Auto-rotate banner
   useEffect(() => {
@@ -320,6 +338,40 @@ export default function ZasaShopPage() {
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
+
+        {/* ── Daftar toko (khusus kategori seperti Sembako) -- tampil dulu,
+            baru produk di bawahnya setelah semua toko selesai di-list ── */}
+        {showSellersFirst && (
+          <div style={{ marginBottom: 20 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-sub)', marginBottom: 10 }}>Toko</p>
+            {sellersLoading ? (
+              <div style={{ color: 'var(--k-muted)', fontSize: 13, padding: '8px 0' }}>Memuat toko...</div>
+            ) : sellers.length === 0 ? (
+              <div style={{ color: 'var(--k-muted)', fontSize: 13, padding: '8px 0' }}>Belum ada toko di kategori ini.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {sellers.map(s => (
+                  <button key={s.id} onClick={() => navigate(`/mart/sellers/${s.id}`)} style={{
+                    display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
+                    background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 12,
+                    cursor: 'pointer', textAlign: 'left',
+                  }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 10, overflow: 'hidden', flexShrink: 0, background: 'var(--k-input)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      {s.logo_path
+                        ? <img src={`${STORAGE}/${s.logo_path}`} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        : <Store size={16} color="var(--k-muted)" strokeWidth={1.8} />}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>{s.name}</p>
+                      <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{s.products_count} produk</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div style={{ height: 1, background: 'var(--k-border)', marginTop: 18 }} />
+          </div>
+        )}
 
         {/* ── Product grid ── */}
         {products.length === 0 && !loading ? (

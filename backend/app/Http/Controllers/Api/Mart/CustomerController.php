@@ -60,6 +60,12 @@ class CustomerController extends Controller
         $sellers = MartSeller::where('status', 'active')
             ->withCount('products')
             ->when($request->search, fn($q) => $q->where('name', 'like', "%{$request->search}%"))
+            // Dipakai ZasaShopPage utk kategori yang perlu tampilkan daftar toko dulu
+            // (mis. Sembako) -- cuma toko yang punya produk aktif di kategori ini.
+            ->when($request->category, fn($q) => $q->whereHas('products', function ($q2) use ($request) {
+                $q2->where('is_active', true)
+                    ->whereHas('category', fn($q3) => $q3->where('slug', $request->category));
+            }))
             ->latest()
             ->paginate(20);
 
