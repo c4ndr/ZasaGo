@@ -1,18 +1,19 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, ShoppingCart, X, Store, Flame, Rocket, ShoppingBag } from 'lucide-react'
+import { Search, ShoppingCart, X, Store, ShoppingBag } from 'lucide-react'
 import BottomNav from '../../components/BottomNav'
 import api from '../../services/api'
 import useMartCartCount from '../../hooks/useMartCartCount'
 import { SVC } from '../../utils/svcTheme'
+import { ServiceHeader } from '../../components/shared/ServiceHeroCard'
 
 const fmtRp = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
 
 const BANNERS = [
-  { Icon: ShoppingBag, title: 'Produk UMKM Lokal', sub: 'Dukung pengusaha daerahmu', cta: 'Belanja Sekarang' },
-  { Icon: Flame, title: 'Harga Terbaik Hari Ini', sub: 'Diskon hingga 50% untuk produkmu', cta: 'Lihat Promo' },
-  { Icon: Rocket, title: 'Gratis Ongkir Pertama', sub: 'Untuk anggota baru ZasaShop', cta: 'Daftar Sekarang' },
+  { illustration: '/illustrations/categories/shop_umkm.svg', title: 'Produk UMKM Lokal', sub: 'Dukung pengusaha daerahmu', cta: 'Belanja Sekarang' },
+  { illustration: '/illustrations/categories/shop_diskon.svg', title: 'Harga Terbaik Hari Ini', sub: 'Diskon hingga 50% untuk produkmu', cta: 'Lihat Promo' },
+  { illustration: '/illustrations/categories/shop_ongkir.svg', title: 'Gratis Ongkir Pertama', sub: 'Untuk anggota baru ZasaShop', cta: 'Daftar Sekarang' },
 ]
 
 const SORT_OPTIONS = [
@@ -161,6 +162,13 @@ export default function ZasaShopPage() {
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 100 }}>
 
+      <ServiceHeader
+        illustration="/illustrations/zasashop.svg"
+        title="ZasaShop" description="Belanja produk lokal"
+        bg={SVC.zasashop.bg} fg={SVC.zasashop.fg} decor={SVC.zasashop.decor}
+        onBack={() => navigate('/')}
+      />
+
       {/* ── Sticky header ── */}
       <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--k-surface)', borderBottom: '1px solid var(--k-border)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px' }}>
@@ -249,7 +257,7 @@ export default function ZasaShopPage() {
                     {banner.cta} →
                   </span>
                 </div>
-                <banner.Icon size={56} color={SVC.zasashop.accent} strokeWidth={1.6} style={{ flexShrink: 0 }} />
+                <img src={banner.illustration} alt="" style={{ width: 72, height: 72, flexShrink: 0 }} />
               </div>
 
               {/* Dot indicator */}

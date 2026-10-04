@@ -7,7 +7,7 @@ import api from '../../services/api'
 import echo from '../../services/echo'
 import LocationSearch from '../../components/LocationSearch'
 import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
-import PageHeader from '../../components/shared/PageHeader'
+import { ServiceHeader } from '../../components/shared/ServiceHeroCard'
 
 const fmt = (n) => new Intl.NumberFormat('id-ID').format(n)
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
@@ -488,19 +488,16 @@ export default function RidePage() {
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', color: 'var(--k-text)', fontFamily: 'system-ui,sans-serif' }}>
-      <PageHeader
+      <ServiceHeader
+        illustration="/illustrations/zasaride.svg"
+        title="ZasaRide" description="Perjalanan cepat & terpercaya"
+        bg={SVC.zasaride.bg} fg={SVC.zasaride.fg} decor={SVC.zasaride.decor}
         onBack={() => navigate('/')}
-        title={
-          <div>
-            <p style={{ fontWeight: 800, fontSize: 16, color: 'var(--k-text)' }}>ZasaRide</p>
-            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>Perjalanan cepat & terpercaya</p>
-          </div>
-        }
         right={
           <Link to="/ride/orders" style={{
             fontSize: 12, color: SVC.zasaride.fg, textDecoration: 'none', fontWeight: 700,
-            background: `rgba(${SVC.zasaride.rgb},0.14)`, padding: '6px 12px', borderRadius: 999,
-            border: `1px solid rgba(${SVC.zasaride.rgb},0.3)`, whiteSpace: 'nowrap',
+            background: 'rgba(255,255,255,0.2)', padding: '6px 12px', borderRadius: 999,
+            border: '1px solid rgba(255,255,255,0.35)', whiteSpace: 'nowrap',
           }}>Riwayat</Link>
         }
       />

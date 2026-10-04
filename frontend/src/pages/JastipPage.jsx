@@ -7,7 +7,7 @@ import LocationSearch from '../components/LocationSearch'
 import SessionRouteMap from '../components/SessionRouteMap'
 import VoucherInput from '../components/VoucherInput'
 import { SVC } from '../utils/svcTheme'
-import PageHeader from '../components/shared/PageHeader'
+import { ServiceHeader } from '../components/shared/ServiceHeroCard'
 
 const fmt = (v) => 'Rp ' + Number(v ?? 0).toLocaleString('id-ID')
 
@@ -163,23 +163,21 @@ export default function JastipPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', display: 'flex', flexDirection: 'column' }}>
 
-      <PageHeader
-        onBack={() => step === 'order' ? setStep('results') : navigate('/dashboard')}
-        title={
-          <div>
-            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>JastipQu</p>
-            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>
-              {step === 'results' && (searching ? 'Memuat sesi...' : `${sessions.length} mitra tersedia`)}
-              {step === 'order'   && 'Form pemesanan titipan'}
-            </p>
-          </div>
+      <ServiceHeader
+        illustration="/illustrations/jastip.svg"
+        title="JastipQu"
+        description={
+          step === 'order' ? 'Form pemesanan titipan'
+            : (searching ? 'Memuat sesi...' : `${sessions.length} mitra tersedia`)
         }
+        bg={SVC.jastip.bg} fg={SVC.jastip.fg} decor={SVC.jastip.decor}
+        onBack={() => step === 'order' ? setStep('results') : navigate('/dashboard')}
         right={
           <div style={{ display: 'flex', gap: 6 }}>
             {['results', 'order'].map((s) => (
               <div key={s} style={{
                 width: step === s ? 20 : 8, height: 8, borderRadius: 100,
-                background: step === s ? 'var(--k-accent)' : 'var(--k-border)',
+                background: step === s ? '#FFFFFF' : 'rgba(255,255,255,0.35)',
                 transition: 'all 0.3s',
               }} />
             ))}

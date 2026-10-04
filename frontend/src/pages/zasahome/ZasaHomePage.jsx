@@ -4,13 +4,13 @@ import api, { storageUrl } from '../../services/api'
 import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const CATEGORIES = [
-  { value: '',         label: 'Semua',    emoji: '🏠', grad: 'linear-gradient(135deg,var(--k-primary),var(--k-primary2))' },
-  { value: 'laundry',  label: 'Laundry',  emoji: '👕', grad: 'linear-gradient(135deg,var(--k-primary),#06B6D4)' },
-  { value: 'pijat',    label: 'Pijat',    emoji: '💆', grad: 'linear-gradient(135deg,#EC4899,var(--k-primary))' },
-  { value: 'cleaning', label: 'Cleaning', emoji: '🧹', grad: 'linear-gradient(135deg,#10B981,var(--k-primary))' },
-  { value: 'tukang',   label: 'Tukang',   emoji: '🔧', grad: 'linear-gradient(135deg,var(--k-warn),var(--k-danger))' },
-  { value: 'cukur',    label: 'Cukur Panggilan', emoji: '💈', grad: 'linear-gradient(135deg,#0EA5E9,var(--k-primary))' },
-  { value: 'lainnya',  label: 'Lainnya',  emoji: '⚡', grad: 'linear-gradient(135deg,var(--k-primary),#EC4899)' },
+  { value: '',         label: 'Semua',    illustration: '/illustrations/zasahome.svg' },
+  { value: 'laundry',  label: 'Laundry',  illustration: '/illustrations/categories/home_laundry.svg' },
+  { value: 'pijat',    label: 'Pijat',    illustration: '/illustrations/categories/home_pijat.svg' },
+  { value: 'cleaning', label: 'Cleaning', illustration: '/illustrations/categories/home_cleaning.svg' },
+  { value: 'tukang',   label: 'Tukang',   illustration: '/illustrations/categories/home_tukang.svg' },
+  { value: 'cukur',    label: 'Cukur Panggilan', illustration: '/illustrations/categories/home_cukur.svg' },
+  { value: 'lainnya',  label: 'Lainnya',  illustration: '/illustrations/categories/home_lainnya.svg' },
 ]
 
 const SKILL_LV = {
@@ -62,7 +62,9 @@ export default function ZasaHomePage() {
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
-            <div style={{ width: 52, height: 52, background: 'rgba(255,255,255,0.35)', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>🏠</div>
+            <div style={{ width: 52, height: 52, background: 'rgba(255,255,255,0.35)', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <img src="/illustrations/zasahome.svg" alt="" style={{ width: 36, height: 36 }} />
+            </div>
             <div>
               <h1 style={{ fontSize: 24, fontWeight: 900, color: SVC.zasahome.fg, lineHeight: 1.1, letterSpacing: -0.5 }}>ZasaHome</h1>
               <p style={{ color: SVC.zasahome.fg, opacity: 0.7, fontSize: 13, marginTop: 2 }}>Layanan rumah tangga terpercaya</p>
@@ -91,13 +93,13 @@ export default function ZasaHomePage() {
             return (
               <button key={c.value} onClick={() => setCategory(c.value)}
                 style={{
-                  padding: '14px 8px', borderRadius: 16, border: 'none', cursor: 'pointer',
-                  background: active ? c.grad : 'var(--k-card)',
-                  boxShadow: active ? '0 4px 16px rgba(var(--k-primary-rgb),0.3)' : 'none',
+                  padding: '12px 8px', borderRadius: 16, cursor: 'pointer',
+                  background: active ? `rgba(${SVC.zasahome.rgb},0.1)` : 'var(--k-card)',
+                  border: active ? `1.5px solid rgba(${SVC.zasahome.rgb},0.4)` : '1.5px solid transparent',
                   transition: 'all 0.2s',
                 }}>
-                <div style={{ fontSize: 22, marginBottom: 4 }}>{c.emoji}</div>
-                <div style={{ fontSize: 12, fontWeight: active ? 800 : 600, color: active ? '#fff' : 'var(--k-sub)' }}>{c.label}</div>
+                <img src={c.illustration} alt="" style={{ width: 36, height: 36, marginBottom: 4 }} />
+                <div style={{ fontSize: 12, fontWeight: active ? 800 : 600, color: active ? SVC.zasahome.fg : 'var(--k-sub)' }}>{c.label}</div>
               </button>
             )
           })}
@@ -107,7 +109,7 @@ export default function ZasaHomePage() {
         {!loading && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>
-              {category ? `${activeCat.emoji} ${activeCat.label}` : 'Semua Layanan'}
+              {category ? activeCat.label : 'Semua Layanan'}
             </p>
             <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>{providers.length} provider</p>
           </div>
@@ -138,7 +140,11 @@ export default function ZasaHomePage() {
 
 function ProviderCard({ provider: p, onClick }) {
   const catGrad = { laundry: 'linear-gradient(135deg,var(--k-primary),#06B6D4)', pijat: 'linear-gradient(135deg,#EC4899,var(--k-primary))', cleaning: 'linear-gradient(135deg,#10B981,var(--k-primary))', tukang: 'linear-gradient(135deg,var(--k-warn),var(--k-danger))', cukur: 'linear-gradient(135deg,#0EA5E9,var(--k-primary))', lainnya: 'linear-gradient(135deg,var(--k-primary),#EC4899)' }
-  const catEmoji = { laundry: '👕', pijat: '💆', cleaning: '🧹', tukang: '🔧', cukur: '💈', lainnya: '⚡' }
+  const catIllustration = {
+    laundry: '/illustrations/categories/home_laundry.svg', pijat: '/illustrations/categories/home_pijat.svg',
+    cleaning: '/illustrations/categories/home_cleaning.svg', tukang: '/illustrations/categories/home_tukang.svg',
+    cukur: '/illustrations/categories/home_cukur.svg', lainnya: '/illustrations/categories/home_lainnya.svg',
+  }
   const priceInfo = startingPrice(p)
   const lv = p.skill_level ? SKILL_LV[p.skill_level] : null
 
@@ -162,7 +168,9 @@ function ProviderCard({ provider: p, onClick }) {
       <div style={{ padding: '10px 14px 14px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         {/* Logo */}
         <div style={{ width: 48, height: 48, borderRadius: 14, overflow: 'hidden', flexShrink: 0, marginTop: -24, border: '3px solid var(--k-card)', background: 'var(--k-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', position: 'relative', zIndex: 1 }}>
-          {p.logo_path ? <img src={storageUrl(p.logo_path, p.updated_at)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (catEmoji[p.category] ?? '🏠')}
+          {p.logo_path
+            ? <img src={storageUrl(p.logo_path, p.updated_at)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            : <img src={catIllustration[p.category] ?? '/illustrations/zasahome.svg'} alt={p.name} style={{ width: 30, height: 30 }} />}
         </div>
 
         <div style={{ flex: 1, minWidth: 0 }}>

@@ -76,10 +76,11 @@ export default function FoodPage() {
         <div style={{ background: SVC.zasafood.bg, padding: '20px 20px 16px', position: 'relative', overflow: 'hidden', borderRadius: '0 0 24px 24px' }}>
           <div style={{ position: 'absolute', right: -20, top: -30, width: 130, height: 130, borderRadius: '50%', background: SVC.zasafood.decor }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, position: 'relative' }}>
-            <div>
+            <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 800, fontSize: 18, color: SVC.zasafood.fg }}>ZasaFood</div>
               <div style={{ fontSize: 12, color: SVC.zasafood.sub }}>Pesan dari warung lokal favoritmu</div>
             </div>
+            <img src="/illustrations/zasafood.svg" alt="" style={{ width: 56, height: 56, flexShrink: 0 }} />
           </div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', height: 48, borderRadius: 14, background: 'var(--k-surface)', position: 'relative' }}>

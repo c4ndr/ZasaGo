@@ -443,7 +443,7 @@ export default function DashboardPage() {
             right={<ChevronRight size={18} color="var(--k-sub)" />}
           />
           <ListTile
-            icon={<span style={{ fontSize: 20 }}>🔧</span>} iconBg="var(--k-zasaserv-bg)"
+            icon={<img src="/illustrations/zasaserv.svg" alt="" style={{ width: 26, height: 26 }} />} iconBg="var(--k-zasaserv-bg)"
             title="ZasaServis" subtitle="Servis & perbaikan"
             disabled={feat.zasaserv !== true}
             onClick={() => {

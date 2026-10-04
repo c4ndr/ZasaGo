@@ -9,7 +9,8 @@ import useAppInfo from '../hooks/useAppInfo'
 import api from '../services/api'
 import useAddresses from '../hooks/useAddresses'
 import VoucherInput from '../components/VoucherInput'
-import PageHeader from '../components/shared/PageHeader'
+import { ServiceHeader } from '../components/shared/ServiceHeroCard'
+import { SVC } from '../utils/svcTheme'
 
 // ── SVG Pin marker ───────────────────────────────────────────────────────────
 function PinMarker({ color }) {
@@ -278,14 +279,11 @@ export default function CreateOrderPage() {
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 32 }}>
 
-      <PageHeader
+      <ServiceHeader
+        illustration="/illustrations/kirim_barang.svg"
+        title="Kirim Barang" description="Ketuk peta atau gunakan GPS otomatis"
+        bg={SVC.zasago.bg} fg={SVC.zasago.fg} decor={SVC.zasago.decor}
         onBack={() => navigate('/orders')}
-        title={
-          <div>
-            <p style={{ fontSize: 16, fontWeight: 800, color: 'var(--k-text)', lineHeight: 1.2 }}>Buat Order</p>
-            <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 400 }}>Ketuk peta atau gunakan GPS otomatis</p>
-          </div>
-        }
       />
 
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '20px 16px' }}>

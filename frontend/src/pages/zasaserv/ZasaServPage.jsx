@@ -4,15 +4,15 @@ import api, { storageUrl } from '../../services/api'
 import { SVC, svcShadow } from '../../utils/svcTheme'
 
 const CATEGORIES = [
-  { value: '',          label: 'Semua',        emoji: '🔧', grad: 'linear-gradient(135deg,var(--k-accent),#10B981)' },
-  { value: 'ac',        label: 'Servis AC',    emoji: '❄️', grad: 'linear-gradient(135deg,var(--k-primary),#06B6D4)' },
-  { value: 'elektronik',label: 'Elektronik',   emoji: '📺', grad: 'linear-gradient(135deg,var(--k-primary2),var(--k-primary))' },
-  { value: 'listrik',   label: 'Listrik',      emoji: '⚡', grad: 'linear-gradient(135deg,var(--k-warn),var(--k-danger))' },
-  { value: 'air',       label: 'Pipa & Air',   emoji: '💧', grad: 'linear-gradient(135deg,#0EA5E9,var(--k-primary))' },
-  { value: 'bangunan',  label: 'Bangunan',     emoji: '🏗️', grad: 'linear-gradient(135deg,#78716C,#44403C)' },
-  { value: 'jahit',     label: 'Jahit/Permak', emoji: '🧵', grad: 'linear-gradient(135deg,#EC4899,#F43F5E)' },
-  { value: 'cctv',      label: 'Pasang CCTV',  emoji: '📹', grad: 'linear-gradient(135deg,#374151,#6B7280)' },
-  { value: 'lainnya',   label: 'Lainnya',      emoji: '🛠️', grad: 'linear-gradient(135deg,var(--k-primary),#EC4899)' },
+  { value: '',          label: 'Semua',        illustration: '/illustrations/zasaserv.svg',                        grad: 'linear-gradient(135deg,var(--k-accent),#10B981)' },
+  { value: 'ac',        label: 'Servis AC',    illustration: '/illustrations/categories/serv_ac.svg',              grad: 'linear-gradient(135deg,var(--k-primary),#06B6D4)' },
+  { value: 'elektronik',label: 'Elektronik',   illustration: '/illustrations/categories/serv_elektronik.svg',      grad: 'linear-gradient(135deg,var(--k-primary2),var(--k-primary))' },
+  { value: 'listrik',   label: 'Listrik',      illustration: '/illustrations/categories/serv_listrik.svg',         grad: 'linear-gradient(135deg,var(--k-warn),var(--k-danger))' },
+  { value: 'air',       label: 'Pipa & Air',   illustration: '/illustrations/categories/serv_air.svg',             grad: 'linear-gradient(135deg,#0EA5E9,var(--k-primary))' },
+  { value: 'bangunan',  label: 'Bangunan',     illustration: '/illustrations/categories/serv_bangunan.svg',        grad: 'linear-gradient(135deg,#78716C,#44403C)' },
+  { value: 'jahit',     label: 'Jahit/Permak', illustration: '/illustrations/categories/serv_jahit.svg',           grad: 'linear-gradient(135deg,#EC4899,#F43F5E)' },
+  { value: 'cctv',      label: 'Pasang CCTV',  illustration: '/illustrations/categories/serv_cctv.svg',            grad: 'linear-gradient(135deg,#374151,#6B7280)' },
+  { value: 'lainnya',   label: 'Lainnya',      illustration: '/illustrations/categories/serv_lainnya.svg',         grad: 'linear-gradient(135deg,var(--k-primary),#EC4899)' },
 ]
 
 const SKILL_LV = {
@@ -58,7 +58,10 @@ export default function ZasaServPage() {
           <button onClick={() => navigate(-1)} style={{ background: 'var(--k-surface)', border: 'none', color: SVC.zasaserv.fg, fontSize: 13, cursor: 'pointer', marginBottom: 20, padding: '6px 14px', borderRadius: 20, boxShadow: `0 3px 8px rgba(${SVC.zasaserv.rgb},0.22), inset 0 1.5px 0 rgba(255,255,255,0.9)` }}>
             ← Kembali
           </button>
-          <div style={{ fontSize: 28, fontWeight: 800, color: SVC.zasaserv.fg, marginBottom: 4 }}>🔧 ZasaServis</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+            <img src="/illustrations/zasaserv.svg" alt="" style={{ width: 36, height: 36 }} />
+            <span style={{ fontSize: 28, fontWeight: 800, color: SVC.zasaserv.fg }}>ZasaServis</span>
+          </div>
           <div style={{ color: SVC.zasaserv.fg, opacity: 0.7, fontSize: 13 }}>Teknisi & servis panggil ke lokasi Anda</div>
 
           {/* Search */}
@@ -77,12 +80,14 @@ export default function ZasaServPage() {
       <div style={{ display: 'flex', gap: 8, padding: '14px 16px 0', overflowX: 'auto', scrollbarWidth: 'none' }}>
         {CATEGORIES.map(c => (
           <button key={c.value} onClick={() => setCategory(c.value)} style={{
-            flexShrink: 0, padding: '6px 14px', borderRadius: 20, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+            flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6,
+            padding: '5px 14px 5px 8px', borderRadius: 20, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
             background: category === c.value ? 'var(--k-accent)' : 'var(--k-card)',
             color: category === c.value ? '#fff' : 'var(--k-text)',
             boxShadow: category === c.value ? '0 2px 8px rgba(var(--k-accent-rgb),0.3)' : 'none',
           }}>
-            {c.emoji} {c.label}
+            <img src={c.illustration} alt="" style={{ width: 20, height: 20 }} />
+            {c.label}
           </button>
         ))}
       </div>
@@ -112,7 +117,7 @@ export default function ZasaServPage() {
               <div style={{ width: 64, height: 64, borderRadius: 14, flexShrink: 0, overflow: 'hidden', background: cat.grad, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {p.logo_path
                   ? <img src={storageUrl(p.logo_path)} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  : <span style={{ fontSize: 26 }}>{cat.emoji}</span>}
+                  : <img src={cat.illustration} alt="" style={{ width: 34, height: 34 }} />}
               </div>
 
               <div style={{ flex: 1, minWidth: 0 }}>

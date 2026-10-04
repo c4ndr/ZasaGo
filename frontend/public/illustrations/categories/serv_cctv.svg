@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cctvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B7280"/><stop offset="1" stop-color="#374151"/></linearGradient>
+  </defs>
+  <ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#1E2A3B" opacity="0.15"/>
+  <rect x="8" y="8" width="48" height="48" rx="16" fill="url(#cctvBg)"/>
+  <rect x="16" y="26" width="24" height="14" rx="4" fill="#FFFFFF"/>
+  <circle cx="24" cy="33" r="5" fill="#374151"/>
+  <circle cx="24" cy="33" r="2" fill="#8ED6F2"/>
+  <path d="M40 30 L48 26 V40 L40 36 Z" fill="#FFFFFF"/>
+</svg>
