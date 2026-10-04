@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="navHomeWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DDBA0"/><stop offset="1" stop-color="#2C8A55"/></linearGradient>
+    <linearGradient id="navHomeRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD25E"/><stop offset="1" stop-color="#C98A1F"/></linearGradient>
+  </defs>
+  <ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#1E2A3B" opacity="0.15"/>
+  <path d="M44 30 L54 26 V48 L44 54 Z" fill="#195733"/>
+  <path d="M12 30 H44 V54 H12 Z" fill="url(#navHomeWall)"/>
+  <path d="M6 32 L28 10 L50 32 Z" fill="url(#navHomeRoof)"/>
+  <path d="M28 10 L44 6 L58 26 L50 32 Z" fill="#A9690F"/>
+  <rect x="22" y="38" width="12" height="16" rx="3" fill="#195733"/>
+  <circle cx="31" cy="46" r="1.2" fill="#FFD25E"/>
+  <rect x="15" y="36" width="5" height="5" rx="1.2" fill="#FFF3C4"/>
+  <rect x="37" y="36" width="5" height="5" rx="1.2" fill="#FFF3C4"/>
+</svg>

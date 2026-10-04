@@ -43,128 +43,32 @@ function AvatarIcon({ name, photoUrl, avatarPreset, isActive }) {
   )
 }
 
-const IconHome = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>
-      : <>
-          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-          <polyline points="9 22 9 12 15 12 15 22" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-        </>
-    }
-  </svg>
-)
+// Ikon tab = ilustrasi 3D yang sama dengan tile beranda (bukan garis flat lagi) --
+// aktif tampil warna penuh, nonaktif digrayscale+redup supaya tab yang dipilih tetap menonjol.
+function NavIllustration({ src, isActive }) {
+  return (
+    <img src={src} alt="" style={{
+      width: 26, height: 26,
+      filter: isActive ? 'none' : 'grayscale(1) opacity(0.5)',
+      transition: 'filter 0.18s',
+    }} />
+  )
+}
 
-const IconBox = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" fill="currentColor" opacity=".9"/>
-      : <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16zM3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-    }
-  </svg>
-)
-
-const IconPin = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/>
-      : <>
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-          <circle cx="12" cy="10" r="3" stroke="currentColor" strokeWidth={1.8}/>
-        </>
-    }
-  </svg>
-)
-
-const IconWallet = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M21 4H3a2 2 0 00-2 2v12a2 2 0 002 2h18a2 2 0 002-2V6a2 2 0 00-2-2zm0 8H3V8h18v4zm-3 2a1 1 0 100 2 1 1 0 000-2z" fill="currentColor"/>
-      : <>
-          <rect x="1" y="4" width="22" height="16" rx="3" stroke="currentColor" strokeWidth={1.8}/>
-          <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" strokeWidth={1.8}/>
-          <circle cx="17" cy="15" r="1.5" fill="currentColor"/>
-        </>
-    }
-  </svg>
-)
-
-const IconFood = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-5.8-7.51-5.8-7.51 0H1v5h15.03v-5z" fill="currentColor"/>
-      : <>
-          <path d="M18 8h1a4 4 0 010 8h-1" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-          <line x1="6" y1="1" x2="6" y2="4" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/>
-          <line x1="10" y1="1" x2="10" y2="4" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/>
-          <line x1="14" y1="1" x2="14" y2="4" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/>
-        </>
-    }
-  </svg>
-)
-
-const IconServ = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled ? (
-      <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z" fill="currentColor"/>
-    ) : (
-      <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-    )}
-  </svg>
-)
-
-const IconCar = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled ? (
-      <path d="M5 11l1.5-4.5h11L19 11M17 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-10 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM3 11h18v7a1 1 0 01-1 1H4a1 1 0 01-1-1v-7z" fill="currentColor"/>
-    ) : (
-      <>
-        <path d="M5 11l1.5-4.5h11L19 11" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-        <rect x="3" y="11" width="18" height="8" rx="1" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/>
-        <circle cx="7" cy="17" r="1.5" fill="currentColor"/>
-        <circle cx="17" cy="17" r="1.5" fill="currentColor"/>
-      </>
-    )}
-  </svg>
-)
-
-const IconMart = ({ filled }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    {filled
-      ? <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zM3 6h18M16 10a4 4 0 01-8 0" fill="none" stroke="currentColor" strokeWidth={0}/>
-      : null
-    }
-    {filled ? (
-      <>
-        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6L18 2H6z" fill="currentColor" opacity=".85"/>
-        <path d="M3 6h18" stroke="#fff" strokeWidth={1.6} strokeLinecap="round"/>
-        <path d="M16 10a4 4 0 01-8 0" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" fill="none"/>
-      </>
-    ) : (
-      <>
-        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6L18 2H6z" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-        <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"/>
-        <path d="M16 10a4 4 0 01-8 0" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" fill="none"/>
-      </>
-    )}
-  </svg>
-)
-
-const PELANGGAN_ITEMS = (name) => [
-  { to: '/dashboard', Icon: IconHome,   label: 'Beranda'  , exact: true },
-  { to: '/orders',    Icon: IconBox,    label: 'ZasaGo'   },
-  { to: '/mart',      Icon: IconMart,   label: 'ZasaShop' },
-  { to: '/food',      Icon: IconFood,   label: 'ZasaFood' },
-  { to: '/profile',   Icon: null,       label: 'Akun',    avatar: true },
+const PELANGGAN_ITEMS = () => [
+  { to: '/dashboard', illustration: '/illustrations/nav_beranda.svg',   label: 'Beranda'  , exact: true },
+  { to: '/orders',    illustration: '/illustrations/kirim_barang.svg',  label: 'ZasaGo'   },
+  { to: '/mart',      illustration: '/illustrations/zasashop.svg',     label: 'ZasaShop' },
+  { to: '/food',      illustration: '/illustrations/zasafood.svg',     label: 'ZasaFood' },
+  { to: '/profile',   illustration: null,                               label: 'Akun',    avatar: true },
 ]
 
-const MITRA_ITEMS = (name) => [
-  { to: '/dashboard',       Icon: IconHome,   label: 'Beranda'    , exact: true },
-  { to: '/mitra/aktivitas', Icon: IconBox,    label: 'Aktivitas' },
-  { to: '/mitra/gps',       Icon: IconPin,    label: 'GPS' },
-  { to: '/wallet',          Icon: IconWallet, label: 'Penghasilan' },
-  { to: '/profile',         Icon: null,       label: 'Akun',       avatar: true },
+const MITRA_ITEMS = () => [
+  { to: '/dashboard',       illustration: '/illustrations/nav_beranda.svg',  label: 'Beranda'    , exact: true },
+  { to: '/mitra/aktivitas', illustration: '/illustrations/kirim_barang.svg', label: 'Aktivitas' },
+  { to: '/mitra/gps',       illustration: '/illustrations/nav_gps.svg',      label: 'GPS' },
+  { to: '/wallet',          illustration: '/illustrations/nav_wallet.svg',   label: 'Penghasilan' },
+  { to: '/profile',         illustration: null,                              label: 'Akun',       avatar: true },
 ]
 
 export default function BottomNav() {
@@ -179,7 +83,7 @@ export default function BottomNav() {
   const isMitra = user.role?.startsWith('mitra')
 
   // Filter item berdasarkan feature flags
-  const allPelanggan = PELANGGAN_ITEMS(user.name)
+  const allPelanggan = PELANGGAN_ITEMS()
   const filteredPelanggan = allPelanggan.filter(item => {
     if (item.to === '/orders') return feat.zasago   !== false
     if (item.to === '/mart')   return feat.zasamart !== false
@@ -187,7 +91,7 @@ export default function BottomNav() {
     return true
   })
 
-  const allMitra = MITRA_ITEMS(user.name)
+  const allMitra = MITRA_ITEMS()
   const filteredMitra = allMitra.filter(item => {
     // Mitra nav items are generic (dashboard, aktivitas, GPS, wallet, profile) — no module filtering needed
     return true
@@ -210,7 +114,7 @@ export default function BottomNav() {
         display: 'flex', alignItems: 'stretch', gap: 4,
         padding: 8,
       }}>
-        {items.map(({ to, Icon, label, exact, avatar }) => {
+        {items.map(({ to, illustration, label, exact, avatar }) => {
           const badgeNum   = to === '/mart' && cartCount > 0 ? cartCount
             : to === '/dashboard' && notifCount > 0 ? notifCount : 0
           const badgeLabel = badgeNum > 99 ? '99+' : String(badgeNum)
@@ -231,10 +135,10 @@ export default function BottomNav() {
                   color: isActive ? 'var(--k-primary-accent)' : 'var(--k-sub)',
                   transition: 'background 0.18s, color 0.18s',
                 }}>
-                  <span style={{ position: 'relative', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ position: 'relative', width: 26, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {avatar
                       ? <AvatarIcon name={user.name} photoUrl={user.photo_url} avatarPreset={user.avatar_preset} isActive={isActive} />
-                      : <Icon filled={isActive} />
+                      : <NavIllustration src={illustration} isActive={isActive} />
                     }
                     {badgeNum > 0 && (
                       <span style={{
