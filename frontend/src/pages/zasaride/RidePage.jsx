@@ -326,7 +326,7 @@ function ActiveRide({ order, onRefresh }) {
 // ── Halaman utama ─────────────────────────────────────────────────────────────
 export default function RidePage() {
   const { user } = useAuth()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
+  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
   const navigate  = useNavigate()
   const location  = useLocation()
 
@@ -673,13 +673,16 @@ export default function RidePage() {
                 <div style={{ position: 'relative' }}>
                 <p style={{ fontSize: 12, color: SVC.zasaride.fg, opacity: 0.75, fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Estimasi Ongkos</p>
                 {promoInfo ? (
-                  <div style={{ marginBottom: 16 }}>
+                  <div style={{ marginBottom: handlingFee > 0 ? 4 : 16 }}>
                     <p style={{ fontSize: 20, fontWeight: 700, color: SVC.zasaride.fg, opacity: 0.55, textDecoration: 'line-through' }}>Rp {fmt(estimate.fare)}</p>
-                    <p style={{ fontSize: 34, fontWeight: 900, color: SVC.zasaride.fg, textShadow: '0 1px 0 rgba(255,255,255,0.5), 0 2px 3px rgba(0,0,0,0.12)' }}>Rp {fmt(Math.max(0, estimate.fare - promoInfo.discount_amount))}</p>
+                    <p style={{ fontSize: 34, fontWeight: 900, color: SVC.zasaride.fg, textShadow: '0 1px 0 rgba(255,255,255,0.5), 0 2px 3px rgba(0,0,0,0.12)' }}>Rp {fmt(Math.max(0, estimate.fare - promoInfo.discount_amount) + Number(handlingFee || 0))}</p>
                     <p style={{ fontSize: 12, color: SVC.zasaride.fg, marginTop: 2 }}>Hemat Rp {fmt(promoInfo.discount_amount)}</p>
                   </div>
                 ) : (
-                  <p style={{ fontSize: 34, fontWeight: 900, color: SVC.zasaride.fg, marginBottom: 16, textShadow: '0 1px 0 rgba(255,255,255,0.5), 0 2px 3px rgba(0,0,0,0.12)' }}>Rp {fmt(estimate.fare)}</p>
+                  <p style={{ fontSize: 34, fontWeight: 900, color: SVC.zasaride.fg, marginBottom: handlingFee > 0 ? 4 : 16, textShadow: '0 1px 0 rgba(255,255,255,0.5), 0 2px 3px rgba(0,0,0,0.12)' }}>Rp {fmt(estimate.fare + Number(handlingFee || 0))}</p>
+                )}
+                {handlingFee > 0 && (
+                  <p style={{ fontSize: 11, color: SVC.zasaride.fg, opacity: 0.75, marginBottom: 14 }}>Termasuk biaya penanganan Rp {fmt(handlingFee)}</p>
                 )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>

@@ -125,6 +125,8 @@ class CustomerController extends Controller
             }
         }
         $finalTotal = max(0, $totalPrice - $promoDiscount);
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+        $finalTotal += $handlingFee;
 
         try {
             $this->servOrderService->placeHold($user, $finalTotal);
@@ -145,6 +147,7 @@ class CustomerController extends Controller
             'total_price'         => $finalTotal,
             'promo_code'          => $data['promo_code'] ?? null,
             'discount_amount'     => $promoDiscount,
+            'handling_fee'        => $handlingFee,
             'commission_rate'     => $commRate,
             'platform_commission' => $commission,
             'provider_income'     => $totalPrice - $commission,

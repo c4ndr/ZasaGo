@@ -181,7 +181,7 @@ function LocationPicker({ label, color, lat, lng, address, onchange }) {
 export default function CreateOrderPage() {
   const navigate = useNavigate()
   const { addresses } = useAddresses()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
+  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
   const [categories,  setCategories]  = useState([])
   const [catError,    setCatError]    = useState(false)
   const [catLoading,  setCatLoading]  = useState(false)
@@ -427,6 +427,23 @@ export default function CreateOrderPage() {
                   <div style={{ textAlign: 'right' }}>
                     <p style={{ fontSize: 12, color: 'var(--k-muted)', textDecoration: 'line-through' }}>Rp {Number(form.shipping_fee).toLocaleString('id-ID')}</p>
                     <p style={{ fontSize: 16, fontWeight: 900, color: 'var(--k-accent)' }}>Rp {Math.max(0, Number(form.shipping_fee) - promo.discountAmount).toLocaleString('id-ID')}</p>
+                  </div>
+                </div>
+              )}
+
+              {estimate && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 2px' }}>
+                  {handlingFee > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: 13, color: 'var(--k-muted)' }}>Biaya Penanganan</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>Rp {Number(handlingFee).toLocaleString('id-ID')}</span>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, borderTop: '1px solid var(--k-border)' }}>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--k-text)' }}>Total Bayar</span>
+                    <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--k-accent)' }}>
+                      Rp {(Math.max(0, Number(form.shipping_fee) - promo.discountAmount) + Number(handlingFee || 0)).toLocaleString('id-ID')}
+                    </span>
                   </div>
                 </div>
               )}

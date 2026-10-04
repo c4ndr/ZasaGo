@@ -194,19 +194,22 @@ class CustomerController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($user, $seller, $data, $cartItems, $paymentMethod, $promoDiscount, $validatedPromo) {
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+
+        $order = DB::transaction(function () use ($user, $seller, $data, $cartItems, $paymentMethod, $promoDiscount, $validatedPromo, $handlingFee) {
             $subtotal    = $cartItems->sum(fn($i) => $i->product->price * $i->quantity);
             $total       = max(0, $subtotal + $data['shipping_fee'] - $promoDiscount);
             $commRate    = (float) AdminSetting::valueOf('mart_commission_percent', 5);
             $commission  = (int) round($total * $commRate / 100);
             $sellerIncome= $total - $commission;
+            $grandTotal  = $total + $handlingFee;
 
             // Cek saldo di dalam transaksi tanpa lock manual — WalletService::debit() akan
             // melakukan lockForUpdate sendiri saat debit, sehingga tidak terjadi nested lock
             // yang berpotensi deadlock. Pengecekan ini hanya untuk early-abort yang cepat.
             if ($paymentMethod === 'wallet') {
                 $userWallet = Wallet::where('user_id', $user->id)->first();
-                abort_if(!$userWallet || $userWallet->availableBalance() < $total, 422,
+                abort_if(!$userWallet || $userWallet->availableBalance() < $grandTotal, 422,
                     'Saldo tidak cukup. Silakan top up atau pilih Bayar di Tempat.');
             }
 
@@ -232,6 +235,7 @@ class CustomerController extends Controller
                 'total'                  => $total,
                 'promo_code'             => $data['promo_code'] ?? null,
                 'discount_amount'        => $promoDiscount,
+                'handling_fee'           => $handlingFee,
                 'commission_rate'        => $commRate,
                 'platform_commission'    => $commission,
                 'seller_income'          => $sellerIncome,
@@ -258,11 +262,11 @@ class CustomerController extends Controller
                 ->whereIn('id', $cartItems->pluck('id'))
                 ->delete();
 
-            // Debit wallet hanya jika metode pembayaran wallet
+            // Debit wallet hanya jika metode pembayaran wallet -- termasuk biaya penanganan
             if ($paymentMethod === 'wallet') {
                 app(WalletService::class)->debit(
                     $user,
-                    $total,
+                    $grandTotal,
                     'mart_payment',
                     "Pembayaran ZasaMart #{$order->order_number}",
                     $order,
@@ -337,11 +341,13 @@ class CustomerController extends Controller
                 'cancelled_at' => now(),
             ]);
 
-            // ── Refund ke wallet customer (hanya jika bayar via wallet, bukan COD) ──
-            if ($order->total > 0 && $order->payment_method === 'wallet') {
+            // ── Refund ke wallet customer (hanya jika bayar via wallet, bukan COD) --
+            // termasuk biaya penanganan, full refund sama seperti subtotal/ongkir.
+            $refundAmount = $order->total + $order->handling_fee;
+            if ($refundAmount > 0 && $order->payment_method === 'wallet') {
                 app(WalletService::class)->credit(
                     $user,
-                    $order->total,
+                    $refundAmount,
                     'mart_refund',
                     "Refund ZasaMart #{$order->order_number}",
                     $order,
@@ -385,12 +391,14 @@ class CustomerController extends Controller
                     );
                 }
             } else {
-                // COD: mitra sudah terima cash dari customer, dan bayar seller saat pickup
-                // Platform ambil komisi dari wallet mitra (debitForce = boleh minus/hutang)
-                if ($mitra && $locked->platform_commission > 0) {
+                // COD: mitra sudah terima cash dari customer, dan bayar seller saat pickup.
+                // Platform ambil komisi dari wallet mitra (debitForce = boleh minus/hutang) --
+                // termasuk biaya penanganan, karena mitra pegang cash itu juga tapi bukan haknya.
+                $codDebit = $locked->platform_commission + $locked->handling_fee;
+                if ($mitra && $codDebit > 0) {
                     app(WalletService::class)->debitForce(
                         $mitra,
-                        $locked->platform_commission,
+                        $codDebit,
                         'platform_commission',
                         "Komisi platform COD ZasaMart #{$locked->order_number}",
                         $locked,

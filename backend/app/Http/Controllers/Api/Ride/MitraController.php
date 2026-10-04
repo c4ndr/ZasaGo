@@ -154,7 +154,8 @@ class MitraController extends Controller
             if ($newStatus === 'cancelled' && $locked->payment_method === 'wallet') {
                 $custWallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->first();
                 if ($custWallet) {
-                    $custWallet->decrement('locked_balance', min((float) $locked->fare, (float) $custWallet->locked_balance));
+                    $lockedAmount = (float) $locked->fare + (float) $locked->handling_fee;
+                    $custWallet->decrement('locked_balance', min($lockedAmount, (float) $custWallet->locked_balance));
                 }
             }
 
@@ -163,23 +164,24 @@ class MitraController extends Controller
                 $locked->load('mitra', 'customer');
                 $mitra    = $locked->mitra;
                 $customer = $locked->customer;
+                $fee      = (float) $locked->fare + (float) $locked->handling_fee;
 
                 if ($locked->payment_method === 'wallet') {
-                    // Lepas locked_balance customer & debit pembayaran
+                    // Lepas locked_balance customer & debit pembayaran (termasuk biaya penanganan)
                     $custWallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->first();
                     if ($custWallet) {
-                        $custWallet->decrement('locked_balance', min((float) $locked->fare, (float) $custWallet->locked_balance));
+                        $custWallet->decrement('locked_balance', min($fee, (float) $custWallet->locked_balance));
                     }
                     $this->walletService->debit(
                         $customer,
-                        (float) $locked->fare,
+                        $fee,
                         'order_payment',
                         "Pembayaran ZasaRide #{$locked->order_number}",
                         $locked,
                         'zasaride'
                     );
 
-                    // Credit income ke mitra (netto setelah komisi)
+                    // Credit income ke mitra (netto setelah komisi -- biaya penanganan bukan hak mitra)
                     $this->walletService->credit(
                         $mitra,
                         (float) $locked->mitra_income,
@@ -189,10 +191,11 @@ class MitraController extends Controller
                         'zasaride'
                     );
                 } elseif ($locked->payment_method === 'cod') {
-                    // COD: mitra terima cash dari customer, potong komisi platform dari wallet mitra
+                    // COD: mitra terima cash dari customer (termasuk biaya penanganan), potong
+                    // komisi platform + biaya penanganan dari wallet mitra
                     $this->walletService->debitForce(
                         $mitra,
-                        (float) $locked->platform_commission,
+                        (float) $locked->platform_commission + (float) $locked->handling_fee,
                         'platform_commission',
                         "Komisi platform ZasaRide #{$locked->order_number} (COD)",
                         $locked,

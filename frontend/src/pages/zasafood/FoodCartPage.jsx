@@ -13,7 +13,7 @@ function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 export default function FoodCartPage() {
   const { state }  = useLocation()
   const navigate   = useNavigate()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
+  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
   const { merchant, cart, preSelectedSession } = state || {}
 
   const [deliveryInfo,    setDeliveryInfo]    = useState(null) // { address, lat, lng, recipient_name, recipient_phone, notes }
@@ -63,7 +63,7 @@ export default function FoodCartPage() {
 
   const subtotal    = cart.reduce((s, l) => s + l.item.price * l.quantity, 0)
   const deliveryFee = estimate?.delivery_fee ?? 0
-  const total       = Math.max(0, subtotal + deliveryFee - promo.discountAmount)
+  const total       = Math.max(0, subtotal + deliveryFee - promo.discountAmount) + Number(handlingFee || 0)
 
   async function handleOrder() {
     if (!deliveryInfo?.address?.trim()) { setErr('Pilih alamat pengiriman terlebih dahulu.'); return }
@@ -255,6 +255,12 @@ export default function FoodCartPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
               <span style={{ color: 'var(--k-accent)' }}>Diskon Promo</span>
               <span style={{ fontWeight: 700, color: 'var(--k-accent)' }}>-{fmtRp(promo.discountAmount)}</span>
+            </div>
+          )}
+          {handlingFee > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
+              <span style={{ color: 'var(--k-sub)' }}>Biaya Penanganan</span>
+              <span style={{ fontWeight: 600 }}>{fmtRp(handlingFee)}</span>
             </div>
           )}
           {estimate?.estimated_minutes && (

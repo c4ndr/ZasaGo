@@ -18,7 +18,7 @@ const VEHICLE_TYPES = [
 
 export default function JastipPage() {
   const navigate = useNavigate()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
+  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
 
   const [step, setStep] = useState('results')
 
@@ -569,9 +569,12 @@ export default function JastipPage() {
                       <p style={{ fontSize: 12, color: 'var(--k-muted)', textDecoration: 'line-through' }}>{fmt(shippingFee)}</p>
                     )}
                     <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--k-accent)' }}>
-                      {fmt(Math.max(0, shippingFee - promo.discountAmount))}
+                      {fmt(Math.max(0, shippingFee - promo.discountAmount) + Number(handlingFee || 0))}
                       {promo.discountAmount > 0 && <span style={{ fontSize: 12, fontWeight: 600, marginLeft: 6 }}>🎟 Diskon {fmt(promo.discountAmount)}</span>}
                     </p>
+                    {handlingFee > 0 && (
+                      <p style={{ fontSize: 11, color: 'var(--k-muted)', marginTop: 2 }}>Termasuk biaya penanganan {fmt(handlingFee)}</p>
+                    )}
                   </div>
                 ) : (
                   <p style={{ fontSize: 13, color: 'var(--k-muted)' }}>Isi koordinat pickup & tujuan untuk estimasi otomatis</p>

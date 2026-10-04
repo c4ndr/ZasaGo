@@ -45,7 +45,9 @@ class FoodOrderService
             }
         }
 
-        $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo) {
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+
+        $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo, $handlingFee) {
             $merchant = FoodMerchant::lockForUpdate()->findOrFail($data['merchant_id']);
 
             if (!$merchant->isActive()) {
@@ -84,7 +86,7 @@ class FoodOrderService
             $commFood     = (float) AdminSetting::valueOf('food_commission_percent', 15);
             $commDelivery = (float) AdminSetting::valueOf('food_commission_delivery_percent', 10);
             $deliveryFee  = (int) $data['delivery_fee'];
-            $total        = max(0, $subtotal + $deliveryFee - $promoDiscount);
+            $total        = max(0, $subtotal + $deliveryFee - $promoDiscount) + $handlingFee;
 
             $commFoodAmt     = (int) round($subtotal * $commFood / 100);
             $commDeliveryAmt = (int) round($deliveryFee * $commDelivery / 100);
@@ -122,6 +124,7 @@ class FoodOrderService
                 'payment_status'               => $data['payment_method'] === 'wallet' ? 'paid' : 'pending',
                 'promo_code'                   => $data['promo_code'] ?? null,
                 'discount_amount'              => $promoDiscount,
+                'handling_fee'                 => $handlingFee,
                 'notes'                        => $data['notes'] ?? null,
             ]);
 
@@ -625,9 +628,11 @@ class FoodOrderService
 
             $order->update(['payment_status' => 'paid', 'cod_confirmed_at' => now()]);
 
-            // Debit komisi platform dari wallet mitra (debitForce = boleh negatif)
+            // Debit komisi platform dari wallet mitra (debitForce = boleh negatif) --
+            // termasuk biaya penanganan, karena mitra pegang cash itu juga dari pelanggan
+            // tapi bukan hak mitra.
             if ($order->mitra_id && $order->mitra) {
-                $platformComm = $order->platform_commission_food + $order->platform_commission_delivery;
+                $platformComm = $order->platform_commission_food + $order->platform_commission_delivery + $order->handling_fee;
                 if ($platformComm > 0) {
                     $this->walletService->debitForce(
                         $order->mitra,

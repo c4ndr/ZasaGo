@@ -118,9 +118,11 @@ class CustomerController extends Controller
         }
 
         $finalFare = max(0, (int) $calc['fare'] - $promoDiscount);
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
 
         // Hitung ulang commission dan income dari finalFare (setelah promo),
-        // bukan dari $calc yang dihitung dari fare sebelum promo.
+        // bukan dari $calc yang dihitung dari fare sebelum promo. Biaya penanganan
+        // TIDAK ikut jadi basis komisi -- itu murni platform, bukan hak mitra.
         $commissionRate   = (float) ($fare->commission_rate ?? 10);
         $finalCommission  = (int) round($finalFare * $commissionRate / 100);
         $finalMitraIncome = $finalFare - $finalCommission;
@@ -131,18 +133,18 @@ class CustomerController extends Controller
                 return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
             }
             $wallet = Wallet::where('user_id', $user->id)->first();
-            if (!$wallet || $wallet->availableBalance() < $finalFare) {
+            if (!$wallet || $wallet->availableBalance() < $finalFare + $handlingFee) {
                 return response()->json(['message' => 'Saldo wallet tidak cukup.'], 422);
             }
         }
 
         try {
-            $order = DB::transaction(function () use ($data, $user, $calc, $promoDiscount, $finalFare, $finalCommission, $finalMitraIncome, $validatedPromo) {
-                // Kunci saldo agar tidak bisa dipakai order lain
+            $order = DB::transaction(function () use ($data, $user, $calc, $promoDiscount, $finalFare, $finalCommission, $finalMitraIncome, $validatedPromo, $handlingFee) {
+                // Kunci saldo agar tidak bisa dipakai order lain (termasuk biaya penanganan)
                 if ($data['payment_method'] === 'wallet') {
                     Wallet::lockForUpdate()->where('user_id', $user->id)
                         ->first()
-                        ->increment('locked_balance', $finalFare);
+                        ->increment('locked_balance', $finalFare + $handlingFee);
                 }
 
                 $order = RideOrder::create([
@@ -166,6 +168,7 @@ class CustomerController extends Controller
                     'status'              => 'pending',
                     'promo_code'          => $data['promo_code'] ?? null,
                     'discount_amount'     => $promoDiscount,
+                    'handling_fee'        => $handlingFee,
                     'notes'               => $data['notes'] ?? null,
                 ]);
 
@@ -231,11 +234,12 @@ class CustomerController extends Controller
                 'cancelled_at'  => now(),
             ]);
 
-            // Lepas locked_balance saat order wallet dibatalkan
+            // Lepas locked_balance saat order wallet dibatalkan (termasuk biaya penanganan)
             if ($order->payment_method === 'wallet') {
                 $wallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->first();
                 if ($wallet) {
-                    $wallet->decrement('locked_balance', min((float) $order->fare, (float) $wallet->locked_balance));
+                    $lockedAmount = (float) $order->fare + (float) $order->handling_fee;
+                    $wallet->decrement('locked_balance', min($lockedAmount, (float) $wallet->locked_balance));
                 }
             }
         });

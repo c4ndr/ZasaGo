@@ -5,6 +5,7 @@ import LocationSearch from '../../components/LocationSearch'
 import { getCategoryConfig } from '../../utils/homeServiceConfig'
 import { isNative, requestGeolocationPermission } from '../../utils/nativePlatform'
 import { SVC, svcShadow } from '../../utils/svcTheme'
+import useAppInfo from '../../hooks/useAppInfo'
 
 const UNIT_LABEL      = { kg: 'kg', item: 'item', jam: 'jam', sesi: 'sesi' }
 const ADDR_STORAGE_KEY = 'zasahome_last_address'
@@ -41,6 +42,7 @@ export default function HomeCheckoutPage() {
   const [savedAddr,     setSavedAddr]     = useState(null)
   const [addrDismissed, setAddrDismissed] = useState(false)
   const [gpsLoading,    setGpsLoading]    = useState(false)
+  const { handling_fee: handlingFee } = useAppInfo()
 
   useEffect(() => {
     const saved = loadSavedAddress()
@@ -55,7 +57,7 @@ export default function HomeCheckoutPage() {
   const isOnSite      = cfg.flow === 'on_site'
   const servicesTotal = items.reduce((s, i) => s + i.service.price * i.quantity, 0)
   const pickupFee     = !isOnSite && pickupType === 'antar_jemput' ? (provider.pickup_fee ?? 0) : 0
-  const totalPrice    = servicesTotal + pickupFee
+  const totalPrice    = servicesTotal + pickupFee + Number(handlingFee || 0)
 
   const maxHours = items.reduce((m, i) => Math.max(m, i.service.estimated_hours ?? 0), 0)
   const estDone  = estimatedDate(maxHours)
@@ -275,6 +277,13 @@ export default function HomeCheckoutPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, paddingTop: 4 }}>
               <p style={{ fontSize: 13, color: 'var(--k-muted)' }}>🚚 Biaya antar jemput</p>
               <p style={{ fontSize: 13, color: 'var(--k-text)' }}>Rp {pickupFee.toLocaleString('id')}</p>
+            </div>
+          )}
+
+          {handlingFee > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, paddingTop: 4 }}>
+              <p style={{ fontSize: 13, color: 'var(--k-muted)' }}>Biaya Penanganan</p>
+              <p style={{ fontSize: 13, color: 'var(--k-text)' }}>Rp {Number(handlingFee).toLocaleString('id')}</p>
             </div>
           )}
 

@@ -3,11 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import api from '../../services/api'
 import LocationSearch from '../../components/LocationSearch'
 import { SVC, svcShadow } from '../../utils/svcTheme'
+import useAppInfo from '../../hooks/useAppInfo'
 
 export default function ServCheckoutPage() {
   const navigate  = useNavigate()
   const location  = useLocation()
   const { provider, items, totalPrice } = location.state ?? {}
+  const { handling_fee: handlingFee } = useAppInfo()
 
   const [address,     setAddress]     = useState('')
   const [lat,         setLat]         = useState(null)
@@ -22,6 +24,8 @@ export default function ServCheckoutPage() {
     navigate('/serv', { replace: true })
     return null
   }
+
+  const grandTotal = totalPrice + Number(handlingFee || 0)
 
   async function submit() {
     if (!address.trim()) { setError('Alamat harus diisi.'); return }
@@ -72,9 +76,15 @@ export default function ServCheckoutPage() {
               </div>
             )
           })}
+          {handlingFee > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
+              <span style={{ fontSize: 13, color: 'var(--k-sub)' }}>Biaya Penanganan</span>
+              <span style={{ fontWeight: 600, fontSize: 13 }}>Rp {Number(handlingFee).toLocaleString('id')}</span>
+            </div>
+          )}
           <div style={{ borderTop: '1px solid var(--k-border)', marginTop: 10, paddingTop: 10, display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ fontWeight: 700 }}>Total</span>
-            <span style={{ fontWeight: 800, color: 'var(--k-accent)', fontSize: 16 }}>Rp {totalPrice.toLocaleString('id')}</span>
+            <span style={{ fontWeight: 800, color: 'var(--k-accent)', fontSize: 16 }}>Rp {grandTotal.toLocaleString('id')}</span>
           </div>
         </div>
 
@@ -151,7 +161,7 @@ export default function ServCheckoutPage() {
       {/* Bottom bar */}
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, padding: '12px 16px', background: 'var(--k-card)', borderTop: '1px solid var(--k-border)' }}>
         <button onClick={submit} disabled={loading} style={{ width: '100%', padding: '14px', background: loading ? 'var(--k-muted)' : 'var(--k-accent)', color: '#fff', border: 'none', borderRadius: 14, fontWeight: 700, fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer' }}>
-          {loading ? 'Memproses...' : `Pesan — Rp ${totalPrice.toLocaleString('id')}`}
+          {loading ? 'Memproses...' : `Pesan — Rp ${grandTotal.toLocaleString('id')}`}
         </button>
       </div>
     </div>

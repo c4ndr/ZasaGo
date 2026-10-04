@@ -44,7 +44,9 @@ class OrderService
             }
         }
 
-        $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo) {
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+
+        $order = DB::transaction(function () use ($customer, $data, $promoDiscount, $validatedPromo, $handlingFee) {
             $fee     = max(0, (float) $data['shipping_fee'] - $promoDiscount);
             $vtype   = $data['vehicle_type'];
 
@@ -63,10 +65,10 @@ class OrderService
 
             if ($data['payment_method'] === 'wallet') {
                 $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                if ($wallet->availableBalance() < $fee) {
+                if ($wallet->availableBalance() < $fee + $handlingFee) {
                     throw new \Exception('Saldo tidak mencukupi. Silakan top up terlebih dahulu.');
                 }
-                $wallet->increment('locked_balance', $fee);
+                $wallet->increment('locked_balance', $fee + $handlingFee);
             }
 
             return Order::create([
@@ -95,6 +97,7 @@ class OrderService
                 'payment_status'    => 'pending',
                 'promo_code'        => $data['promo_code'] ?? null,
                 'discount_amount'   => $promoDiscount,
+                'handling_fee'      => $handlingFee,
                 'notes'             => $data['notes'] ?? null,
             ]);
         });
@@ -157,7 +160,9 @@ class OrderService
             }
         }
 
-        return DB::transaction(function () use ($customer, $session, $data, $promoDiscount, $validatedPromo) {
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+
+        return DB::transaction(function () use ($customer, $session, $data, $promoDiscount, $validatedPromo, $handlingFee) {
             $fee = max(0, (float) $data['shipping_fee'] - $promoDiscount);
 
             // Validasi asuransi untuk order jastip
@@ -168,10 +173,10 @@ class OrderService
 
             if ($data['payment_method'] === 'wallet') {
                 $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                if ($wallet->availableBalance() < $fee) {
+                if ($wallet->availableBalance() < $fee + $handlingFee) {
                     throw new \Exception('Saldo tidak mencukupi.');
                 }
-                $wallet->increment('locked_balance', $fee);
+                $wallet->increment('locked_balance', $fee + $handlingFee);
             }
 
             // Snapshot komisi saat order dibuat agar tidak terpengaruh perubahan admin setting
@@ -204,6 +209,7 @@ class OrderService
                 'notes'             => $data['notes'] ?? null,
                 'promo_code'        => $data['promo_code'] ?? null,
                 'discount_amount'   => $promoDiscount,
+                'handling_fee'      => $handlingFee,
             ]);
 
             if ($validatedPromo) {
@@ -338,7 +344,7 @@ class OrderService
 
             $customer = $order->customer;
             $mitra    = $order->mitra;
-            $fee      = (float) $order->shipping_fee;
+            $fee      = (float) $order->shipping_fee + (float) $order->handling_fee;
 
             if ($order->payment_method === 'wallet') {
                 // Kurangi locked balance — lockForUpdate mencegah race condition
@@ -351,10 +357,11 @@ class OrderService
             // Mitra income: wallet vs COD berbeda alurnya
             if ($mitra) {
                 if ($order->payment_method === 'cod') {
-                    // COD: mitra terima cash penuh dari pelanggan.
-                    // Pakai debitForce agar order SELALU bisa diselesaikan meski saldo pas-pasan.
-                    // Komisi lebih besar dari saldo menyebabkan saldo minus (hutang ke platform).
-                    $commission = (float) $order->platform_commission;
+                    // COD: mitra terima cash penuh dari pelanggan (termasuk biaya penanganan).
+                    // Biaya penanganan bukan hak mitra -- ikut ditarik balik ke platform di sini,
+                    // sama seperti komisi. Pakai debitForce agar order SELALU bisa diselesaikan
+                    // meski saldo pas-pasan (saldo minus = hutang ke platform).
+                    $commission = (float) $order->platform_commission + (float) $order->handling_fee;
                     if ($commission > 0) {
                         $this->walletService->debitForce($mitra, $commission, 'platform_commission',
                             "Komisi platform order #{$order->order_number} (COD)", $order);
@@ -431,7 +438,8 @@ class OrderService
             // Kembalikan saldo yang terkunci — lockForUpdate mencegah race condition
             if ($locked->payment_method === 'wallet' && $locked->payment_status === 'pending') {
                 $wallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->firstOrFail();
-                $wallet->decrement('locked_balance', min((float) $locked->shipping_fee, (float) $wallet->locked_balance));
+                $lockedAmount = (float) $locked->shipping_fee + (float) $locked->handling_fee;
+                $wallet->decrement('locked_balance', min($lockedAmount, (float) $wallet->locked_balance));
             }
 
             // Jika jastip: kurangi count di sesi

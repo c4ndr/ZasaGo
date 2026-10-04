@@ -143,6 +143,8 @@ class CustomerController extends Controller
             }
         }
         $grandTotal = max(0, $grandTotal - $promoDiscount);
+        $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
+        $grandTotal += $handlingFee;
 
         try {
             $this->homeOrderService->placeHold($user, $grandTotal);
@@ -167,6 +169,7 @@ class CustomerController extends Controller
             'total_price'         => $grandTotal,
             'promo_code'          => $data['promo_code'] ?? null,
             'discount_amount'     => $promoDiscount,
+            'handling_fee'        => $handlingFee,
             'scheduled_pickup_at' => $data['scheduled_at'] ?? null,
             'commission_rate'     => $commRate,
             'platform_commission' => $commission,

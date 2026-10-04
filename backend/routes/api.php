@@ -117,7 +117,7 @@ Route::middleware('auth:sanctum')->post('promos/validate', [PromoValidateControl
 
 // ─── Info aplikasi publik (tanpa auth) ─────────────────────────────────────
 Route::get('app-info', function () {
-    $keys = ['app_name', 'app_tagline', 'app_logo_path', 'maintenance_mode', 'wallet_enabled', 'app_min_version'];
+    $keys = ['app_name', 'app_tagline', 'app_logo_path', 'maintenance_mode', 'wallet_enabled', 'app_min_version', 'handling_fee'];
     $rows = \App\Models\AdminSetting::whereIn('key', $keys)->get()->keyBy('key');
     $logoPath = $rows['app_logo_path']->value ?? '';
 
@@ -147,6 +147,7 @@ Route::get('app-info', function () {
         'maintenance_mode' => ($rows['maintenance_mode']->value ?? '0') === '1',
         'wallet_enabled'   => ($rows['wallet_enabled']->value  ?? '0') === '1',
         'app_min_version'  => $rows['app_min_version']->value  ?? '1.0.0',
+        'handling_fee'     => (int) ($rows['handling_fee']->value ?? 0),
         'features'         => $features,
     ]);
 });

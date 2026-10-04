@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdminSetting;
 use App\Models\HomeOrder;
 use App\Models\HomeProvider;
 use App\Models\HomeService;
@@ -15,6 +16,15 @@ use Tests\TestCase;
 class HomeOrderHttpFlowTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Test ini memverifikasi matematika order/komisi secara presisi -- biaya
+        // penanganan (fitur platform terpisah, nilainya diatur admin) dinolkan di
+        // sini supaya tidak ikut mengacak angka yang sedang diuji.
+        AdminSetting::updateOrCreate(['key' => 'handling_fee'], ['value' => '0', 'type' => 'integer']);
+    }
 
     private function makeCustomer(float $balance): User
     {

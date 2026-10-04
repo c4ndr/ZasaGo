@@ -18,6 +18,7 @@ const GROUPS = [
   { label: '🏷️ Identitas Aplikasi',  keys: ['app_name', 'app_tagline', 'maintenance_mode', 'wallet_enabled', 'app_min_version', 'app_logo_path'] },
   { label: '🚚 Tarif Ongkos Kirim',   keys: ['shipping_motor_base', 'shipping_motor_per_km', 'shipping_mobil_base', 'shipping_mobil_per_km'] },
   { label: '💰 Komisi & Diskon',      keys: ['commission_master_percent', 'commission_jastip_percent', 'discount_master_percent'] },
+  { label: '💳 Biaya Tambahan',       keys: ['handling_fee'] },
   { label: '⚡ JastipQu',             keys: ['corridor_default_meters', 'corridor_max_meters', 'max_jastip_motor', 'max_jastip_mobil'] },
   { label: '🍜 ZasaFood',             keys: ['food_commission_percent', 'food_commission_delivery_percent', 'food_auto_confirm_minutes', 'food_merchant_timeout_minutes', 'food_mitra_assign_radius_km'] },
   { label: '🛒 ZasaShop',             keys: ['mart_commission_percent'] },
@@ -36,7 +37,7 @@ function getSuffix(key) {
   if (key.includes('minutes'))   return 'menit'
   if (key.includes('days'))      return 'hari'
   if (key.includes('_km'))       return 'km'
-  if (key.includes('wallet_minimum') || key.includes('base') || key.includes('per_km') || key.includes('insurance')) return 'Rp'
+  if (key.includes('wallet_minimum') || key.includes('base') || key.includes('per_km') || key.includes('insurance') || key === 'handling_fee') return 'Rp'
   return ''
 }
 

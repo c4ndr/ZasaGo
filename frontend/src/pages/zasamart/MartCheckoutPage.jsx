@@ -24,7 +24,7 @@ const PAYMENT_METHODS = [
 export default function MartCheckoutPage() {
   const navigate     = useNavigate()
   const location     = useLocation()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
+  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
   const seller_id    = location.state?.seller_id
   const cartItemIds  = location.state?.cart_item_ids ?? null
 
@@ -56,7 +56,7 @@ export default function MartCheckoutPage() {
   const shippingFee = hasSellerCoords && deliveryInfo?.lat && deliveryInfo?.lng
     ? Math.max(3000, Math.round(haversine(deliveryInfo.lat, deliveryInfo.lng, sellerLat, sellerLng) * 3000 / 1000) * 1000)
     : 5000
-  const total = Math.max(0, subtotal + shippingFee - promo.discountAmount)
+  const total = Math.max(0, subtotal + shippingFee - promo.discountAmount) + Number(handlingFee || 0)
 
   const place = async () => {
     if (!deliveryInfo?.address?.trim()) { setErr('Pilih alamat pengiriman terlebih dahulu.'); return }
@@ -205,7 +205,13 @@ export default function MartCheckoutPage() {
               <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-accent)' }}>-{fmtRp(promo.discountAmount)}</p>
             </div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0', borderTop: promo.discountAmount > 0 ? 'none' : '1px solid var(--k-border)' }}>
+          {handlingFee > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderTop: '1px solid var(--k-border)' }}>
+              <p style={{ fontSize: 13, color: 'var(--k-muted)' }}>Biaya Penanganan</p>
+              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--k-text)' }}>{fmtRp(handlingFee)}</p>
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0', borderTop: promo.discountAmount > 0 || handlingFee > 0 ? 'none' : '1px solid var(--k-border)' }}>
             <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)' }}>Total</p>
             <p style={{ fontSize: 18, fontWeight: 900, color: SVC.zasashop.fg, textShadow: '0 1px 0 rgba(255,255,255,0.6), 0 2px 3px rgba(0,0,0,0.12)' }}>{fmtRp(total)}</p>
           </div>
