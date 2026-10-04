@@ -220,27 +220,23 @@ export default function ZasaShopPage() {
         </div>
 
         {/* Category chips */}
-        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '0 16px 12px', scrollbarWidth: 'none' }}>
+        <div style={{ display: 'flex', gap: 16, overflowX: 'auto', padding: '0 16px 12px', scrollbarWidth: 'none' }}>
           <button onClick={() => setActiveCat('')} style={{
-            padding: '6px 14px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
-            background: !activecat ? 'var(--k-primary)' : 'var(--k-card)',
-            color: !activecat ? '#fff' : 'var(--k-sub)',
-            fontSize: 12, fontWeight: !activecat ? 700 : 500,
-            border: !activecat ? 'none' : '1px solid var(--k-border)',
-          }}>Semua</button>
+            flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+            background: 'none', border: 'none', padding: '4px 2px', cursor: 'pointer', width: 52,
+          }}>
+            <img src="/illustrations/zasashop.svg" alt="" style={{ width: 32, height: 32, opacity: !activecat ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+            <span style={{ fontSize: 10, fontWeight: !activecat ? 800 : 600, color: !activecat ? SVC.zasashop.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>Semua</span>
+          </button>
           {categories.map(c => (
             <button key={c.id} onClick={() => setActiveCat(c.slug)} style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '5px 14px 5px 8px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
-              background: activecat === c.slug ? 'var(--k-primary)' : 'var(--k-card)',
-              color: activecat === c.slug ? '#fff' : 'var(--k-sub)',
-              fontSize: 12, fontWeight: activecat === c.slug ? 700 : 500,
-              border: activecat === c.slug ? 'none' : '1px solid var(--k-border)',
+              flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+              background: 'none', border: 'none', padding: '4px 2px', cursor: 'pointer', width: 52,
             }}>
               {CATEGORY_ILLUSTRATIONS[c.slug]
-                ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 18, height: 18 }} />
-                : c.icon}
-              {c.name}
+                ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 32, height: 32, opacity: activecat === c.slug ? 1 : 0.7, transition: 'opacity 0.2s' }} />
+                : <span style={{ fontSize: 24, opacity: activecat === c.slug ? 1 : 0.7 }}>{c.icon}</span>}
+              <span style={{ fontSize: 10, fontWeight: activecat === c.slug ? 800 : 600, color: activecat === c.slug ? SVC.zasashop.fg : 'var(--k-sub)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
             </button>
           ))}
         </div>
