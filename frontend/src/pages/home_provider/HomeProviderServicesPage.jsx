@@ -154,6 +154,21 @@ export default function HomeProviderServicesPage() {
           </div>
         </div>
       )}
+
+      {/* Bottom nav */}
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100, background: 'var(--k-card)', borderTop: '1px solid var(--k-border)', display: 'flex', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        {[
+          { illustration: '/illustrations/zasahome.svg',    label: 'Dashboard', path: '/home/provider' },
+          { illustration: '/illustrations/nav_layanan.svg', label: 'Layanan',   path: null },
+          { illustration: '/illustrations/nav_akun.svg',    label: 'Akun',      path: '/home/provider/settings' },
+        ].map(item => (
+          <button key={item.label} onClick={() => item.path && navigate(item.path)}
+            style={{ flex: 1, padding: '10px 4px 8px', border: 'none', cursor: 'pointer', background: 'transparent', color: !item.path ? SVC.zasahome.fg : 'var(--k-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+            <img src={item.illustration} alt="" style={{ width: 22, height: 22, filter: !item.path ? 'none' : 'grayscale(1) opacity(0.5)' }} />
+            <span style={{ fontSize: 10, fontWeight: !item.path ? 700 : 400 }}>{item.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
