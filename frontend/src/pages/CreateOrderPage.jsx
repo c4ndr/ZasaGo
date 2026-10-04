@@ -362,10 +362,10 @@ export default function CreateOrderPage() {
               <div>
                 <label className="label">Tipe Armada</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  {[{ v: 'motor', emoji: '🏍️', label: 'Motor' }, { v: 'mobil', emoji: '🚗', label: 'Mobil' }].map(({ v, emoji, label }) => (
+                  {[{ v: 'motor', illustration: '/illustrations/vehicle_motor.svg', label: 'Motor' }, { v: 'mobil', illustration: '/illustrations/vehicle_mobil.svg', label: 'Mobil' }].map(({ v, illustration, label }) => (
                     <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, cursor: 'pointer', border: `1.5px solid ${form.vehicle_type === v ? 'var(--k-accent)' : 'var(--k-border)'}`, background: form.vehicle_type === v ? 'var(--k-glow)' : 'var(--k-card2)', transition: 'all 0.2s' }}>
                       <input type="radio" name="vehicle_type" value={v} checked={form.vehicle_type === v} onChange={handleChange} style={{ display: 'none' }} />
-                      <span style={{ fontSize: 20 }}>{emoji}</span>
+                      <img src={illustration} alt="" style={{ width: 24, height: 24 }} />
                       <span style={{ color: 'var(--k-text)', fontSize: 14, fontWeight: 600 }}>{label}</span>
                     </label>
                   ))}
@@ -402,10 +402,10 @@ export default function CreateOrderPage() {
               <div>
                 <label className="label">Metode Pembayaran</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  {[{ v: 'wallet', emoji: '💳', label: 'Saldo Wallet' }, { v: 'cod', emoji: '💵', label: 'COD / Tunai' }].filter(({ v }) => v !== 'wallet' || walletEnabled).map(({ v, emoji, label }) => (
+                  {[{ v: 'wallet', illustration: '/illustrations/nav_wallet.svg', label: 'Saldo Wallet' }, { v: 'cod', illustration: '/illustrations/pay_cod.svg', label: 'COD / Tunai' }].filter(({ v }) => v !== 'wallet' || walletEnabled).map(({ v, illustration, label }) => (
                     <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, cursor: 'pointer', border: `1.5px solid ${form.payment_method === v ? 'var(--k-accent)' : 'var(--k-border)'}`, background: form.payment_method === v ? 'var(--k-glow)' : 'var(--k-card2)', transition: 'all 0.2s' }}>
                       <input type="radio" name="payment_method" value={v} checked={form.payment_method === v} onChange={handleChange} style={{ display: 'none' }} />
-                      <span style={{ fontSize: 18 }}>{emoji}</span>
+                      <img src={illustration} alt="" style={{ width: 22, height: 22 }} />
                       <span style={{ color: 'var(--k-text)', fontSize: 13, fontWeight: 600 }}>{label}</span>
                     </label>
                   ))}

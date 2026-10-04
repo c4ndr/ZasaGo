@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { SVC, svcShadow } from '../utils/svcTheme'
 
 const SERVICES = [
-  { emoji: '🛵', name: 'ZasaRide', tagline: 'Ojek & Antar',       desc: 'Antar jemput & perjalanan ekspres ke seluruh area layanan.',   svc: 'zasaride', route: '/ride' },
-  { emoji: '🍔', name: 'ZasaFood', tagline: 'Pesan Makanan',      desc: 'Ratusan menu dari warung dan restoran lokal favoritmu.',        svc: 'zasafood', route: '/food' },
-  { emoji: '🛒', name: 'ZasaMart', tagline: 'Belanja Lokal',      desc: 'Produk kebutuhan dari pedagang lokal yang terpercaya.',         svc: 'zasashop', route: '/mart' },
-  { emoji: '🏠', name: 'ZasaHome', tagline: 'Jasa Rumah',         desc: 'Cleaning, laundry, pijat, tukang — semua bisa dipesan.',        svc: 'zasahome', route: '/home' },
+  { illustration: '/illustrations/zasaride.svg', name: 'ZasaRide', tagline: 'Ojek & Antar',       desc: 'Antar jemput & perjalanan ekspres ke seluruh area layanan.',   svc: 'zasaride', route: '/ride' },
+  { illustration: '/illustrations/zasafood.svg', name: 'ZasaFood', tagline: 'Pesan Makanan',      desc: 'Ratusan menu dari warung dan restoran lokal favoritmu.',        svc: 'zasafood', route: '/food' },
+  { illustration: '/illustrations/zasashop.svg', name: 'ZasaMart', tagline: 'Belanja Lokal',      desc: 'Produk kebutuhan dari pedagang lokal yang terpercaya.',         svc: 'zasashop', route: '/mart' },
+  { illustration: '/illustrations/zasahome.svg', name: 'ZasaHome', tagline: 'Jasa Rumah',         desc: 'Cleaning, laundry, pijat, tukang — semua bisa dipesan.',        svc: 'zasahome', route: '/home' },
 ]
 
 const STEPS = [
@@ -129,8 +129,10 @@ export default function LandingPage() {
               <button key={s.name} onClick={() => navigate(s.route)}
                 style={{ background: bg, borderRadius: 20, border: 'none', padding: '20px 16px', textAlign: 'left', cursor: 'pointer',
                   transition: 'transform 0.15s, box-shadow 0.15s', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(rgb) }}>
-                <div style={{ position: 'relative', width: 52, height: 52, borderRadius: 16, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, marginBottom: 12,
-                  boxShadow: `0 3px 8px rgba(${rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${rgb},0.4)` }}>{s.emoji}</div>
+                <div style={{ position: 'relative', width: 52, height: 52, borderRadius: 16, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12,
+                  boxShadow: `0 3px 8px rgba(${rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${rgb},0.4)` }}>
+                  <img src={s.illustration} alt="" style={{ width: 34, height: 34 }} />
+                </div>
                 <p style={{ position: 'relative', fontSize: 15, fontWeight: 900, color: fg, margin: '0 0 3px' }}>{s.name}</p>
                 <p style={{ position: 'relative', fontSize: 11, fontWeight: 700, color: fg, opacity: 0.85, margin: '0 0 6px', letterSpacing: '0.03em' }}>{s.tagline}</p>
                 <p style={{ position: 'relative', fontSize: 12, color: fg, opacity: 0.72, margin: 0, lineHeight: 1.5 }}>{s.desc}</p>

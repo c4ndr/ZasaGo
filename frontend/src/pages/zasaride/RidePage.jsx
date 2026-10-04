@@ -519,8 +519,8 @@ export default function RidePage() {
               <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Kendaraan</p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 18 }}>
                 {[
-                  { type: 'motor', emoji: '🏍️', label: 'Motor', sub: 'Lebih cepat & hemat' },
-                  { type: 'mobil', emoji: '🚗', label: 'Mobil', sub: 'Lebih nyaman' },
+                  { type: 'motor', illustration: '/illustrations/vehicle_motor.svg', label: 'Motor', sub: 'Lebih cepat & hemat' },
+                  { type: 'mobil', illustration: '/illustrations/vehicle_mobil.svg', label: 'Mobil', sub: 'Lebih nyaman' },
                 ].map(v => (
                   <button key={v.type} onClick={() => setVehicle(v.type)} style={{
                     background: vehicleType === v.type ? `rgba(${SVC.zasaride.rgb},0.12)` : 'var(--k-card)',
@@ -528,7 +528,7 @@ export default function RidePage() {
                     borderRadius: 14, padding: '12px', cursor: 'pointer', textAlign: 'left',
                     boxShadow: vehicleType === v.type ? `0 0 0 3px rgba(${SVC.zasaride.rgb},0.15)` : 'none',
                   }}>
-                    <div style={{ fontSize: 24, marginBottom: 4 }}>{v.emoji}</div>
+                    <img src={v.illustration} alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                     <p style={{ fontWeight: 800, fontSize: 14 }}>{v.label}</p>
                     <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{v.sub}</p>
                   </button>
@@ -539,8 +539,8 @@ export default function RidePage() {
               <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Jenis Perjalanan</p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 18 }}>
                 {[
-                  { type: 'regular', emoji: '🚗', label: 'Reguler', sub: 'Perjalanan biasa' },
-                  { type: 'school',  emoji: '🎒', label: 'Antar Sekolah', sub: 'Foto bukti tiba wajib' },
+                  { type: 'regular', illustration: '/illustrations/vehicle_mobil.svg', label: 'Reguler', sub: 'Perjalanan biasa' },
+                  { type: 'school',  illustration: '/illustrations/ride_school.svg',   label: 'Antar Sekolah', sub: 'Foto bukti tiba wajib' },
                 ].map(v => (
                   <button key={v.type} onClick={() => setRideType(v.type)} style={{
                     background: rideType === v.type ? 'rgba(59,130,246,0.08)' : 'var(--k-card)',
@@ -548,7 +548,7 @@ export default function RidePage() {
                     borderRadius: 14, padding: '12px', cursor: 'pointer', textAlign: 'left',
                     boxShadow: rideType === v.type ? '0 0 0 3px rgba(59,130,246,0.1)' : 'none',
                   }}>
-                    <div style={{ fontSize: 22, marginBottom: 4 }}>{v.emoji}</div>
+                    <img src={v.illustration} alt="" style={{ width: 26, height: 26, marginBottom: 4 }} />
                     <p style={{ fontWeight: 800, fontSize: 13 }}>{v.label}</p>
                     <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{v.sub}</p>
                   </button>
@@ -711,15 +711,15 @@ export default function RidePage() {
               <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Metode Bayar</p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
                 {[
-                  { method: 'cod',    emoji: '💵', label: 'Tunai (COD)', sub: 'Bayar langsung ke driver' },
-                  { method: 'wallet', emoji: '💳', label: 'Wallet',       sub: 'Bayar otomatis saat selesai' },
+                  { method: 'cod',    illustration: '/illustrations/pay_cod.svg',  label: 'Tunai (COD)', sub: 'Bayar langsung ke driver' },
+                  { method: 'wallet', illustration: '/illustrations/nav_wallet.svg', label: 'Wallet',       sub: 'Bayar otomatis saat selesai' },
                 ].filter(v => v.method !== 'wallet' || walletEnabled).map(v => (
                   <button key={v.method} onClick={() => setPayMethod(v.method)} style={{
                     background: payMethod === v.method ? `rgba(${SVC.zasaride.rgb},0.12)` : 'var(--k-card)',
                     border: `1.5px solid ${payMethod === v.method ? SVC.zasaride.fg : 'var(--k-border)'}`,
                     borderRadius: 14, padding: '12px', cursor: 'pointer', textAlign: 'left',
                   }}>
-                    <div style={{ fontSize: 18, marginBottom: 4 }}>{v.emoji}</div>
+                    <img src={v.illustration} alt="" style={{ width: 22, height: 22, marginBottom: 4 }} />
                     <p style={{ fontWeight: 700, fontSize: 13 }}>{v.label}</p>
                     <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{v.sub}</p>
                   </button>

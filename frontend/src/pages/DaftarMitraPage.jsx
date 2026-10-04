@@ -6,7 +6,7 @@ const LOGO = () => (
 
 const MITRA_TYPES = [
   {
-    emoji: '🛵',
+    illustration: '/illustrations/kirim_barang.svg',
     name: 'Mitra Kurir / Ojek',
     desc: 'Antar dokumen, paket, dan penumpang menggunakan motor.',
     reqs: ['KTP & SIM C aktif', 'Motor kondisi baik', 'Smartphone Android'],
@@ -14,7 +14,7 @@ const MITRA_TYPES = [
     rgb: '184,134,11',
   },
   {
-    emoji: '🍔',
+    illustration: '/illustrations/zasafood.svg',
     name: 'Mitra ZasaFood',
     desc: 'Antar pesanan makanan dari merchant ke pelanggan.',
     reqs: ['KTP aktif', 'Motor/sepeda', 'Tas pengiriman (disediakan)'],
@@ -22,7 +22,7 @@ const MITRA_TYPES = [
     rgb: '192,67,92',
   },
   {
-    emoji: '🛒',
+    illustration: '/illustrations/zasashop.svg',
     name: 'Mitra ZasaMart',
     desc: 'Belanja dan antar produk dari pedagang lokal ke pelanggan.',
     reqs: ['KTP aktif', 'Motor', 'Kapasitas angkut barang cukup'],
@@ -30,7 +30,7 @@ const MITRA_TYPES = [
     rgb: '46,125,91',
   },
   {
-    emoji: '🏠',
+    illustration: '/illustrations/zasahome.svg',
     name: 'Penyedia Jasa ZasaHome',
     desc: 'Sediakan jasa rumah: laundry, pijat, cleaning, atau tukang.',
     reqs: ['KTP aktif', 'Sertifikat keahlian (jika ada)', 'Foto portofolio'],
@@ -106,7 +106,9 @@ export default function DaftarMitraPage() {
             {MITRA_TYPES.map(m => (
               <div key={m.name} style={{ background: 'var(--k-card)', borderRadius: 16, border: '1px solid var(--k-border)', overflow: 'hidden' }}>
                 <div style={{ padding: '16px', display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-                  <div style={{ width: 48, height: 48, borderRadius: 14, background: `rgba(${m.rgb},0.1)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>{m.emoji}</div>
+                  <div style={{ width: 48, height: 48, borderRadius: 14, background: `rgba(${m.rgb},0.1)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <img src={m.illustration} alt="" style={{ width: 32, height: 32 }} />
+                  </div>
                   <div style={{ flex: 1 }}>
                     <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)', margin: '0 0 4px' }}>{m.name}</p>
                     <p style={{ fontSize: 12, color: 'var(--k-muted)', margin: '0 0 10px', lineHeight: 1.5 }}>{m.desc}</p>

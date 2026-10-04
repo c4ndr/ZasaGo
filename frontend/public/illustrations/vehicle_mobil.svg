@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="mobilBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6BDB"/><stop offset="1" stop-color="#4B2F94"/></linearGradient>
+  </defs>
+  <ellipse cx="32" cy="54" rx="26" ry="3.5" fill="#1E2A3B" opacity="0.15"/>
+  <path d="M8 38 L14 24 H42 L50 38 Z" fill="url(#mobilBody)"/>
+  <path d="M6 38 H58 V46 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 Z" fill="url(#mobilBody)"/>
+  <path d="M18 27 H38 L43 37 H15 Z" fill="#C9B2F5" opacity="0.85"/>
+  <circle cx="18" cy="48" r="6" fill="#18233A"/>
+  <circle cx="18" cy="48" r="2.4" fill="#D3DEEC"/>
+  <circle cx="46" cy="48" r="6" fill="#18233A"/>
+  <circle cx="46" cy="48" r="2.4" fill="#D3DEEC"/>
+</svg>

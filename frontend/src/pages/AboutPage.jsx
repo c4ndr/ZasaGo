@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 const VERSION = '1.0.0'
 
 const MODULES = [
-  { emoji: '🛵', name: 'ZasaGo',    desc: 'Ojek & pengiriman ekspres', color: 'var(--k-warn)',   rgb: '184,134,11', path: '/layanan' },
-  { emoji: '🍔', name: 'ZasaFood',  desc: 'Pesan makanan dari merchant terdekat', color: 'var(--k-danger)', rgb: '192,67,92', path: '/layanan' },
-  { emoji: '🛒', name: 'ZasaMart',  desc: 'Belanja produk dari pedagang lokal', color: 'var(--k-accent)', rgb: '46,125,91', path: '/layanan' },
-  { emoji: '🏠', name: 'ZasaHome',  desc: 'Jasa layanan rumah & kebersihan', color: 'var(--k-primary)', rgb: '40,55,75', path: '/layanan' },
+  { illustration: '/illustrations/kirim_barang.svg', name: 'ZasaGo',    desc: 'Ojek & pengiriman ekspres', color: 'var(--k-warn)',   rgb: '184,134,11', path: '/layanan' },
+  { illustration: '/illustrations/zasafood.svg', name: 'ZasaFood',  desc: 'Pesan makanan dari merchant terdekat', color: 'var(--k-danger)', rgb: '192,67,92', path: '/layanan' },
+  { illustration: '/illustrations/zasashop.svg', name: 'ZasaMart',  desc: 'Belanja produk dari pedagang lokal', color: 'var(--k-accent)', rgb: '46,125,91', path: '/layanan' },
+  { illustration: '/illustrations/zasahome.svg', name: 'ZasaHome',  desc: 'Jasa layanan rumah & kebersihan', color: 'var(--k-primary)', rgb: '40,55,75', path: '/layanan' },
 ]
 
 const INFO_ROWS = [
@@ -56,7 +56,9 @@ export default function AboutPage() {
             {MODULES.map(m => (
               <button key={m.name} onClick={() => navigate(m.path)}
                 style={{ background: 'var(--k-card)', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', textAlign: 'left', width: '100%' }}>
-                <div style={{ width: 44, height: 44, borderRadius: 13, background: `rgba(${m.rgb},0.12)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{m.emoji}</div>
+                <div style={{ width: 44, height: 44, borderRadius: 13, background: `rgba(${m.rgb},0.12)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <img src={m.illustration} alt="" style={{ width: 30, height: 30 }} />
+                </div>
                 <div style={{ flex: 1 }}>
                   <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--k-text)', margin: 0 }}>{m.name}</p>
                   <p style={{ fontSize: 12, color: 'var(--k-muted)', margin: '2px 0 0' }}>{m.desc}</p>

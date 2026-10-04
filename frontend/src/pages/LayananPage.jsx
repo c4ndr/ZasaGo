@@ -8,7 +8,7 @@ const LOGO = () => (
 const SERVICES = [
   {
     key: 'zasago',
-    emoji: '🛵',
+    illustration: '/illustrations/kirim_barang.svg',
     name: 'ZasaGo',
     tagline: 'Ojek & Pengiriman Ekspres',
     svc: SVC.zasago,
@@ -29,7 +29,7 @@ const SERVICES = [
   },
   {
     key: 'zasafood',
-    emoji: '🍔',
+    illustration: '/illustrations/zasafood.svg',
     name: 'ZasaFood',
     tagline: 'Pesan Makanan dari Merchant Lokal',
     svc: SVC.zasafood,
@@ -50,7 +50,7 @@ const SERVICES = [
   },
   {
     key: 'zasamart',
-    emoji: '🛒',
+    illustration: '/illustrations/zasashop.svg',
     name: 'ZasaMart',
     tagline: 'Belanja Produk Lokal',
     svc: SVC.zasashop,
@@ -71,7 +71,7 @@ const SERVICES = [
   },
   {
     key: 'zasahome',
-    emoji: '🏠',
+    illustration: '/illustrations/zasahome.svg',
     name: 'ZasaHome',
     tagline: 'Jasa Layanan Rumah',
     svc: SVC.zasahome,
@@ -92,7 +92,7 @@ const SERVICES = [
   },
   {
     key: 'zasaride',
-    emoji: '🚗',
+    illustration: '/illustrations/zasaride.svg',
     name: 'ZasaRide',
     tagline: 'Transportasi Online Terdekat',
     svc: SVC.zasaride,
@@ -113,7 +113,7 @@ const SERVICES = [
   },
   {
     key: 'zasaserv',
-    emoji: '🔧',
+    illustration: '/illustrations/zasaserv.svg',
     name: 'ZasaServis',
     tagline: 'Servis & Perbaikan Profesional',
     svc: SVC.zasaserv,
@@ -163,7 +163,9 @@ export default function LayananPage() {
           <div key={s.key} style={{ background: 'var(--k-card)', borderRadius: 20, border: '1px solid var(--k-border)', overflow: 'hidden' }}>
             {/* Service header */}
             <div style={{ background: s.svc.bg, padding: '20px 18px', display: 'flex', alignItems: 'center', gap: 14, borderBottom: '1px solid var(--k-border)', position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'relative', width: 56, height: 56, borderRadius: 18, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0, boxShadow: svcShadow(s.svc.rgb) }}>{s.emoji}</div>
+              <div style={{ position: 'relative', width: 56, height: 56, borderRadius: 18, background: 'var(--k-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: svcShadow(s.svc.rgb) }}>
+                <img src={s.illustration} alt="" style={{ width: 38, height: 38 }} />
+              </div>
               <div style={{ position: 'relative' }}>
                 <p style={{ fontSize: 18, fontWeight: 900, color: s.svc.fg, margin: 0 }}>{s.name}</p>
                 <p style={{ fontSize: 12, color: s.svc.fg, fontWeight: 700, margin: '2px 0 0', opacity: 0.85 }}>{s.tagline}</p>

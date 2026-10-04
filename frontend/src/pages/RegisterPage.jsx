@@ -32,12 +32,12 @@ const SHOP_CATEGORIES = [
 ]
 
 const MITRA_TYPES = [
-  { value: 'mitra_motor',   emoji: '🏍️', label: 'Mitra Motor',        desc: 'ZasaGo, ZasaRide & pengiriman dengan motor',   svc: 'zasago' },
-  { value: 'mitra_mobil',   emoji: '🚗', label: 'Mitra Mobil',        desc: 'ZasaGo, ZasaRide & pengiriman kapasitas besar', svc: 'zasago' },
-  { value: 'merchant',      emoji: '🏪', label: 'Merchant Makanan',   desc: 'Buka warung / restoran online',        svc: 'zasafood' },
-  { value: 'home_provider', emoji: '🏠', label: 'Provider Rumahan',   desc: 'Laundry, pijat, cleaning, tukang',     svc: 'zasahome' },
-  { value: 'seller',        emoji: '🛒', label: 'Seller ZasaShop',    desc: 'Jual produk lokal di ZasaShop',        svc: 'zasashop' },
-  { value: 'serv_provider', emoji: '🔧', label: 'Teknisi ZasaServis', desc: 'Tawarkan jasa servis & perbaikan',     svc: 'zasaserv' },
+  { value: 'mitra_motor',   illustration: '/illustrations/vehicle_motor.svg', label: 'Mitra Motor',        desc: 'ZasaGo, ZasaRide & pengiriman dengan motor',   svc: 'zasago' },
+  { value: 'mitra_mobil',   illustration: '/illustrations/vehicle_mobil.svg', label: 'Mitra Mobil',        desc: 'ZasaGo, ZasaRide & pengiriman kapasitas besar', svc: 'zasago' },
+  { value: 'merchant',      illustration: '/illustrations/zasafood.svg',      label: 'Merchant Makanan',   desc: 'Buka warung / restoran online',        svc: 'zasafood' },
+  { value: 'home_provider', illustration: '/illustrations/zasahome.svg',      label: 'Provider Rumahan',   desc: 'Laundry, pijat, cleaning, tukang',     svc: 'zasahome' },
+  { value: 'seller',        illustration: '/illustrations/zasashop.svg',      label: 'Seller ZasaShop',    desc: 'Jual produk lokal di ZasaShop',        svc: 'zasashop' },
+  { value: 'serv_provider', illustration: '/illustrations/zasaserv.svg',      label: 'Teknisi ZasaServis', desc: 'Tawarkan jasa servis & perbaikan',     svc: 'zasaserv' },
 ]
 
 const EMPTY_FORM = {
@@ -183,9 +183,9 @@ export default function RegisterPage() {
           {MITRA_TYPES.map(t => (
             <button key={t.value} onClick={() => setMitraRole(t.value)} style={{ width: '100%', border: 'none', padding: 0, cursor: 'pointer', background: 'none', borderRadius: 20, textAlign: 'left' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 18px', background: 'var(--k-card)', borderRadius: 20, border: '1.5px solid var(--k-border)', boxShadow: '0 2px 12px rgba(0,0,0,0.04)', transition: 'all .2s' }}>
-                <div style={{ width: 52, height: 52, background: 'var(--k-surface)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0,
+                <div style={{ width: 52, height: 52, background: 'var(--k-surface)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                   boxShadow: `0 3px 8px rgba(${SVC[t.svc].rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC[t.svc].rgb},0.4)` }}>
-                  {t.emoji}
+                  <img src={t.illustration} alt="" style={{ width: 32, height: 32 }} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', marginBottom: 3 }}>{t.label}</p>
@@ -222,8 +222,8 @@ export default function RegisterPage() {
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {mitraInfo && (
-            <div style={{ width: 52, height: 52, background: 'rgba(255,255,255,0.15)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, backdropFilter: 'blur(4px)' }}>
-              {mitraInfo.emoji}
+            <div style={{ width: 52, height: 52, background: 'rgba(255,255,255,0.15)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}>
+              <img src={mitraInfo.illustration} alt="" style={{ width: 34, height: 34 }} />
             </div>
           )}
           {accountType === 'pelanggan' && (

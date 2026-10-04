@@ -265,14 +265,14 @@ export default function DashboardPage() {
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/mitra/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
                 <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
-                  <div style={{ fontSize: 22, marginBottom: 4 }}>🛵</div>
+                  <img src="/illustrations/kirim_barang.svg" alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                   <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasago-fg)' }}>ZasaGo</p>
                 </div>
               </Link>
               {feat.zasafood !== false && (
                 <Link to="/mitra/food/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
                   <div style={{ background: 'var(--k-zasafood-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
-                    <div style={{ fontSize: 22, marginBottom: 4 }}>🍜</div>
+                    <img src="/illustrations/zasafood.svg" alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasafood-fg)' }}>ZasaFood</p>
                   </div>
                 </Link>
@@ -280,7 +280,7 @@ export default function DashboardPage() {
               {feat.zasamart !== false && (
                 <Link to="/mitra/mart/orders" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
                   <div style={{ background: 'var(--k-zasashop-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
-                    <div style={{ fontSize: 22, marginBottom: 4 }}>🛒</div>
+                    <img src="/illustrations/zasashop.svg" alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasashop-fg)' }}>ZasaShop</p>
                   </div>
                 </Link>
@@ -288,14 +288,14 @@ export default function DashboardPage() {
               {feat.zasaride === true && (
                 <Link to="/mitra/ride" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
                   <div style={{ background: 'var(--k-zasaride-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
-                    <div style={{ fontSize: 22, marginBottom: 4 }}>🚗</div>
+                    <img src="/illustrations/zasaride.svg" alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                     <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasaride-fg)' }}>ZasaRide</p>
                   </div>
                 </Link>
               )}
               <Link to="/mitra/gps" style={{ flex: 1, minWidth: 80, textDecoration: 'none' }}>
                 <div style={{ background: 'var(--k-zasago-bg)', borderRadius: 16, padding: '11px 9px', textAlign: 'center', border: '1px solid var(--k-border)' }}>
-                  <div style={{ fontSize: 22, marginBottom: 4 }}>📍</div>
+                  <img src="/illustrations/nav_gps.svg" alt="" style={{ width: 28, height: 28, marginBottom: 4 }} />
                   <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-zasago-fg)' }}>GPS</p>
                 </div>
               </Link>

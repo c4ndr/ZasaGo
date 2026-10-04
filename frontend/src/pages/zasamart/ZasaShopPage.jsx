@@ -23,6 +23,17 @@ const SORT_OPTIONS = [
   { value: 'rating', label: 'Rating' },
 ]
 
+// Kategori Mart dikelola admin (dinamis dari DB) -- dipetakan ke ilustrasi 3D
+// kalau slug-nya dikenal, sisanya tetap jatuh ke emoji c.icon dari backend.
+const CATEGORY_ILLUSTRATIONS = {
+  'makanan-minuman':      '/illustrations/categories/shop_makanan_minuman.svg',
+  'fashion-pakaian':      '/illustrations/categories/shop_fashion.svg',
+  'kerajinan-seni':       '/illustrations/categories/shop_kerajinan.svg',
+  pertanian:              '/illustrations/categories/shop_pertanian.svg',
+  'perawatan-kecantikan': '/illustrations/categories/shop_kecantikan.svg',
+  lainnya:                '/illustrations/categories/shop_lainnya.svg',
+}
+
 function ProductCard({ product, onClick }) {
   const img = product.images?.[0]
   const disc = product.compare_price > product.price
@@ -219,12 +230,18 @@ export default function ZasaShopPage() {
           }}>Semua</button>
           {categories.map(c => (
             <button key={c.id} onClick={() => setActiveCat(c.slug)} style={{
-              padding: '6px 14px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
+              display: 'flex', alignItems: 'center', gap: 6,
+              padding: '5px 14px 5px 8px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
               background: activecat === c.slug ? 'var(--k-primary)' : 'var(--k-card)',
               color: activecat === c.slug ? '#fff' : 'var(--k-sub)',
               fontSize: 12, fontWeight: activecat === c.slug ? 700 : 500,
               border: activecat === c.slug ? 'none' : '1px solid var(--k-border)',
-            }}>{c.icon} {c.name}</button>
+            }}>
+              {CATEGORY_ILLUSTRATIONS[c.slug]
+                ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 18, height: 18 }} />
+                : c.icon}
+              {c.name}
+            </button>
           ))}
         </div>
       </div>
@@ -288,7 +305,9 @@ export default function ZasaShopPage() {
                   padding: '12px 8px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
                   alignItems: 'center', gap: 6,
                 }}>
-                  <span style={{ fontSize: 26 }}>{c.icon}</span>
+                  {CATEGORY_ILLUSTRATIONS[c.slug]
+                    ? <img src={CATEGORY_ILLUSTRATIONS[c.slug]} alt="" style={{ width: 32, height: 32 }} />
+                    : <span style={{ fontSize: 26 }}>{c.icon}</span>}
                   <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--k-text)', textAlign: 'center', lineHeight: 1.2 }}>{c.name}</span>
                 </button>
               ))}

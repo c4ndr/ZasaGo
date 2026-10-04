@@ -6,10 +6,10 @@ import api from '../../services/api'
 import { SVC } from '../../utils/svcTheme'
 
 const MODULE_META = {
-  zasago:   { label: 'ZasaGo',   emoji: '🛵', color: SVC.zasago.fg,   bg: SVC.zasago.bg   },
-  zasafood: { label: 'ZasaFood', emoji: '🍜', color: SVC.zasafood.fg, bg: SVC.zasafood.bg },
-  zasamart: { label: 'ZasaMart', emoji: '🛒', color: SVC.zasashop.fg, bg: SVC.zasashop.bg },
-  zasaride: { label: 'ZasaRide', emoji: '🚗', color: SVC.zasaride.fg, bg: SVC.zasaride.bg },
+  zasago:   { label: 'ZasaGo',   illustration: '/illustrations/kirim_barang.svg', color: SVC.zasago.fg,   bg: SVC.zasago.bg   },
+  zasafood: { label: 'ZasaFood', illustration: '/illustrations/zasafood.svg',     color: SVC.zasafood.fg, bg: SVC.zasafood.bg },
+  zasamart: { label: 'ZasaMart', illustration: '/illustrations/zasashop.svg',     color: SVC.zasashop.fg, bg: SVC.zasashop.bg },
+  zasaride: { label: 'ZasaRide', illustration: '/illustrations/zasaride.svg',     color: SVC.zasaride.fg, bg: SVC.zasaride.bg },
 }
 
 const STATUS_LABEL = {
@@ -235,9 +235,8 @@ export default function MitraAktivitasPage() {
                   width: 44, height: 44, borderRadius: 13, flexShrink: 0,
                   background: meta.bg,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 22,
                 }}>
-                  {meta.emoji}
+                  <img src={meta.illustration} alt="" style={{ width: 28, height: 28 }} />
                 </div>
 
                 {/* Info */}
