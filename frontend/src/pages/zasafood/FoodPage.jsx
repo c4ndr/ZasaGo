@@ -173,7 +173,7 @@ export default function FoodPage() {
               <div style={{ flex: 1, background: 'var(--k-card)', border: `1.5px solid ${SVC.zasafood.fg}`, borderRadius: 12, display: 'flex', alignItems: 'center', padding: '0 12px', gap: 8 }}>
                 <Search size={15} color="var(--k-muted)" strokeWidth={1.9} />
                 <input ref={searchRef} value={search} onChange={e => setSearch(e.target.value)}
-                  placeholder="Cari menu..."
+                  placeholder="Cari menu atau warung..."
                   style={{ flex: 1, background: 'none', border: 'none', outline: 'none', color: 'var(--k-text)', fontSize: 13, padding: '10px 0' }} />
                 {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', color: 'var(--k-muted)', cursor: 'pointer', padding: 0, display: 'flex' }}><X size={15} strokeWidth={2} /></button>}
               </div>

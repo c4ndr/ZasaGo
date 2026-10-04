@@ -38,7 +38,14 @@ class CustomerController extends Controller
             ->whereHas('seller', fn($q) => $q->where('status', 'active'))
             ->when($request->category, fn($q) => $q->whereHas('category', fn($q2) => $q2->where('slug', $request->category)))
             ->when($request->seller_id, fn($q) => $q->where('seller_id', $request->seller_id))
-            ->when($request->search, fn($q) => $q->where('name', 'like', "%{$request->search}%"))
+            ->when($request->search, function ($q) use ($request) {
+                // Cocokkan nama produk ATAU nama toko -- search nama toko harus
+                // nemu semua produknya meski nama produknya tidak mengandung kata itu.
+                $q->where(function ($q2) use ($request) {
+                    $q2->where('name', 'like', "%{$request->search}%")
+                        ->orWhereHas('seller', fn($q3) => $q3->where('name', 'like', "%{$request->search}%"));
+                });
+            })
             ->when($request->sort === 'price_asc',  fn($q) => $q->orderBy('price'))
             ->when($request->sort === 'price_desc', fn($q) => $q->orderByDesc('price'))
             ->when($request->sort === 'rating',     fn($q) => $q->orderByDesc('average_rating'))

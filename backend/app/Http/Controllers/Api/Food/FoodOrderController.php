@@ -27,7 +27,14 @@ class FoodOrderController extends Controller
                 $q->where('status', 'active')
                     ->when($request->category, fn($q2) => $q2->where('category', $request->category));
             })
-            ->when($request->search, fn($q) => $q->where('name', 'like', "%{$request->search}%"))
+            ->when($request->search, function ($q) use ($request) {
+                // Cocokkan nama menu ATAU nama warung -- search "Bu Sari" harus nemu
+                // semua menu warung itu meski nama menunya tidak mengandung kata itu.
+                $q->where(function ($q2) use ($request) {
+                    $q2->where('name', 'like', "%{$request->search}%")
+                        ->orWhereHas('merchant', fn($q3) => $q3->where('name', 'like', "%{$request->search}%"));
+                });
+            })
             ->when($request->sort === 'price_asc',  fn($q) => $q->orderBy('price'))
             ->when($request->sort === 'price_desc', fn($q) => $q->orderByDesc('price'))
             ->when(!$request->sort,                 fn($q) => $q->orderByDesc('id'))
