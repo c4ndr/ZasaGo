@@ -244,9 +244,8 @@ export default function AdminDashboardPage() {
     </AdminLayout>
   )
 
-  const topupPending    = stats.topup?.pending    || 0
-  const withdrawPending = stats.withdraw?.pending  || 0
-  const needsAction     = topupPending + withdrawPending
+  const refundPending = stats.refunds?.pending || 0
+  const needsAction   = refundPending
   const sinceRefresh    = lastRefresh ? `${Math.floor((Date.now() - lastRefresh) / 60000)} mnt lalu` : '—'
 
   const moduleMap = {}
@@ -300,28 +299,19 @@ export default function AdminDashboardPage() {
                 boxShadow: `0 3px 8px rgba(${SVC.wallet.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.wallet.rgb},0.4)` }}>⚠️</div>
               <div>
                 <p style={{ fontWeight: 800, fontSize: 14, color: SVC.wallet.fg, marginBottom: 2 }}>
-                  {needsAction} transaksi menunggu tindakan
+                  {needsAction} refund menunggu diproses
                 </p>
                 <p style={{ fontSize: 12, color: SVC.wallet.fg, opacity: 0.72 }}>
-                  {topupPending > 0 && `${topupPending} top up`}
-                  {topupPending > 0 && withdrawPending > 0 && ' · '}
-                  {withdrawPending > 0 && `${withdrawPending} withdraw`}
-                  {' '}perlu diproses segera
+                  {refundPending} permintaan refund customer perlu diproses segera
                 </p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              {topupPending > 0 && (
-                <Link to="/admin/topup" style={{
+              {refundPending > 0 && (
+                <Link to="/admin/refunds" style={{
                   textDecoration: 'none', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700,
                   background: 'var(--k-primary)', color: '#fff', boxShadow: '0 4px 10px -2px rgba(var(--k-primary-rgb),0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
-                }}>💰 Top Up ({topupPending})</Link>
-              )}
-              {withdrawPending > 0 && (
-                <Link to="/admin/withdraw" style={{
-                  textDecoration: 'none', padding: '8px 14px', borderRadius: 999, fontSize: 12, fontWeight: 700,
-                  background: 'var(--k-surface)', color: SVC.wallet.fg, boxShadow: `0 3px 8px rgba(${SVC.wallet.rgb},0.18), inset 0 1px 0 rgba(255,255,255,0.7)`,
-                }}>💸 Withdraw ({withdrawPending})</Link>
+                }}>💸 Refund ({refundPending})</Link>
               )}
             </div>
           </div>
@@ -345,7 +335,7 @@ export default function AdminDashboardPage() {
               color="orange" icon="💰" />
             <KPICard label="Perlu Tindakan"  value={needsAction}
               sub={needsAction > 0 ? 'Tap untuk proses' : 'Semua beres ✓'}
-              color={needsAction > 0 ? 'yellow' : 'gray'} icon={needsAction > 0 ? '⚠️' : '✓'} link="/admin/topup" />
+              color={needsAction > 0 ? 'yellow' : 'gray'} icon={needsAction > 0 ? '⚠️' : '✓'} link="/admin/refunds" />
           </div>
         </section>
 
@@ -388,9 +378,9 @@ export default function AdminDashboardPage() {
             <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 16, padding: '18px 20px' }}>
               <p style={{ fontSize: 10, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>Keuangan</p>
               {[
-                { label: 'Total Saldo Platform', value: formatRp(stats.wallet?.total_balance), icon: '🏦', color: '#00C896' },
-                { label: 'Top Up Bulan Ini',     value: formatRp(stats.topup?.month_amount),   icon: '📥', color: '#3B82F6' },
-                { label: 'Withdraw Bulan Ini',   value: formatRp(stats.withdraw?.month_amount), icon: '📤', color: '#F97316' },
+                { label: 'Total Ledger Mitra',   value: formatRp(stats.ledger?.total_balance), icon: '🏦', color: '#00C896' },
+                { label: 'Total Utang Komisi',   value: formatRp(Math.abs(stats.ledger?.total_debt ?? 0)), icon: '⚠️', color: '#F97316' },
+                { label: 'Refund Bulan Ini',     value: formatRp(stats.refunds?.month_amount), icon: '📤', color: '#3B82F6' },
               ].map(r => (
                 <div key={r.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--k-border)' }}>
                   <span style={{ fontSize: 12, color: 'var(--k-sub)', display: 'flex', alignItems: 'center', gap: 6 }}>

@@ -7,9 +7,8 @@ use App\Models\MartOrder;
 use App\Models\MartProduct;
 use App\Models\MartSeller;
 use App\Models\User;
-use App\Models\Wallet;
 use App\Services\AuditLogService;
-use App\Services\WalletService;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +19,7 @@ class MartController extends Controller
 {
     public function __construct(
         private AuditLogService $auditLogService,
-        private WalletService   $walletService,
+        private RefundService   $refundService,
     ) {}
 
     // ── Sellers ───────────────────────────────────────────────────────────────
@@ -108,8 +107,6 @@ class MartController extends Controller
                 'email_verified_at' => now(),
             ]);
 
-            Wallet::create(['user_id' => $user->id, 'balance' => 0]);
-
             return MartSeller::create([
                 'user_id' => $user->id,
                 'name'    => $data['store_name'],
@@ -182,15 +179,14 @@ class MartController extends Controller
                     'cancelled_at'  => now(),
                 ]);
 
-                // Refund wallet customer bila order belum completed dan dibayar via wallet
-                if ($order->payment_method === 'wallet' && $order->total > 0) {
-                    $this->walletService->credit(
+                // Uang customer sudah ditangkap Tripay (COD belum pernah berpindah tangan ke platform)
+                // — ajukan refund manual, admin proses transfer baliknya di luar sistem ini.
+                if ($order->payment_method === 'tripay' && $order->payment_status === 'paid' && $order->total > 0) {
+                    $this->refundService->requestRefund(
+                        $order,
                         $order->customer,
                         $order->total,
-                        'refund',
-                        "Refund pembatalan admin ZasaMart #{$order->order_number}",
-                        $order,
-                        'zasamart'
+                        "Pembatalan admin ZasaMart #{$order->order_number}"
                     );
                 }
 

@@ -561,7 +561,7 @@ const PHOTO_GATE = {
 function OrderDetailPanel({ order }) {
   const isJastip  = order.type === 'jastip'
   const fmtVal    = v => v > 0 ? formatRp(v) : null
-  const payLabel  = order.payment_method === 'cod' ? '💵 COD (Bayar di Tempat)' : '💳 Wallet'
+  const payLabel  = order.payment_method === 'cod' ? '💵 COD (Bayar di Tempat)' : '💳 Tripay'
 
   const rows = [
     order.item_category   && { label: 'Kategori',   value: order.item_category?.name ?? '—' },
@@ -967,7 +967,7 @@ export default function MitraOrdersPage() {
   const [actionId,  setActionId]  = useState(null)
   const [gpsOnline,    setGpsOnline]    = useState(false)
   const [acceptError,  setAcceptError]  = useState('')
-  const [walletInfo,   setWalletInfo]   = useState(null)  // { available, min_balance, can_accept }
+  const [ledgerInfo,   setLedgerInfo]   = useState(null)  // { balance, debt_limit, can_accept }
 
   // Poll GPS status setiap 15 detik
   useEffect(() => {
@@ -978,12 +978,12 @@ export default function MitraOrdersPage() {
     return () => clearInterval(t)
   }, [])
 
-  // Fetch wallet summary (saldo + min_balance) setiap 30 detik
+  // Fetch ledger komisi (balance + debt_limit) setiap 30 detik
   useEffect(() => {
-    const fetchWallet = () => api.get('/wallet/summary')
-      .then(r => setWalletInfo(r.data)).catch(() => {})
-    fetchWallet()
-    const t = setInterval(fetchWallet, 30000)
+    const fetchLedger = () => api.get('/partner/summary')
+      .then(r => setLedgerInfo(r.data)).catch(() => {})
+    fetchLedger()
+    const t = setInterval(fetchLedger, 30000)
     return () => clearInterval(t)
   }, [])
 
@@ -998,15 +998,15 @@ export default function MitraOrdersPage() {
   useEffect(() => { requestNotifPermission() }, [])
 
   const accept = async (id) => {
-    // Cek saldo minimum (pre-check, validasi ulang di server)
-    if (walletInfo && walletInfo.min_balance > 0 && !walletInfo.can_accept) return
+    // Cek batas utang komisi (pre-check, validasi ulang di server)
+    if (ledgerInfo && ledgerInfo.debt_limit > 0 && !ledgerInfo.can_accept) return
     if (!gpsOnline && !window.confirm(
       'GPS Anda belum aktif!\n\nPelanggan tidak bisa melacak posisi Anda selama pengiriman.\n\nAktifkan GPS di halaman GPS sebelum menerima order.\n\nLanjutkan tetap tanpa GPS?'
     )) return
     setActionId(id)
     try {
       await api.post(`/mitra/orders/${id}/accept`)
-      await Promise.all([fetchAll(), api.get('/wallet/summary').then(r => setWalletInfo(r.data))])
+      await Promise.all([fetchAll(), api.get('/partner/summary').then(r => setLedgerInfo(r.data))])
       setTab('active')
     }
     catch (err) { setAcceptError(err.response?.data?.message || 'Gagal menerima order') }
@@ -1136,8 +1136,8 @@ export default function MitraOrdersPage() {
             <EmptyState icon="🔍" title="Tidak ada order tersedia" sub="Order baru akan muncul di sini secara otomatis" />
           ) : (
             <>
-              {/* Banner: saldo tidak mencukupi minimum */}
-              {walletInfo && walletInfo.min_balance > 0 && !walletInfo.can_accept && (
+              {/* Banner: utang komisi melebihi batas */}
+              {ledgerInfo && ledgerInfo.debt_limit > 0 && !ledgerInfo.can_accept && (
                 <div style={{
                   display: 'flex', alignItems: 'flex-start', gap: 12,
                   padding: '14px 16px', borderRadius: 14,
@@ -1146,14 +1146,14 @@ export default function MitraOrdersPage() {
                   <span style={{ fontSize: 22, flexShrink: 0 }}>💰</span>
                   <div style={{ flex: 1 }}>
                     <p style={{ color: 'var(--k-danger)', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>
-                      Saldo tidak mencukupi — tidak bisa terima order
+                      Utang komisi melebihi batas — tidak bisa terima order
                     </p>
                     <p style={{ color: 'var(--k-muted)', fontSize: 12, lineHeight: 1.6 }}>
-                      Saldo Anda: <strong style={{ color: 'var(--k-text)' }}>Rp {Number(walletInfo.available).toLocaleString('id-ID')}</strong>
-                      {' '}· Minimum: <strong style={{ color: 'var(--k-text)' }}>Rp {Number(walletInfo.min_balance).toLocaleString('id-ID')}</strong>
+                      Utang Anda: <strong style={{ color: 'var(--k-text)' }}>Rp {Number(Math.abs(ledgerInfo.balance)).toLocaleString('id-ID')}</strong>
+                      {' '}· Batas: <strong style={{ color: 'var(--k-text)' }}>Rp {Number(ledgerInfo.debt_limit).toLocaleString('id-ID')}</strong>
                     </p>
                     <p style={{ color: 'var(--k-muted)', fontSize: 11, marginTop: 4 }}>
-                      Silakan top up saldo terlebih dahulu untuk dapat menerima order.
+                      Hubungi admin untuk melunasi utang komisi sebelum dapat menerima order lagi.
                     </p>
                   </div>
                 </div>
@@ -1199,8 +1199,8 @@ export default function MitraOrdersPage() {
               {available.map(order => (
                 <AvailableCard key={order.id} order={order}
                   onAccept={accept} loading={actionId === order.id}
-                  blocked={active.length > 0 || (walletInfo?.min_balance > 0 && !walletInfo?.can_accept)}
-                  blockedReason={walletInfo?.min_balance > 0 && !walletInfo?.can_accept ? 'Saldo kurang' : null} />
+                  blocked={active.length > 0 || (ledgerInfo?.debt_limit > 0 && !ledgerInfo?.can_accept)}
+                  blockedReason={ledgerInfo?.debt_limit > 0 && !ledgerInfo?.can_accept ? 'Utang komisi melebihi batas' : null} />
               ))}
             </>
           )

@@ -7,7 +7,7 @@ use App\Http\Traits\CompressesImage;
 use App\Models\MartOrder;
 use App\Models\MartProduct;
 use App\Models\MartSeller;
-use App\Services\WalletService;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -291,16 +291,15 @@ class SellerController extends Controller
                 'cancelled_at' => now(),
             ]);
 
-            // ── Refund ke wallet customer (hanya jika bayar via wallet, bukan COD) ──
+            // ── Refund (hanya jika sudah bayar via tripay, bukan COD/belum bayar) --
+            // bikin request refund manual, JANGAN auto-refund instan.
             $customer = $order->customer;
-            if ($customer && $order->total > 0 && $order->payment_method === 'wallet') {
-                app(WalletService::class)->credit(
-                    $customer,
-                    $order->total,
-                    'mart_refund',
-                    "Refund ZasaMart #{$order->order_number} (Dibatalkan penjual)",
+            if ($customer && $order->total > 0 && $order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+                app(RefundService::class)->requestRefund(
                     $order,
-                    'zasamart'
+                    $customer,
+                    (float) $order->total,
+                    "Pembatalan ZasaMart #{$order->order_number} (Dibatalkan penjual): {$data['reason']}"
                 );
             }
         });

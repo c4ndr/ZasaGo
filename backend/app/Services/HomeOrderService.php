@@ -4,42 +4,12 @@ namespace App\Services;
 
 use App\Models\HomeOrder;
 use App\Models\User;
-use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class HomeOrderService
 {
-    public function __construct(private WalletService $walletService) {}
-
-    /**
-     * Tahan (hold) saldo pelanggan sebesar total_price saat order dibuat.
-     * Gagal (Exception) jika saldo tersedia tidak cukup — dipanggil dalam
-     * transaksi pembuatan order oleh CustomerController.
-     */
-    public function placeHold(User $customer, int $amount): void
-    {
-        DB::transaction(function () use ($customer, $amount) {
-            $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-            if ($wallet->availableBalance() < $amount) {
-                throw new \Exception('Saldo tidak mencukupi. Silakan top up terlebih dahulu.');
-            }
-            $wallet->increment('locked_balance', $amount);
-        });
-    }
-
-    /**
-     * Lepas hold saldo pelanggan saat order dibatalkan (oleh pelanggan, provider, atau mitra).
-     * Pakai min() terhadap locked_balance saat ini agar aman meski dipanggil lebih dari sekali.
-     */
-    public function releaseHold(HomeOrder $order): void
-    {
-        DB::transaction(function () use ($order) {
-            $wallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->first();
-            if (!$wallet) return;
-            $wallet->decrement('locked_balance', min((float) $order->total_price, (float) $wallet->locked_balance));
-        });
-    }
+    public function __construct(private PartnerLedgerService $partnerLedgerService) {}
 
     /**
      * Settle pembayaran order ZasaHome secara atomik.
@@ -48,10 +18,24 @@ class HomeOrderService
      * Guard `settled_at` memastikan pembayaran hanya terjadi sekali meski kedua pihak
      * sama-sama klik "selesai" (idempoten).
      *
-     * Distribusi:
-     *   - customer wallet → didebit total_price (hold dilepas dalam proses yang sama)
-     *   - provider_income → wallet home_provider (penyedia jasa)
-     *   - mitra_income    → wallet mitra kurir (jika ada & > 0)
+     * Tidak ada lagi debit customer di sini -- uang customer sudah ditangani di muka,
+     * baik oleh Tripay (ditangkap gateway saat checkout) maupun COD (cash tunai
+     * langsung ke provider/mitra saat order selesai).
+     *
+     * Distribusi tergantung payment_method:
+     *   - tripay: platform sudah memegang uang penuh dari gateway -> provider_income
+     *             dan mitra_income dikredit seperti biasa via creditIncome().
+     *   - cod   : provider/mitra menerima cash tunai langsung dari customer, platform
+     *             TIDAK PERNAH memegang uangnya. Provider jadi berutang platform_commission
+     *             ke platform (chargeCommission, bisa membuat saldo ledger negatif/utang).
+     *             Mitra kurir tetap dikredit mitra_income penuh seperti biasa -- ongkir
+     *             antar-jemput tidak pernah dipotong komisi platform di skema ini (baik
+     *             dulu era wallet maupun sekarang), jadi keputusan desainnya adalah
+     *             memperlakukan mitra_income sebagai kredit ledger normal di kedua jalur
+     *             pembayaran. Rekonsiliasi siapa yang benar-benar pegang cash ongkir
+     *             secara fisik (provider vs mitra, tergantung siapa yang terakhir
+     *             berhadapan dengan customer) diserahkan ke proses manual admin
+     *             (PartnerLedgerService::adminAdjust / recordPayout) bila perlu koreksi.
      */
     public function settle(HomeOrder $order): void
     {
@@ -63,48 +47,48 @@ class HomeOrderService
 
             $locked->update(['settled_at' => now()]);
 
-            // Debit pelanggan sebesar total_price — gagal (saldo tak cukup) akan
-            // melempar Exception dan membatalkan seluruh transaksi settle ini,
-            // sehingga provider TIDAK bisa dikredit tanpa pembayaran nyata.
-            $customer = $locked->customer;
-            if ($customer && $locked->total_price > 0) {
-                $custWallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                $custWallet->decrement('locked_balance', min((float) $locked->total_price, (float) $custWallet->locked_balance));
-                $this->walletService->debit(
-                    $customer,
-                    (float) $locked->total_price,
-                    'order_payment',
-                    "Pembayaran ZasaHome #{$locked->order_number}",
-                    $locked,
-                    'zasahome'
-                );
-            }
+            $providerUser = $locked->provider?->user;
 
-            // Kredit provider (penyedia jasa laundry, tukang, dll)
-            if ($locked->provider_income > 0) {
-                $providerUser = $locked->provider?->user;
-                if ($providerUser) {
-                    $this->walletService->credit(
+            if ($locked->payment_method === 'cod') {
+                // COD: provider pegang cash penuh dari customer (jasa + ongkir bila ada).
+                // Platform tidak pernah memegang uangnya, jadi provider berutang
+                // platform_commission ke platform (boleh membuat saldo ledger negatif).
+                if ($providerUser && $locked->platform_commission > 0) {
+                    $this->partnerLedgerService->chargeCommission(
                         $providerUser,
-                        (float) $locked->provider_income,
-                        'order_income',
-                        "Pendapatan ZasaHome #{$locked->order_number}",
+                        (float) $locked->platform_commission,
+                        "Komisi platform ZasaHome #{$locked->order_number} (COD)",
                         $locked,
                         'zasahome'
                     );
-                } else {
-                    Log::warning("ZasaHome settle: provider user tidak ditemukan untuk order #{$locked->order_number}");
+                } elseif (!$providerUser && $locked->platform_commission > 0) {
+                    Log::warning("ZasaHome settle (COD): provider user tidak ditemukan untuk order #{$locked->order_number}");
+                }
+            } else {
+                // Tripay: platform sudah pegang uang penuh dari gateway, kredit provider_income.
+                if ($locked->provider_income > 0) {
+                    if ($providerUser) {
+                        $this->partnerLedgerService->creditIncome(
+                            $providerUser,
+                            (float) $locked->provider_income,
+                            "Pendapatan ZasaHome #{$locked->order_number}",
+                            $locked,
+                            'zasahome'
+                        );
+                    } else {
+                        Log::warning("ZasaHome settle: provider user tidak ditemukan untuk order #{$locked->order_number}");
+                    }
                 }
             }
 
-            // Kredit mitra kurir (hanya untuk order antar_jemput dengan pickup_fee)
+            // Kredit mitra kurir (hanya untuk order antar_jemput dengan pickup_fee) --
+            // sama di kedua jalur pembayaran, lihat penjelasan keputusan desain di docblock.
             if ($locked->mitra_income > 0 && $locked->mitra_id) {
                 $mitraUser = User::find($locked->mitra_id);
                 if ($mitraUser) {
-                    $this->walletService->credit(
+                    $this->partnerLedgerService->creditIncome(
                         $mitraUser,
                         (float) $locked->mitra_income,
-                        'order_income',
                         "Ongkir ZasaHome #{$locked->order_number}",
                         $locked,
                         'zasahome'

@@ -4,11 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class WithdrawRequest extends Model
+class RefundRequest extends Model
 {
     protected $fillable = [
-        'user_id', 'amount', 'destination_type', 'destination_number',
-        'destination_name', 'bank_name', 'status', 'processed_by', 'processed_at', 'notes',
+        'payable_type', 'payable_id', 'user_id', 'amount', 'reason',
+        'status', 'processed_by', 'processed_at', 'notes',
     ];
 
     protected function casts(): array
@@ -17,6 +17,11 @@ class WithdrawRequest extends Model
             'amount'       => 'decimal:2',
             'processed_at' => 'datetime',
         ];
+    }
+
+    public function payable()
+    {
+        return $this->morphTo();
     }
 
     public function user()

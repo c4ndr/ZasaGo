@@ -16,12 +16,12 @@ const SECTIONS = [
     body: `Anda wajib mendaftarkan akun dengan data yang benar, lengkap, dan akurat. Anda bertanggung jawab penuh atas keamanan kata sandi dan seluruh aktivitas yang terjadi di akun Anda.\n\nZasaQu berhak menangguhkan atau menghapus akun yang:\n• Memberikan informasi palsu atau menyesatkan\n• Melanggar syarat dan ketentuan ini\n• Terbukti melakukan penipuan atau penyalahgunaan`,
   },
   {
-    title: '4. ZasaWallet & Transaksi',
-    body: `ZasaWallet adalah saldo virtual dalam platform ZasaQu. Ketentuan:\n• Top up dilakukan melalui transfer bank, virtual account, atau QRIS\n• Saldo tidak dapat ditarik tunai oleh customer (kecuali mitra yang memenuhi syarat)\n• Setiap transaksi yang telah selesai dan dikonfirmasi bersifat final\n• ZasaQu berhak menunda transaksi yang terindikasi penipuan\n• Saldo tidak berbunga dan tidak memiliki masa kedaluwarsa`,
+    title: '4. Pembayaran & Transaksi',
+    body: `Setiap pesanan dibayar langsung per-transaksi melalui salah satu metode berikut:\n• Pembayaran online via Tripay — Virtual Account, QRIS, e-wallet, atau gerai retail\n• COD / Tunai — dibayarkan langsung kepada mitra/merchant saat order selesai\n\nZasaQu tidak lagi menyediakan saldo tersimpan (dompet digital) bagi customer. Tidak ada top up dan tidak ada saldo yang mengendap di platform — setiap pembayaran online diproses real-time oleh penyedia payment gateway.\n\nKetentuan lain:\n• Setiap transaksi yang telah selesai dan dikonfirmasi bersifat final\n• ZasaQu berhak menunda transaksi yang terindikasi penipuan\n• Pendapatan mitra/merchant dari setiap order tercatat sebagai ledger komisi internal, bukan saldo yang dapat ditarik sendiri (lihat Pasal 5)`,
   },
   {
     title: '5. Mitra Ojek & Kurir',
-    body: `Mitra adalah individu independen yang bergabung secara sukarela. ZasaQu tidak mempekerjakan mitra secara langsung (bukan hubungan kerja formal).\n\nKewajiban mitra:\n• Menjaga kualitas, keramahan, dan keselamatan dalam setiap pengantaran\n• Menyelesaikan order yang sudah diterima kecuali ada kondisi darurat\n• Tidak membocorkan data pribadi customer\n• Menjaga saldo minimum ZasaWallet sesuai ketentuan\n\nMitra yang melanggar dapat dikenakan penangguhan atau pemutusan akun.`,
+    body: `Mitra adalah individu independen yang bergabung secara sukarela. ZasaQu tidak mempekerjakan mitra secara langsung (bukan hubungan kerja formal).\n\nKewajiban mitra:\n• Menjaga kualitas, keramahan, dan keselamatan dalam setiap pengantaran\n• Menyelesaikan order yang sudah diterima kecuali ada kondisi darurat\n• Tidak membocorkan data pribadi customer\n• Melunasi utang komisi platform (timbul dari order COD) sebelum batas yang ditentukan admin, agar tetap dapat menerima order baru\n\nPendapatan mitra tercatat pada ledger pendapatan internal dan disettle (ditransfer) oleh admin ZasaQu secara berkala ke rekening mitra — mitra tidak dapat menarik saldo sendiri.\n\nMitra yang melanggar dapat dikenakan penangguhan atau pemutusan akun.`,
   },
   {
     title: '6. Merchant & Pedagang',
@@ -29,7 +29,7 @@ const SECTIONS = [
   },
   {
     title: '7. Pembatalan & Pengembalian Dana (Refund)',
-    body: `Pembatalan dan refund berlaku sesuai kebijakan masing-masing layanan:\n\n• ZasaGo: bisa dibatalkan sebelum mitra menerima order (refund penuh). Setelah mitra accept, berlaku biaya pembatalan.\n• ZasaFood: bisa dibatalkan sebelum merchant konfirmasi. Setelah merchant mulai memproses, pesanan tidak bisa dibatalkan.\n• ZasaMart: bisa dibatalkan sebelum penjual konfirmasi. Otomatis dibatalkan jika stok habis (refund penuh).\n• ZasaHome: bisa dibatalkan gratis jika > 2 jam sebelum jadwal. Pembatalan < 2 jam dikenakan biaya 25%.\n\nRefund diproses ke ZasaWallet dalam maksimal 3 hari kerja. Detail lengkap tersedia di halaman Kebijakan Refund.`,
+    body: `Pembatalan dan refund berlaku sesuai kebijakan masing-masing layanan:\n\n• ZasaGo: bisa dibatalkan sebelum mitra menerima order (refund penuh). Setelah mitra accept, berlaku biaya pembatalan.\n• ZasaFood: bisa dibatalkan sebelum merchant konfirmasi. Setelah merchant mulai memproses, pesanan tidak bisa dibatalkan.\n• ZasaMart: bisa dibatalkan sebelum penjual konfirmasi. Otomatis dibatalkan jika stok habis (refund penuh).\n• ZasaHome: bisa dibatalkan gratis jika > 2 jam sebelum jadwal. Pembatalan < 2 jam dikenakan biaya 25%.\n\nRefund diproses secara manual oleh tim admin ZasaQu ke rekening/metode pembayaran asal customer dalam beberapa hari kerja. Detail lengkap tersedia di halaman Kebijakan Refund.`,
   },
   {
     title: '8. Penyelesaian Sengketa',

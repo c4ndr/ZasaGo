@@ -10,7 +10,9 @@ use App\Models\ServProvider;
 use App\Models\ServService;
 use App\Services\NotificationService;
 use App\Services\PromoService;
+use App\Services\RefundService;
 use App\Services\ServOrderService;
+use App\Services\TripayService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,6 +67,8 @@ class CustomerController extends Controller
             'items.*.quantity'   => ['required', 'numeric', 'min:0.1'],
             'items.*.notes'      => ['nullable', 'string', 'max:255'],
             'promo_code'         => ['nullable', 'string', 'max:50'],
+            'payment_method'     => ['required', 'in:cod,tripay'],
+            'channel'            => ['required_if:payment_method,tripay', 'nullable', 'string', 'max:50'],
         ]);
 
         $provider = ServProvider::findOrFail($data['provider_id']);
@@ -128,12 +132,6 @@ class CustomerController extends Controller
         $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
         $finalTotal += $handlingFee;
 
-        try {
-            $this->servOrderService->placeHold($user, $finalTotal);
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
-        }
-
         $order = ServOrder::create([
             'order_number'        => ServOrder::generateNumber(),
             'customer_id'         => $user->id,
@@ -151,6 +149,8 @@ class CustomerController extends Controller
             'commission_rate'     => $commRate,
             'platform_commission' => $commission,
             'provider_income'     => $totalPrice - $commission,
+            'payment_method'      => $data['payment_method'],
+            'payment_status'      => 'pending',
         ]);
 
         if ($validatedPromo) {
@@ -169,9 +169,21 @@ class CustomerController extends Controller
             );
         }
 
+        $payment = null;
+        if ($data['payment_method'] === 'tripay') {
+            $payment = app(TripayService::class)->createForPayable(
+                $order,
+                $user,
+                (int) $order->total_price,
+                $data['channel'],
+                [['name' => 'Jasa #' . $order->order_number, 'price' => (int) $order->total_price, 'quantity' => 1]]
+            );
+        }
+
         return response()->json([
             'message' => 'Pesanan servis berhasil dibuat.',
             'data'    => $order->load('items', 'provider'),
+            'payment' => $payment,
         ], 201);
     }
 
@@ -213,7 +225,16 @@ class CustomerController extends Controller
             'cancel_reason' => $data['reason'] ?? 'Dibatalkan oleh pelanggan',
         ]);
 
-        $this->servOrderService->releaseHold($order);
+        // COD atau Tripay yang belum dibayar: tidak ada reversal finansial (platform
+        // belum pernah memegang uangnya). Tripay yang sudah paid: ajukan refund manual.
+        if ($order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+            app(RefundService::class)->requestRefund(
+                $order,
+                $order->customer,
+                (float) $order->total_price,
+                "Pembatalan order ZasaServis #{$order->order_number}"
+            );
+        }
 
         return response()->json([
             'message' => 'Pesanan dibatalkan.',

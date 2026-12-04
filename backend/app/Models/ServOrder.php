@@ -12,6 +12,7 @@ class ServOrder extends Model
         'total_price', 'commission_rate', 'platform_commission', 'provider_income', 'mitra_income',
         'cancel_reason', 'confirmed_at', 'traveling_at', 'in_progress_at', 'completed_at', 'settled_at', 'accepted_at',
         'provider_score', 'provider_comment', 'rated_at',
+        'payment_method', 'payment_status',
     ];
 
     protected $casts = [

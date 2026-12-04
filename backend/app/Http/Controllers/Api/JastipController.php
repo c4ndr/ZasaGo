@@ -97,19 +97,17 @@ class JastipController extends Controller
             'item_description'=>['required','string','max:255'],
             'item_value'=>['nullable','numeric','min:0'],
             'shipping_fee'=>['required','numeric','min:1000'],
-            'payment_method'=>['required','in:wallet,cod'],
+            'payment_method'=>['required','in:cod,tripay'],
+            'channel'=>['required_if:payment_method,tripay','string','max:50'],
             'requires_disclaimer'=>['boolean'],
             'notes'=>['nullable','string'],
             'promo_code'=>['nullable','string','max:50'],
         ]);
-        if ($data['payment_method'] === 'wallet' && !AdminSetting::walletEnabled()) {
-            return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
-        }
         try {
             $order = $this->orderService->createJastipOrder($request->user(), $session, $data, $this->corridorService);
         } catch (\Exception $e) {
             return response()->json(['message'=>$e->getMessage()], 422);
         }
-        return response()->json(['message'=>'Order jastip berhasil ditempatkan.','data'=>$order], 201);
+        return response()->json(['message'=>'Order jastip berhasil ditempatkan.','data'=>$order,'payment'=>$order->payment ?? null], 201);
     }
 }

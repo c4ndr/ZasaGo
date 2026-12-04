@@ -14,6 +14,7 @@ class HomeOrder extends Model
         'notes', 'total_price',
         'commission_rate', 'platform_commission', 'provider_income', 'mitra_income',
         'scheduled_pickup_at', 'ready_at', 'completed_at', 'settled_at', 'accepted_at', 'cancel_reason',
+        'payment_method', 'payment_status',
     ];
 
     protected $casts = [

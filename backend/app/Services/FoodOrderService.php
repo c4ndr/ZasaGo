@@ -12,7 +12,6 @@ use App\Models\FoodOrderItem;
 use App\Models\FoodMenuItem;
 use App\Models\MitraDetail;
 use App\Models\User;
-use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
@@ -20,9 +19,11 @@ use Illuminate\Support\Str;
 class FoodOrderService
 {
     public function __construct(
-        private WalletService       $walletService,
-        private NotificationService $notifService,
-        private PromoService        $promoService,
+        private PartnerLedgerService $ledgerService,
+        private NotificationService  $notifService,
+        private PromoService         $promoService,
+        private TripayService        $tripayService,
+        private RefundService        $refundService,
     ) {}
 
     // ── Buat order baru ────────────────────────────────────────────────────────
@@ -93,15 +94,6 @@ class FoodOrderService
             $merchantIncome  = $subtotal - $commFoodAmt;
             $mitraIncome     = $deliveryFee - $commDeliveryAmt;
 
-            // Debit wallet pelanggan (non-COD)
-            if ($data['payment_method'] === 'wallet') {
-                $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                if ($wallet->availableBalance() < $total) {
-                    throw new \Exception('Saldo tidak mencukupi. Silakan top up terlebih dahulu.');
-                }
-                $wallet->increment('locked_balance', $total);
-            }
-
             // Buat order
             $order = FoodOrder::create([
                 'order_number'                 => $this->generateOrderNumber(),
@@ -121,7 +113,9 @@ class FoodOrderService
                 'delivery_lat'                 => $data['delivery_lat'],
                 'delivery_lng'                 => $data['delivery_lng'],
                 'payment_method'               => $data['payment_method'],
-                'payment_status'               => $data['payment_method'] === 'wallet' ? 'paid' : 'pending',
+                // Selalu 'pending' saat dibuat -- 'paid' baru valid setelah webhook Tripay
+                // konfirmasi (metode tripay) atau saat mitra selesaikan antar (metode cod).
+                'payment_status'               => 'pending',
                 'promo_code'                   => $data['promo_code'] ?? null,
                 'discount_amount'              => $promoDiscount,
                 'handling_fee'                 => $handlingFee,
@@ -168,6 +162,35 @@ class FoodOrderService
 
         if ($validatedPromo) {
             $this->promoService->use($validatedPromo, $customer, 'zasafood', $order, $promoDiscount);
+        }
+
+        // Buat transaksi Tripay di luar lock DB transaction di atas (panggilan HTTP eksternal
+        // tidak boleh menahan row lock merchant/menu item). Jika gagal, lempar exception --
+        // order yang sudah terbuat tetap 'pending' tanpa pembayaran, bisa di-retry/cancel.
+        if ($data['payment_method'] === 'tripay') {
+            $tx = $this->tripayService->createForPayable(
+                $order,
+                $customer,
+                (int) $order->total_amount,
+                $data['channel'],
+                [['name' => 'Pesanan #' . $order->order_number, 'price' => (int) $order->total_amount, 'quantity' => 1]]
+            );
+
+            // Attribute dinamis (bukan kolom food_orders) -- cuma buat dibawa ke response JSON
+            // supaya frontend bisa tampilkan instruksi bayar tanpa query tambahan.
+            $order->payment = [
+                'merchant_ref' => $tx->merchant_ref,
+                'method'       => $tx->method,
+                'amount'       => $tx->amount,
+                'status'       => $tx->status,
+                'reference'    => $tx->reference,
+                'pay_code'     => $tx->pay_code,
+                'pay_url'      => $tx->pay_url,
+                'qr_url'       => $tx->qr_url,
+                'checkout_url' => $tx->checkout_url,
+                'instructions' => $tx->instructions,
+                'expired_at'   => $tx->expired_at,
+            ];
         }
 
         return $order;
@@ -222,7 +245,7 @@ class FoodOrderService
                 $order->customer,
                 'food_rejected',
                 'Pesanan Ditolak',
-                "Pesananmu ditolak merchant" . ($reason ? ": {$reason}" : ".") . " Saldo dikembalikan.",
+                "Pesananmu ditolak merchant" . ($reason ? ": {$reason}" : ".") . " Dana akan diproses pengembalian jika sudah dibayar.",
                 ['food_order_id' => $order->id, 'order_number' => $order->order_number]
             );
 
@@ -353,7 +376,7 @@ class FoodOrderService
             $locked->update(array_merge(['status' => $actualStatus], $timestamps[$actualStatus] ?? []));
 
             if ($actualStatus === 'completed') {
-                $this->settleWallet($locked);
+                $this->settleOrder($locked);
             }
 
             broadcast(new FoodOrderStatusUpdated($locked->fresh(), $prevStatus))->toOthers();
@@ -388,7 +411,7 @@ class FoodOrderService
             }
             $prev = $locked->status;
             $locked->update(['status' => 'completed', 'completed_at' => now()]);
-            $this->settleWallet($locked);
+            $this->settleOrder($locked);
             broadcast(new FoodOrderStatusUpdated($locked->fresh(), $prev))->toOthers();
             return $locked;
         });
@@ -495,7 +518,7 @@ class FoodOrderService
                         $this->notifService->send(
                             $order->customer, 'food_timeout',
                             'Order Dibatalkan Otomatis',
-                            "Order #{$order->order_number} dibatalkan karena merchant tidak merespons. Saldo dikembalikan.",
+                            "Order #{$order->order_number} dibatalkan karena merchant tidak merespons. Dana akan diproses pengembalian jika sudah dibayar.",
                             ['food_order_id' => $order->id]
                         );
                     });
@@ -566,37 +589,26 @@ class FoodOrderService
         }
     }
 
-    private function settleWallet(FoodOrder $order): void
+    private function settleOrder(FoodOrder $order): void
     {
-        if ($order->payment_method === 'wallet') {
-            // ── WALLET: customer bayar dari saldo ──────────────────────────────
-            // Lepas lock, lalu debit actual
-            $customerWallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->firstOrFail();
-            $customerWallet->decrement('locked_balance', min($order->total_amount, (float) $customerWallet->locked_balance));
-            $this->walletService->debit(
-                $order->customer,
-                $order->total_amount,
-                'order_payment',
-                "Pembayaran order #{$order->order_number}",
-                $order,
-                'zasafood'
-            );
-
-            // Credit merchant & mitra netto (komisi platform = selisih yg tidak diteruskan)
-            $this->walletService->credit(
+        if ($order->payment_method === 'tripay') {
+            // ── TRIPAY: pelanggan sudah bayar lunas via payment gateway (dikonfirmasi
+            // webhook Tripay sebelum mitra bisa menerima order -- lihat
+            // FoodMitraController::accept()). Platform cukup kreditkan income netto ke
+            // merchant & mitra; komisi platform otomatis "tertahan" karena mereka cuma
+            // dapat income, bukan subtotal/ongkir penuh.
+            $this->ledgerService->creditIncome(
                 $order->merchant->user,
                 $order->merchant_income,
-                'order_income',
                 "Pendapatan order #{$order->order_number}",
                 $order,
                 'zasafood'
             );
 
             if ($order->mitra_id && $order->mitra) {
-                $this->walletService->credit(
+                $this->ledgerService->creditIncome(
                     $order->mitra,
                     $order->mitra_income,
-                    'order_income',
                     "Pendapatan delivery order #{$order->order_number}",
                     $order,
                     'zasafood'
@@ -611,33 +623,32 @@ class FoodOrderService
             //   2. Mitra antar ke pelanggan, pelanggan bayar cash = total_amount.
             //   3. Mitra pegang cash: total_amount.
             //
-            // Wallet settlement:
-            //   - Merchant: TIDAK dapat credit wallet.
+            // Ledger settlement:
+            //   - Merchant: TIDAK dapat credit ledger.
             //               Merchant terima cash langsung dari mitra saat mitra pickup
             //               (mitra bayar merchant = merchant_income sebelum bawa makanan).
             //               Pendapatan merchant tercatat di kolom merchant_income di tabel order.
             //   - Mitra: TIDAK dapat credit income (sudah dapat cash delivery_fee).
-            //             Hanya DIDEBIT komisi platform via debitForce (boleh minus = hutang).
-            //   - Platform: +komisi dari wallet mitra.
+            //             Hanya DIBEBANI komisi platform via chargeCommission (boleh minus = hutang).
+            //   - Platform: +komisi dari ledger mitra (hutang yang ditagih manual oleh admin).
             //
-            // Net mitra (cash + wallet):
-            //   Cash pegang : delivery_fee + commission_food
-            //                 (karena bayar merchant hanya merchant_income, bukan subtotal penuh)
-            //   Wallet debit: -(commission_food + commission_delivery)
-            //   Total net   : delivery_fee - commission_delivery = mitra_income ✓
+            // Net mitra (cash + ledger):
+            //   Cash pegang  : delivery_fee + commission_food
+            //                  (karena bayar merchant hanya merchant_income, bukan subtotal penuh)
+            //   Ledger debit : -(commission_food + commission_delivery)
+            //   Total net    : delivery_fee - commission_delivery = mitra_income ✓
 
             $order->update(['payment_status' => 'paid', 'cod_confirmed_at' => now()]);
 
-            // Debit komisi platform dari wallet mitra (debitForce = boleh negatif) --
+            // Bebankan komisi platform ke ledger mitra (chargeCommission = boleh negatif/hutang) --
             // termasuk biaya penanganan, karena mitra pegang cash itu juga dari pelanggan
             // tapi bukan hak mitra.
             if ($order->mitra_id && $order->mitra) {
                 $platformComm = $order->platform_commission_food + $order->platform_commission_delivery + $order->handling_fee;
                 if ($platformComm > 0) {
-                    $this->walletService->debitForce(
+                    $this->ledgerService->chargeCommission(
                         $order->mitra,
                         $platformComm,
-                        'platform_commission',
                         "Komisi platform COD #{$order->order_number} " .
                             "(makanan Rp " . number_format($order->platform_commission_food, 0, ',', '.') .
                             " + ongkir Rp " . number_format($order->platform_commission_delivery, 0, ',', '.') . ")",
@@ -665,7 +676,7 @@ class FoodOrderService
         $this->notifService->send(
             $order->merchant->user, 'food_completed',
             'Order Selesai',
-            "Order #{$order->order_number} selesai. Pendapatan sudah masuk ke dompet.",
+            "Order #{$order->order_number} selesai. Pendapatan sudah tercatat di saldo Anda.",
             ['food_order_id' => $order->id]
         );
 
@@ -673,7 +684,7 @@ class FoodOrderService
             $this->notifService->send(
                 $order->mitra, 'food_completed',
                 'Order Selesai',
-                "Order #{$order->order_number} selesai. Pendapatan delivery sudah masuk ke dompet.",
+                "Order #{$order->order_number} selesai. Pendapatan delivery sudah tercatat di saldo Anda.",
                 ['food_order_id' => $order->id]
             );
         }
@@ -681,16 +692,22 @@ class FoodOrderService
 
     private function refundCustomer(FoodOrder $order): void
     {
-        if ($order->payment_method !== 'wallet' || $order->payment_status !== 'paid') {
+        // COD: uang belum pernah ke platform, tidak ada reversal.
+        // Tripay + pending: pelanggan belum bayar beneran, tidak ada reversal.
+        // Tripay + paid: uang sudah ditangkap gateway -- bikin request refund manual,
+        // JANGAN auto-refund instan. Admin yang proses transfer baliknya.
+        if ($order->payment_method !== 'tripay' || $order->payment_status !== 'paid') {
             return;
         }
 
-        // Lepas lock saja — balance tidak pernah didebit saat order dibuat,
-        // jadi tidak perlu credit() kembali. Sama dengan pola ZasaGo cancelOrder.
-        $wallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->firstOrFail();
-        $wallet->decrement('locked_balance', min($order->total_amount, (float) $wallet->locked_balance));
+        $reason = $order->cancellation_reason ?? $order->rejection_reason ?? 'Order dibatalkan.';
 
-        $order->update(['payment_status' => 'refunded']);
+        $this->refundService->requestRefund(
+            $order,
+            $order->customer,
+            (float) $order->total_amount,
+            "Pembatalan order #{$order->order_number}: {$reason}"
+        );
     }
 
     private function notifyNearbyMitra(FoodOrder $order): void

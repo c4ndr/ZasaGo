@@ -11,14 +11,15 @@ use App\Models\JastipSession;
 use App\Models\Order;
 use App\Models\Promo;
 use App\Models\User;
-use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OrderService
 {
     public function __construct(
-        private WalletService        $walletService,
+        private PartnerLedgerService $partnerLedgerService,
+        private TripayService        $tripayService,
+        private RefundService        $refundService,
         private CommissionService    $commissionService,
         private NotificationService  $notifService,
         private PromoService         $promoService,
@@ -63,13 +64,8 @@ class OrderService
                 throw new \Exception("Nilai barang melebihi Rp " . number_format($insuranceMax, 0, ',', '.') . ". Wajib menyetujui disclaimer risiko pengiriman.");
             }
 
-            if ($data['payment_method'] === 'wallet') {
-                $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                if ($wallet->availableBalance() < $fee + $handlingFee) {
-                    throw new \Exception('Saldo tidak mencukupi. Silakan top up terlebih dahulu.');
-                }
-                $wallet->increment('locked_balance', $fee + $handlingFee);
-            }
+            // Tripay: tidak ada penahanan saldo -- uang customer ditangkap gateway saat bayar.
+            // COD: bayar tunai saat barang diterima, tidak ada reversal finansial platform.
 
             return Order::create([
                 'order_number'      => $this->generateOrderNumber(),
@@ -93,7 +89,7 @@ class OrderService
                 'rate_base_fee'     => (float) ($settings[$baseSetting]  ?? 5000),
                 'rate_per_km'       => (float) ($settings[$perKmSetting] ?? 3000),
                 'commission_rate'   => (float) ($settings[$commSetting]  ?? 10),
-                'payment_method'    => $data['payment_method'] ?? 'wallet',
+                'payment_method'    => $data['payment_method'] ?? 'cod',
                 'payment_status'    => 'pending',
                 'promo_code'        => $data['promo_code'] ?? null,
                 'discount_amount'   => $promoDiscount,
@@ -106,10 +102,45 @@ class OrderService
             $this->promoService->use($validatedPromo, $customer, 'zasago', $order, $promoDiscount);
         }
 
+        // Buat transaksi Tripay DI LUAR DB transaction (panggilan HTTP eksternal) —
+        // hasil pay info ditempel ke $order agar ikut terserialisasi di response API.
+        if ($order->payment_method === 'tripay') {
+            $this->attachTripayPayment($order, $customer, (int) ($order->shipping_fee + $order->handling_fee), $data['channel'] ?? '');
+        }
+
         // Broadcast setelah transaction commit — order sudah ada di DB
         broadcast(new NewOrderAvailable($order));
 
         return $order;
+    }
+
+    // Satu pintu untuk membuat transaksi Tripay atas sebuah Order (master/jastip)
+    // dan menempelkan pay info ke objek Order supaya terbawa di response JSON controller.
+    private function attachTripayPayment(Order $order, User $customer, int $amount, string $channel): void
+    {
+        $tx = $this->tripayService->createForPayable(
+            $order,
+            $customer,
+            $amount,
+            $channel,
+            [['name' => 'Ongkir ZasaGo #' . $order->order_number, 'price' => $amount, 'quantity' => 1]]
+        );
+
+        // Field lengkap (termasuk merchant_ref/method/amount/status) -- dipakai
+        // frontend TripayPaymentPanel buat polling status pembayaran.
+        $order->payment = [
+            'merchant_ref' => $tx->merchant_ref,
+            'method'       => $tx->method,
+            'amount'       => $tx->amount,
+            'status'       => $tx->status,
+            'pay_code'     => $tx->pay_code,
+            'pay_url'      => $tx->pay_url,
+            'qr_url'       => $tx->qr_url,
+            'checkout_url' => $tx->checkout_url,
+            'instructions' => $tx->instructions,
+            'reference'    => $tx->reference,
+            'expired_at'   => $tx->expired_at,
+        ];
     }
 
     // Dipanggil dari luar jika perlu notify mitra tersedia
@@ -162,7 +193,7 @@ class OrderService
 
         $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
 
-        return DB::transaction(function () use ($customer, $session, $data, $promoDiscount, $validatedPromo, $handlingFee) {
+        $order = DB::transaction(function () use ($customer, $session, $data, $promoDiscount, $validatedPromo, $handlingFee) {
             $fee = max(0, (float) $data['shipping_fee'] - $promoDiscount);
 
             // Validasi asuransi untuk order jastip
@@ -171,13 +202,8 @@ class OrderService
                 throw new \Exception("Nilai barang melebihi Rp " . number_format($insuranceMax, 0, ',', '.') . ". Wajib menyetujui disclaimer risiko pengiriman.");
             }
 
-            if ($data['payment_method'] === 'wallet') {
-                $wallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                if ($wallet->availableBalance() < $fee + $handlingFee) {
-                    throw new \Exception('Saldo tidak mencukupi.');
-                }
-                $wallet->increment('locked_balance', $fee + $handlingFee);
-            }
+            // Tripay: tidak ada penahanan saldo -- uang customer ditangkap gateway saat bayar.
+            // COD: bayar tunai saat barang diterima, tidak ada reversal finansial platform.
 
             // Snapshot komisi saat order dibuat agar tidak terpengaruh perubahan admin setting
             $commRate = (float) (AdminSetting::where('key', 'commission_jastip_percent')->value('value') ?? 10.0);
@@ -203,7 +229,7 @@ class OrderService
                 'requires_disclaimer' => $data['requires_disclaimer'] ?? false,
                 'shipping_fee'      => $fee,
                 'commission_rate'   => $commRate,
-                'payment_method'    => $data['payment_method'] ?? 'wallet',
+                'payment_method'    => $data['payment_method'] ?? 'cod',
                 'payment_status'    => 'pending',
                 'accepted_at'       => now(),
                 'notes'             => $data['notes'] ?? null,
@@ -234,6 +260,14 @@ class OrderService
 
             return $order;
         });
+
+        // Buat transaksi Tripay DI LUAR DB transaction (panggilan HTTP eksternal) —
+        // hasil pay info ditempel ke $order agar ikut terserialisasi di response API.
+        if ($order->payment_method === 'tripay') {
+            $this->attachTripayPayment($order, $customer, (int) ($order->shipping_fee + $order->handling_fee), $data['channel'] ?? '');
+        }
+
+        return $order;
     }
 
     // ─── Mitra terima order master ──────────────────────────────────────────
@@ -242,6 +276,14 @@ class OrderService
     {
         if ($order->status !== 'pending') {
             throw new \Exception('Order tidak dalam status pending.');
+        }
+
+        if ($order->payment_method === 'tripay' && $order->payment_status !== 'paid') {
+            throw new \Exception('Order belum dibayar. Menunggu pembayaran Tripay dikonfirmasi.');
+        }
+
+        if (!$this->partnerLedgerService->canAcceptOrder($mitra)) {
+            throw new \Exception('Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.');
         }
 
         $order->update([
@@ -342,33 +384,27 @@ class OrderService
             $this->commissionService->applyCommission($order);
             $order->refresh();
 
-            $customer = $order->customer;
-            $mitra    = $order->mitra;
-            $fee      = (float) $order->shipping_fee + (float) $order->handling_fee;
+            $mitra = $order->mitra;
 
-            if ($order->payment_method === 'wallet') {
-                // Kurangi locked balance — lockForUpdate mencegah race condition
-                $custWallet = Wallet::lockForUpdate()->where('user_id', $customer->id)->firstOrFail();
-                $custWallet->decrement('locked_balance', $fee);
-                $this->walletService->debit($customer, $fee, 'order_payment',
-                    "Pembayaran order #{$order->order_number}", $order);
-            }
+            // Customer sudah bayar penuh di awal -- Tripay (gateway) atau COD (tunai saat
+            // barang diterima). Tidak ada saldo tertahan, jadi tidak ada apa pun yang
+            // perlu didebit dari customer di sini.
 
-            // Mitra income: wallet vs COD berbeda alurnya
+            // Mitra income: COD vs Tripay berbeda alurnya
             if ($mitra) {
                 if ($order->payment_method === 'cod') {
                     // COD: mitra terima cash penuh dari pelanggan (termasuk biaya penanganan).
                     // Biaya penanganan bukan hak mitra -- ikut ditarik balik ke platform di sini,
-                    // sama seperti komisi. Pakai debitForce agar order SELALU bisa diselesaikan
+                    // sama seperti komisi. Pakai chargeCommission agar order SELALU bisa diselesaikan
                     // meski saldo pas-pasan (saldo minus = hutang ke platform).
                     $commission = (float) $order->platform_commission + (float) $order->handling_fee;
                     if ($commission > 0) {
-                        $this->walletService->debitForce($mitra, $commission, 'platform_commission',
-                            "Komisi platform order #{$order->order_number} (COD)", $order);
+                        $this->partnerLedgerService->chargeCommission($mitra, $commission,
+                            "Komisi platform order #{$order->order_number} (COD)", $order, 'zasago');
                     }
                 } else {
-                    $this->walletService->credit($mitra, (float) $order->mitra_income, 'order_income',
-                        "Pendapatan order #{$order->order_number}", $order);
+                    $this->partnerLedgerService->creditIncome($mitra, (float) $order->mitra_income,
+                        "Pendapatan order #{$order->order_number}", $order, 'zasago');
                 }
 
                 // Update total transaksi dan badge mitra
@@ -426,7 +462,7 @@ class OrderService
     {
         DB::transaction(function () use ($order, $reason) {
             // Lock baris order agar status check dan update berjalan atomik
-            // — mencegah double-cancel yang bisa double-decrement locked_balance
+            // — mencegah double-cancel yang bisa double-trigger refund request
             $locked = Order::lockForUpdate()->findOrFail($order->id);
 
             if (in_array($locked->status, ['completed', 'cancelled'])) {
@@ -435,12 +471,11 @@ class OrderService
 
             $prevStatus = $locked->status;
 
-            // Kembalikan saldo yang terkunci — lockForUpdate mencegah race condition
-            if ($locked->payment_method === 'wallet' && $locked->payment_status === 'pending') {
-                $wallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->firstOrFail();
-                $lockedAmount = (float) $locked->shipping_fee + (float) $locked->handling_fee;
-                $wallet->decrement('locked_balance', min($lockedAmount, (float) $wallet->locked_balance));
-            }
+            // COD atau Tripay yang belum dibayar: tidak ada reversal finansial (uang
+            // belum pernah berpindah ke platform). Tripay yang SUDAH paid: uang sudah
+            // ditangkap gateway, ajukan refund request manual (diproses admin, bukan instan).
+            $needsRefund = $locked->payment_method === 'tripay' && $locked->payment_status === 'paid';
+            $refundAmount = (float) $locked->shipping_fee + (float) $locked->handling_fee;
 
             // Jika jastip: kurangi count di sesi
             if ($locked->isJastip() && $locked->jastipSession) {
@@ -457,6 +492,11 @@ class OrderService
 
             // Broadcast ke semua listener agar UI mitra & pelanggan langsung update
             broadcast(new OrderStatusUpdated($locked->fresh(), $prevStatus));
+
+            if ($needsRefund) {
+                $this->refundService->requestRefund($locked, $locked->customer, $refundAmount,
+                    "Pembatalan order #{$locked->order_number}: {$reason}");
+            }
 
             // Notifikasi ke mitra jika order sudah diterima — mungkin sedang di jalan
             if ($locked->mitra_id) {

@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class WalletTransaction extends Model
+class PartnerLedgerEntry extends Model
 {
     protected $fillable = [
-        'wallet_id', 'service_module', 'type', 'amount', 'balance_before', 'balance_after',
+        'partner_ledger_id', 'service_module', 'type', 'amount', 'balance_before', 'balance_after',
         'description', 'reference_type', 'reference_id', 'status',
     ];
 
@@ -20,9 +20,9 @@ class WalletTransaction extends Model
         ];
     }
 
-    public function wallet()
+    public function partnerLedger()
     {
-        return $this->belongsTo(Wallet::class);
+        return $this->belongsTo(PartnerLedger::class);
     }
 
     public function reference()

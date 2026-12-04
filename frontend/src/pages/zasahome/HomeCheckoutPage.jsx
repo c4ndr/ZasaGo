@@ -6,9 +6,17 @@ import { getCategoryConfig } from '../../utils/homeServiceConfig'
 import { isNative, requestGeolocationPermission } from '../../utils/nativePlatform'
 import { SVC, svcShadow } from '../../utils/svcTheme'
 import useAppInfo from '../../hooks/useAppInfo'
+import useTripayChannels from '../../hooks/useTripayChannels'
+import TripayPaymentPanel from '../../components/shared/TripayPaymentPanel'
 
 const UNIT_LABEL      = { kg: 'kg', item: 'item', jam: 'jam', sesi: 'sesi' }
 const ADDR_STORAGE_KEY = 'zasahome_last_address'
+
+// Backend tidak konsisten nama field pembayaran antar endpoint -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
 
 function estimatedDate(estimatedHours) {
   if (!estimatedHours) return null
@@ -42,7 +50,12 @@ export default function HomeCheckoutPage() {
   const [savedAddr,     setSavedAddr]     = useState(null)
   const [addrDismissed, setAddrDismissed] = useState(false)
   const [gpsLoading,    setGpsLoading]    = useState(false)
+  const [payMethod,     setPayMethod]     = useState('cod')
+  const [channel,       setChannel]       = useState('')
+  const [tripayPayment, setTripayPayment] = useState(null)
+  const [paidOrderId,   setPaidOrderId]   = useState(null)
   const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
 
   useEffect(() => {
     const saved = loadSavedAddress()
@@ -110,6 +123,7 @@ export default function HomeCheckoutPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (!pickupAddr) { setError('Alamat pickup wajib diisi.'); return }
+    if (payMethod === 'tripay' && !channel) { setError('Pilih channel pembayaran.'); return }
     setError(''); setLoading(true)
     try {
       const res = await api.post('/home/orders', {
@@ -121,9 +135,18 @@ export default function HomeCheckoutPage() {
         scheduled_at:   scheduledAt || undefined,
         notes:          notes || undefined,
         items: items.map(i => ({ service_id: i.service_id, quantity: i.quantity })),
+        payment_method: payMethod,
+        ...(payMethod === 'tripay' ? { channel } : {}),
       })
       saveAddress(pickupAddr, pickupLat, pickupLng)
-      navigate(`/home/orders/${res.data.data.id}`, { replace: true })
+      const orderId = res.data.data.id
+      const payment = extractPayment(res.data)
+      if (payment) {
+        setPaidOrderId(orderId)
+        setTripayPayment(payment)
+      } else {
+        navigate(`/home/orders/${orderId}`, { replace: true })
+      }
     } catch (err) {
       const errs = err.response?.data?.errors
       setError(errs ? Object.values(errs).flat().join(' ') : (err.response?.data?.message || 'Gagal membuat pesanan.'))
@@ -131,6 +154,22 @@ export default function HomeCheckoutPage() {
   }
 
   const showAddrSuggestion = savedAddr && !addrDismissed && !pickupAddr
+
+  if (tripayPayment) {
+    return (
+      <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
+        <div style={{ padding: '52px 20px 20px', background: SVC.zasahome.bg, position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.zasahome.rgb, true) }}>
+          <div style={{ position: 'relative' }}>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: SVC.zasahome.fg }}>Selesaikan Pembayaran</h1>
+            <p style={{ color: SVC.zasahome.fg, opacity: 0.75, fontSize: 13 }}>{provider.name}</p>
+          </div>
+        </div>
+        <div style={{ padding: '16px' }}>
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.zasahome.fg} onPaid={() => navigate(`/home/orders/${paidOrderId}`, { replace: true })} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
@@ -255,6 +294,44 @@ export default function HomeCheckoutPage() {
           )}
         </div>
 
+        {/* Metode Pembayaran */}
+        <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 18, padding: 16 }}>
+          <p style={{ fontWeight: 700, marginBottom: 12, fontSize: 14 }}>Metode Pembayaran</p>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <PickupOption
+              active={payMethod === 'cod'}
+              onClick={() => setPayMethod('cod')}
+              icon="💵"
+              title="COD"
+              desc="Bayar tunai di tempat"
+              badge={null}
+            />
+            <PickupOption
+              active={payMethod === 'tripay'}
+              onClick={() => setPayMethod('tripay')}
+              icon="💳"
+              title="Bayar Online"
+              desc="VA/QRIS/e-wallet/retail"
+              badge={null}
+            />
+          </div>
+
+          {payMethod === 'tripay' && (
+            <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p style={{ fontSize: 12, color: 'var(--k-muted)', fontWeight: 600 }}>Pilih channel pembayaran</p>
+              {tripayChannels.length === 0 && (
+                <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Memuat channel pembayaran...</p>
+              )}
+              {tripayChannels.map(ch => (
+                <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${channel === ch.code ? SVC.zasahome.fg : 'var(--k-border)'}`, background: channel === ch.code ? `rgba(${SVC.zasahome.rgb},0.1)` : 'var(--k-input)' }}>
+                  <input type="radio" name="home_channel" value={ch.code} checked={channel === ch.code} onChange={() => setChannel(ch.code)} style={{ accentColor: SVC.zasahome.fg }} />
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--k-text)' }}>{ch.name}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Ringkasan */}
         <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 18, padding: 16 }}>
           <p style={{ fontWeight: 700, marginBottom: 12, fontSize: 14 }}>Ringkasan Pesanan</p>
@@ -311,13 +388,13 @@ export default function HomeCheckoutPage() {
           />
         </div>
 
-        <button type="submit" disabled={loading} style={{
+        <button type="submit" disabled={loading || (payMethod === 'tripay' && !channel)} style={{
           padding: '14px', borderRadius: 999, border: 'none', cursor: loading ? 'default' : 'pointer',
           background: loading ? 'var(--k-border)' : 'var(--k-primary)',
           color: '#fff', fontWeight: 700, fontSize: 15,
           boxShadow: loading ? 'none' : '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
         }}>
-          {loading ? 'Memproses...' : `Pesan • Rp ${totalPrice.toLocaleString('id')}`}
+          {loading ? 'Memproses...' : (payMethod === 'tripay' && !channel) ? 'Pilih channel pembayaran' : `Pesan • Rp ${totalPrice.toLocaleString('id')}`}
         </button>
       </form>
     </div>

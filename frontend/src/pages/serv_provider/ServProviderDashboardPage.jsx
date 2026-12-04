@@ -170,7 +170,7 @@ function OrderCard({ order, onUpdateStatus }) {
 
           {order.status === 'completed' && (
             <div style={{ padding: '10px 14px', borderRadius: 12, background: `rgba(${SVC.zasaserv.rgb},0.1)`, border: `1px solid rgba(${SVC.zasaserv.rgb},0.3)`, textAlign: 'center' }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasaserv.fg }}>🎉 Selesai! Pendapatan +{fmtRp(order.provider_income)} dikreditkan ke wallet.</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: SVC.zasaserv.fg }}>🎉 Selesai! Pendapatan +{fmtRp(order.provider_income)} tercatat di ledger pendapatanmu.</p>
             </div>
           )}
           {order.status === 'cancelled' && order.cancel_reason && (

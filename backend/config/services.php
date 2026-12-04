@@ -44,18 +44,11 @@ return [
         'service_account_path' => env('FCM_SERVICE_ACCOUNT_PATH', storage_path('app/fcm-service-account.json')),
     ],
 
-    'midtrans' => [
-        'server_key'    => env('MIDTRANS_SERVER_KEY'),
-        'client_key'    => env('MIDTRANS_CLIENT_KEY'),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
-        'is_sanitized'  => true,
-        'is_3ds'        => true,
-    ],
-
-    'ipaymu' => [
-        'va'            => env('IPAYMU_VA'),
-        'api_key'       => env('IPAYMU_API_KEY'),
-        'is_production' => env('IPAYMU_IS_PRODUCTION', true),
+    'tripay' => [
+        'merchant_code' => env('TRIPAY_MERCHANT_CODE'),
+        'api_key'       => env('TRIPAY_API_KEY'),
+        'private_key'   => env('TRIPAY_PRIVATE_KEY'),
+        'is_production' => env('TRIPAY_IS_PRODUCTION', false),
     ],
 
     'agora' => [

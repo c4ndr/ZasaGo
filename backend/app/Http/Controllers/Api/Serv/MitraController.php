@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Serv;
 use App\Http\Controllers\Controller;
 use App\Models\ServOrder;
 use App\Services\NotificationService;
+use App\Services\PartnerLedgerService;
+use App\Services\RefundService;
 use App\Services\ServOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,6 +74,14 @@ class MitraController extends Controller
                     ->lockForUpdate()
                     ->findOrFail($id);
 
+                if (!app(PartnerLedgerService::class)->canAcceptOrder($user)) {
+                    throw new \Exception('Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.');
+                }
+
+                if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid') {
+                    throw new \Exception('Pesanan belum dibayar.');
+                }
+
                 $order->update([
                     'mitra_id'    => $user->id,
                     'status'      => 'confirmed',
@@ -135,7 +145,17 @@ class MitraController extends Controller
         if ($next === 'completed') {
             $this->servOrderService->settle($order->fresh());
         } elseif ($next === 'cancelled') {
-            $this->servOrderService->releaseHold($order->fresh());
+            // Tidak ada reversal hold lagi. COD atau tripay belum dibayar: tidak ada
+            // reversal finansial. Tripay yang sudah paid: ajukan refund manual.
+            $freshForRefund = $order->fresh();
+            if ($freshForRefund->payment_method === 'tripay' && $freshForRefund->payment_status === 'paid') {
+                app(RefundService::class)->requestRefund(
+                    $freshForRefund,
+                    $freshForRefund->customer,
+                    (float) $freshForRefund->total_price,
+                    "Pembatalan order ZasaServis #{$freshForRefund->order_number}"
+                );
+            }
         }
 
         $fresh    = $order->fresh()->load(['customer', 'provider', 'items']);

@@ -3,26 +3,19 @@ import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
 import { SVC, svcShadow } from '../../utils/svcTheme'
 
-const fmtRp  = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID')
+const fmtRp  = (v) => 'Rp ' + Number(Math.abs(v) || 0).toLocaleString('id-ID')
 const fmtDt  = (s) => s ? new Date(s).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '-'
 
 // Warna hex literal (bukan var(--k-*)) di TYPE_LABEL/mode-toggle sengaja
 // dipertahankan -- dikonsumsi lewat alpha-blend dinamis `${color}18`/rgba(${rgb},x)
-// di atas var(--k-card) yang reaktif tema, butuh medium-brightness dual-mode-safe
-// (lihat pola yang sama di OrdersPage.jsx/WalletPage.jsx).
+// di atas var(--k-card) yang reaktif tema, butuh medium-brightness dual-mode-safe.
 const TYPE_LABEL = {
-  topup:              { label: 'Top Up',          color: '#10B981', rgb: '16,185,129', sign: '+' },
-  withdraw:           { label: 'Withdraw',         color: '#C0435C', rgb: '192,67,92',  sign: '-' },
-  order_payment:      { label: 'Bayar Order',      color: '#C0435C', rgb: '192,67,92',  sign: '-' },
-  order_income:       { label: 'Pendapatan',       color: '#10B981', rgb: '16,185,129', sign: '+' },
-  commission:         { label: 'Komisi',           color: '#C0435C', rgb: '192,67,92',  sign: '-' },
-  platform_commission:{ label: 'Komisi Platform',  color: '#C0435C', rgb: '192,67,92',  sign: '-' },
-  refund:             { label: 'Refund',           color: '#10B981', rgb: '16,185,129', sign: '+' },
-  mart_payment:       { label: 'Bayar Mart',       color: '#C0435C', rgb: '192,67,92',  sign: '-' },
-  mart_refund:        { label: 'Refund Mart',      color: '#10B981', rgb: '16,185,129', sign: '+' },
-  admin_credit:       { label: 'Kredit Admin',     color: 'var(--k-primary)', rgb: '40,55,75',   sign: '+' },
-  admin_debit:        { label: 'Debit Admin',      color: 'var(--k-warn)',    rgb: '184,134,11',  sign: '-' },
-  jastip_discount:    { label: 'Diskon Jastip',    color: '#10B981', rgb: '16,185,129', sign: '+' },
+  order_income:         { label: 'Pendapatan Order',      color: '#10B981', rgb: '16,185,129', sign: '+' },
+  platform_commission:  { label: 'Komisi Platform (COD)', color: '#C0435C', rgb: '192,67,92',  sign: '-' },
+  payout_settled:        { label: 'Payout Diterima',       color: '#C0435C', rgb: '192,67,92',  sign: '-' },
+  commission_collected:  { label: 'Komisi Dilunasi',       color: '#10B981', rgb: '16,185,129', sign: '+' },
+  admin_credit:          { label: 'Koreksi Admin (+)',     color: 'var(--k-primary)', rgb: '40,55,75',   sign: '+' },
+  admin_debit:           { label: 'Koreksi Admin (−)',     color: 'var(--k-warn)',    rgb: '184,134,11', sign: '-' },
 }
 
 const ROLE_LABEL = {
@@ -50,54 +43,105 @@ function RoleChip({ role }) {
   )
 }
 
-// ── Modal detail user + adjust ───────────────────────────────────────────────
-function UserWalletModal({ user, onClose, onRefresh }) {
-  const [tab,      setTab]      = useState('adjust') // 'adjust' | 'history'
-  const [mode,     setMode]     = useState('credit')  // 'credit' | 'debit'
-  const [amount,   setAmount]   = useState('')
-  const [reason,   setReason]   = useState('')
-  const [msg,      setMsg]      = useState('')
-  const [loading,  setLoading]  = useState(false)
-  const [txs,      setTxs]      = useState(null)
-  const [txPage,   setTxPage]   = useState(1)
-
-  const balance = user.wallet?.balance ?? 0
-  const locked  = user.wallet?.locked_balance ?? 0
-  const avail   = balance - locked
+// ── Form aksi generik: amount + note, submit ke endpoint tertentu ──────────────
+function ActionForm({ title, hint, amountLabel = 'Jumlah (Rp)', noteLabel = 'Catatan', noteRequired = false,
+  allowNegative = false, submitLabel, submitColor, onSubmit, onDone, quickAmounts }) {
+  const [amount,  setAmount]  = useState('')
+  const [note,    setNote]    = useState('')
+  const [msg,     setMsg]     = useState('')
+  const [loading, setLoading] = useState(false)
 
   const submit = async () => {
-    if (!amount || Number(amount) < 100) { setMsg('Minimal Rp 100'); return }
-    if (mode === 'debit' && !reason.trim()) { setMsg('Alasan wajib diisi untuk pengurangan'); return }
+    const n = Number(amount)
+    if (!amount || n === 0 || (!allowNegative && n < 0)) { setMsg('Jumlah tidak valid'); return }
+    if (noteRequired && !note.trim()) { setMsg('Catatan wajib diisi'); return }
     setLoading(true); setMsg('')
     try {
-      if (mode === 'credit') {
-        await api.post(`/admin/users/${user.id}/add-balance`, { amount: Number(amount), note: reason || 'Penambahan saldo admin' })
-      } else {
-        await api.post(`/admin/users/${user.id}/deduct-balance`, { amount: Number(amount), reason })
-      }
-      setMsg(mode === 'credit' ? '✓ Saldo berhasil ditambahkan' : '✓ Saldo berhasil dikurangi')
-      setAmount(''); setReason('')
-      onRefresh()
+      await onSubmit({ amount: n, note })
+      setMsg('✓ Berhasil')
+      setAmount(''); setNote('')
+      onDone?.()
     } catch (e) {
       setMsg('⚠ ' + (e.response?.data?.message ?? 'Gagal'))
     } finally { setLoading(false) }
   }
 
-  const loadTxs = useCallback(async (page = 1) => {
+  return (
+    <div style={{ padding: '14px', background: 'var(--k-card)', borderRadius: 14, border: '1px solid var(--k-border)', marginTop: 10 }}>
+      <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--k-text)', marginBottom: 4 }}>{title}</p>
+      {hint && <p style={{ fontSize: 11, color: 'var(--k-muted)', marginBottom: 10 }}>{hint}</p>}
+
+      <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', marginBottom: 6 }}>{amountLabel}</p>
+      <input value={amount} onChange={e => setAmount(e.target.value)} type="number" placeholder="Contoh: 50000"
+        style={{ width: '100%', padding: '11px 13px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
+      {quickAmounts && (
+        <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+          {quickAmounts.map(n => (
+            <button key={n} onClick={() => setAmount(String(n))}
+              style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--k-border)', background: 'var(--k-bg)', color: 'var(--k-text)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+              {fmtRp(n)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', margin: '12px 0 6px' }}>{noteLabel}{noteRequired ? ' * (wajib)' : ' (opsional)'}</p>
+      <textarea value={note} onChange={e => setNote(e.target.value)} rows={2}
+        style={{ width: '100%', padding: '11px 13px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }} />
+
+      {msg && (
+        <p style={{ fontSize: 12, fontWeight: 600, marginTop: 10, color: msg.startsWith('✓') ? '#10B981' : 'var(--k-danger)' }}>{msg}</p>
+      )}
+
+      <button onClick={submit} disabled={loading}
+        style={{ width: '100%', marginTop: 10, padding: '12px', borderRadius: 10, border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
+          fontWeight: 800, fontSize: 13, background: submitColor, color: '#fff', opacity: loading ? 0.7 : 1 }}>
+        {loading ? 'Memproses...' : submitLabel}
+      </button>
+    </div>
+  )
+}
+
+// ── Modal detail user + aksi ledger ──────────────────────────────────────────
+function UserLedgerModal({ user, onClose, onRefresh }) {
+  const [tab,       setTab]       = useState('actions') // 'actions' | 'history'
+  const [action,    setAction]    = useState(null)      // 'settle' | 'collect' | 'adjust' | null
+  const [detail,    setDetail]    = useState(user)
+  const [entries,   setEntries]   = useState(null)
+  const [entryPage, setEntryPage] = useState(1)
+
+  const balance = detail.partner_ledger?.balance ?? detail.stats?.ledger_balance ?? 0
+  const isDebt  = balance < 0
+
+  const refreshDetail = useCallback(async () => {
     try {
-      const r = await api.get(`/admin/users/${user.id}/wallet-transactions`, { params: { page } })
-      setTxs(r.data); setTxPage(page)
+      const r = await api.get(`/admin/users/${user.id}`)
+      setDetail(r.data)
     } catch {}
   }, [user.id])
 
-  useEffect(() => { if (tab === 'history') loadTxs(1) }, [tab, loadTxs])
+  const loadEntries = useCallback(async (page = 1) => {
+    try {
+      const r = await api.get(`/admin/users/${user.id}/ledger-entries`, { params: { page } })
+      setEntries(r.data); setEntryPage(page)
+    } catch {}
+  }, [user.id])
+
+  useEffect(() => { if (tab === 'history') loadEntries(1) }, [tab, loadEntries])
+
+  const afterAction = async () => {
+    setAction(null)
+    await refreshDetail()
+    onRefresh()
+    if (tab === 'history') loadEntries(entryPage)
+  }
 
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(3px)' }} />
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 9001,
-        width: '100%', maxWidth: 440, background: 'var(--k-surface)',
+        width: '100%', maxWidth: 460, background: 'var(--k-surface)',
         borderLeft: '1px solid var(--k-border)', overflowY: 'auto',
         display: 'flex', flexDirection: 'column',
         animation: 'drawerIn 0.28s cubic-bezier(0.34,1.2,0.64,1)',
@@ -108,28 +152,27 @@ function UserWalletModal({ user, onClose, onRefresh }) {
         <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--k-border)', background: 'var(--k-card)', position: 'sticky', top: 0, zIndex: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
           <button onClick={onClose} style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--k-input)', border: '1px solid var(--k-border)', cursor: 'pointer', fontSize: 16, color: 'var(--k-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
           <div style={{ flex: 1 }}>
-            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', margin: 0 }}>{user.name}</p>
-            <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0 }}>{user.email ?? user.phone}</p>
+            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--k-text)', margin: 0 }}>{detail.name}</p>
+            <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0 }}>{detail.email ?? detail.phone}</p>
           </div>
-          <RoleChip role={user.role} />
+          <RoleChip role={detail.role} />
         </div>
 
-        {/* Saldo card */}
-        <div style={{ margin: '16px 16px 0', borderRadius: 16, padding: '16px', position: 'relative', overflow: 'hidden', background: SVC.wallet.bg, boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
+        {/* Ledger card */}
+        <div style={{ margin: '16px 16px 0', borderRadius: 16, padding: '16px', position: 'relative', overflow: 'hidden',
+          background: isDebt ? 'var(--k-danger)' : SVC.wallet.bg, boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
           <div style={{ position: 'relative' }}>
-            <p style={{ color: SVC.wallet.fg, opacity: 0.7, fontSize: 11, fontWeight: 600, marginBottom: 2 }}>💰 Total Saldo</p>
-            <p style={{ color: SVC.wallet.fg, fontSize: 26, fontWeight: 900, margin: 0 }}>{fmtRp(balance)}</p>
-            <div style={{ display: 'flex', gap: 16, marginTop: 10 }}>
-              <div><p style={{ color: SVC.wallet.fg, fontSize: 12, fontWeight: 700 }}>{fmtRp(avail)}</p><p style={{ color: SVC.wallet.fg, opacity: 0.55, fontSize: 10 }}>Tersedia</p></div>
-              {locked > 0 && <div><p style={{ color: SVC.wallet.fg, fontSize: 12, fontWeight: 700 }}>{fmtRp(locked)}</p><p style={{ color: SVC.wallet.fg, opacity: 0.55, fontSize: 10 }}>Dikunci</p></div>}
-            </div>
+            <p style={{ color: isDebt ? '#fff' : SVC.wallet.fg, opacity: 0.7, fontSize: 11, fontWeight: 600, marginBottom: 2 }}>
+              {isDebt ? '⚠️ Utang Komisi' : '💰 Saldo Ledger'}
+            </p>
+            <p style={{ color: isDebt ? '#fff' : SVC.wallet.fg, fontSize: 26, fontWeight: 900, margin: 0 }}>{fmtRp(balance)}</p>
           </div>
         </div>
 
         {/* Tab */}
         <div style={{ display: 'flex', gap: 0, margin: '16px 16px 0', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--k-border)' }}>
-          {[['adjust','⚙️ Adjust'], ['history','📋 Riwayat']].map(([k,l]) => (
-            <button key={k} onClick={() => setTab(k)}
+          {[['actions','⚙️ Aksi'], ['history','📋 Riwayat']].map(([k,l]) => (
+            <button key={k} onClick={() => { setTab(k); setAction(null) }}
               style={{ flex: 1, padding: '10px', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700,
                 background: tab === k ? 'var(--k-accent)' : 'var(--k-card)',
                 color: tab === k ? '#0C0C16' : 'var(--k-muted)' }}>
@@ -138,77 +181,74 @@ function UserWalletModal({ user, onClose, onRefresh }) {
           ))}
         </div>
 
-        {tab === 'adjust' && (
+        {tab === 'actions' && (
           <div style={{ padding: '16px' }}>
-            {/* Mode toggle */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-              {[['credit','➕ Tambah Saldo','#10B981'],['debit','➖ Kurangi Saldo','#C0435C']].map(([m,l,c]) => (
-                <button key={m} onClick={() => { setMode(m); setMsg('') }}
-                  style={{ flex: 1, padding: '12px 8px', borderRadius: 12, border: `2px solid ${mode===m ? c : 'var(--k-border)'}`,
-                    background: mode===m ? c+'18' : 'var(--k-card)', color: mode===m ? c : 'var(--k-muted)',
-                    fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
-                  {l}
-                </button>
-              ))}
-            </div>
-
-            {mode === 'debit' && (
-              <div style={{ padding: '10px 12px', borderRadius: 10, background: 'rgba(var(--k-danger-rgb),0.06)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', marginBottom: 12 }}>
-                <p style={{ color: 'var(--k-danger)', fontSize: 12, fontWeight: 600 }}>⚠️ Pengurangan saldo akan dicatat di audit log dan riwayat transaksi user.</p>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-muted)', marginBottom: 6 }}>Jumlah (Rp)</p>
-                <input value={amount} onChange={e => setAmount(e.target.value)} type="number" placeholder="Contoh: 50000"
-                  style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
-                {/* Quick amounts */}
-                <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                  {[5000,10000,25000,50000,100000].map(n => (
-                    <button key={n} onClick={() => setAmount(String(n))}
-                      style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
-                      {fmtRp(n)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-muted)', marginBottom: 6 }}>
-                  {mode === 'credit' ? 'Catatan (opsional)' : 'Alasan * (wajib)'}
-                </p>
-                <textarea value={reason} onChange={e => setReason(e.target.value)}
-                  placeholder={mode === 'credit' ? 'Contoh: Kompensasi, Bonus, dll' : 'Contoh: Pelanggaran SOP, Denda pembatalan, dll'}
-                  rows={3}
-                  style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--k-border)', background: 'var(--k-input)', color: 'var(--k-text)', fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }} />
-              </div>
-
-              {msg && (
-                <div style={{ padding: '10px 12px', borderRadius: 10, background: msg.startsWith('✓') ? 'rgba(16,185,129,0.08)' : 'rgba(var(--k-danger-rgb),0.08)', border: `1px solid ${msg.startsWith('✓') ? '#10B981' : '#C0435C'}44` }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: msg.startsWith('✓') ? '#10B981' : 'var(--k-danger)', margin: 0 }}>{msg}</p>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button onClick={() => setAction(a => a === 'settle' ? null : 'settle')} disabled={balance <= 0}
+                style={{ padding: '12px 14px', borderRadius: 12, border: `2px solid ${action === 'settle' ? '#10B981' : 'var(--k-border)'}`,
+                  background: action === 'settle' ? '#10B98118' : 'var(--k-card)', color: balance > 0 ? 'var(--k-text)' : 'var(--k-muted)',
+                  fontWeight: 700, fontSize: 13, cursor: balance > 0 ? 'pointer' : 'not-allowed', textAlign: 'left', opacity: balance > 0 ? 1 : 0.5 }}>
+                🏦 Settle Payout {balance <= 0 && '(butuh saldo positif)'}
+              </button>
+              {action === 'settle' && (
+                <ActionForm
+                  title="Settle Payout"
+                  hint="Konfirmasi admin SUDAH transfer manual ke rekening mitra. Saldo ledger mitra akan dikurangi sebesar jumlah ini."
+                  submitLabel="Konfirmasi Payout" submitColor="#10B981"
+                  quickAmounts={[balance]}
+                  onSubmit={({ amount, note }) => api.post(`/admin/users/${user.id}/settle-payout`, { amount, note })}
+                  onDone={afterAction}
+                />
               )}
 
-              <button onClick={submit} disabled={loading}
-                style={{ padding: '14px', borderRadius: 12, border: 'none', cursor: loading ? 'not-allowed' : 'pointer', fontWeight: 800, fontSize: 14,
-                  background: mode === 'credit' ? '#10B981' : 'var(--k-danger)', color: '#fff', opacity: loading ? 0.7 : 1 }}>
-                {loading ? 'Memproses...' : mode === 'credit' ? '➕ Tambah Saldo' : '➖ Kurangi Saldo'}
+              <button onClick={() => setAction(a => a === 'collect' ? null : 'collect')} disabled={balance >= 0}
+                style={{ padding: '12px 14px', borderRadius: 12, border: `2px solid ${action === 'collect' ? '#F6AD55' : 'var(--k-border)'}`,
+                  background: action === 'collect' ? '#F6AD5518' : 'var(--k-card)', color: balance < 0 ? 'var(--k-text)' : 'var(--k-muted)',
+                  fontWeight: 700, fontSize: 13, cursor: balance < 0 ? 'pointer' : 'not-allowed', textAlign: 'left', opacity: balance < 0 ? 1 : 0.5 }}>
+                ✅ Collect Commission {balance >= 0 && '(butuh utang komisi)'}
               </button>
+              {action === 'collect' && (
+                <ActionForm
+                  title="Collect Commission"
+                  hint="Catat mitra SUDAH membayar/melunasi utang komisi ke admin. Saldo ledger akan bertambah menuju 0."
+                  submitLabel="Konfirmasi Pelunasan" submitColor="#F6AD55"
+                  quickAmounts={[Math.abs(balance)]}
+                  onSubmit={({ amount, note }) => api.post(`/admin/users/${user.id}/collect-commission`, { amount, note })}
+                  onDone={afterAction}
+                />
+              )}
+
+              <button onClick={() => setAction(a => a === 'adjust' ? null : 'adjust')}
+                style={{ padding: '12px 14px', borderRadius: 12, border: `2px solid ${action === 'adjust' ? 'var(--k-primary)' : 'var(--k-border)'}`,
+                  background: action === 'adjust' ? 'rgba(var(--k-primary-rgb),0.1)' : 'var(--k-card)', color: 'var(--k-text)',
+                  fontWeight: 700, fontSize: 13, cursor: 'pointer', textAlign: 'left' }}>
+                🛡️ Koreksi Manual
+              </button>
+              {action === 'adjust' && (
+                <ActionForm
+                  title="Koreksi Manual"
+                  hint="Jumlah boleh negatif (mengurangi) atau positif (menambah). Dipakai untuk koreksi generik di luar alur payout/komisi normal."
+                  amountLabel="Jumlah (Rp, boleh negatif)" noteLabel="Alasan" noteRequired
+                  allowNegative
+                  submitLabel="Simpan Koreksi" submitColor="var(--k-primary)"
+                  onSubmit={({ amount, note }) => api.post(`/admin/users/${user.id}/adjust-balance`, { amount, reason: note })}
+                  onDone={afterAction}
+                />
+              )}
             </div>
           </div>
         )}
 
         {tab === 'history' && (
           <div style={{ padding: '16px' }}>
-            {txs === null ? (
+            {entries === null ? (
               <p style={{ textAlign: 'center', color: 'var(--k-muted)', padding: 32 }}>Memuat...</p>
-            ) : txs.data?.length === 0 ? (
-              <p style={{ textAlign: 'center', color: 'var(--k-muted)', padding: 32 }}>Belum ada transaksi</p>
+            ) : entries.data?.length === 0 ? (
+              <p style={{ textAlign: 'center', color: 'var(--k-muted)', padding: 32 }}>Belum ada entri ledger</p>
             ) : (
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {txs.data.map(tx => {
+                  {entries.data.map(tx => {
                     const meta = TYPE_LABEL[tx.type] ?? { label: tx.type, color: '#6B7280', rgb: '107,114,128', sign: '?' }
                     return (
                       <div key={tx.id} style={{ background: 'var(--k-card)', borderRadius: 12, padding: '12px 14px', border: '1px solid var(--k-border)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -228,13 +268,12 @@ function UserWalletModal({ user, onClose, onRefresh }) {
                     )
                   })}
                 </div>
-                {/* Pagination */}
-                {txs.last_page > 1 && (
+                {entries.last_page > 1 && (
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12 }}>
-                    <button disabled={txPage <= 1} onClick={() => loadTxs(txPage - 1)}
+                    <button disabled={entryPage <= 1} onClick={() => loadEntries(entryPage - 1)}
                       style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', cursor: 'pointer', fontSize: 13 }}>← Prev</button>
-                    <span style={{ padding: '8px 12px', color: 'var(--k-muted)', fontSize: 12 }}>{txPage}/{txs.last_page}</span>
-                    <button disabled={txPage >= txs.last_page} onClick={() => loadTxs(txPage + 1)}
+                    <span style={{ padding: '8px 12px', color: 'var(--k-muted)', fontSize: 12 }}>{entryPage}/{entries.last_page}</span>
+                    <button disabled={entryPage >= entries.last_page} onClick={() => loadEntries(entryPage + 1)}
                       style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid var(--k-border)', background: 'var(--k-card)', color: 'var(--k-text)', cursor: 'pointer', fontSize: 13 }}>Next →</button>
                   </div>
                 )}
@@ -248,20 +287,20 @@ function UserWalletModal({ user, onClose, onRefresh }) {
 }
 
 // ── Main Page ────────────────────────────────────────────────────────────────
-export default function AdminWalletPage() {
-  const [search,   setSearch]   = useState('')
-  const [roleFilter, setRoleFilter] = useState('')
-  const [users,    setUsers]    = useState(null)
-  const [page,     setPage]     = useState(1)
-  const [selected, setSelected] = useState(null)
-  const [tab,      setTab]      = useState('users') // 'users' | 'log'
-  const [log,      setLog]      = useState(null)
-  const [logPage,  setLogPage]  = useState(1)
+export default function AdminLedgerPage() {
+  const [search,     setSearch]     = useState('')
+  const [roleFilter,  setRoleFilter] = useState('')
+  const [users,      setUsers]      = useState(null)
+  const [page,       setPage]       = useState(1)
+  const [selected,   setSelected]   = useState(null)
+  const [tab,        setTab]        = useState('users') // 'users' | 'log'
+  const [log,        setLog]        = useState(null)
+  const [logPage,    setLogPage]    = useState(1)
 
   const loadUsers = useCallback(async (p = 1) => {
     setUsers(null)
     try {
-      const r = await api.get('/admin/wallet/search', { params: { search, role: roleFilter, page: p } })
+      const r = await api.get('/admin/ledger/search', { params: { search, role: roleFilter, page: p } })
       setUsers(r.data); setPage(p)
     } catch { setUsers({ data: [] }) }
   }, [search, roleFilter])
@@ -269,7 +308,7 @@ export default function AdminWalletPage() {
   const loadLog = useCallback(async (p = 1) => {
     setLog(null)
     try {
-      const r = await api.get('/admin/wallet/adjustments', { params: { page: p } })
+      const r = await api.get('/admin/ledger/adjustments', { params: { page: p } })
       setLog(r.data); setLogPage(p)
     } catch { setLog({ data: [] }) }
   }, [])
@@ -284,26 +323,21 @@ export default function AdminWalletPage() {
     return () => clearTimeout(t)
   }, [search, roleFilter, loadUsers, tab])
 
-  const refreshSelected = async () => {
-    if (!selected) return
-    try {
-      const r = await api.get(`/admin/users/${selected.id}`)
-      setSelected(r.data)
-    } catch {}
+  const refreshSelected = () => {
     loadUsers(page)
     if (tab === 'log') loadLog(logPage)
   }
 
   return (
-    <AdminLayout title="Manajemen Saldo">
+    <AdminLayout title="Ledger Mitra">
       <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         {/* Hero */}
         <div style={{ borderRadius: 16, padding: '18px', position: 'relative', overflow: 'hidden', background: SVC.wallet.bg, boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
           <div style={{ position: 'relative' }}>
-            <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>🏦 Manajemen Saldo</p>
-            <p style={{ color: SVC.wallet.fg, fontSize: 16, fontWeight: 900, margin: 0 }}>Tambah & Kurangi Saldo User</p>
-            <p style={{ color: SVC.wallet.fg, opacity: 0.65, fontSize: 12, marginTop: 4 }}>Setiap perubahan dicatat di audit log & riwayat transaksi user</p>
+            <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>🏦 Ledger Komisi Mitra</p>
+            <p style={{ color: SVC.wallet.fg, fontSize: 16, fontWeight: 900, margin: 0 }}>Settle Payout, Collect Commission & Koreksi</p>
+            <p style={{ color: SVC.wallet.fg, opacity: 0.65, fontSize: 12, marginTop: 4 }}>Payout ke mitra sekarang murni diinisiasi admin (transfer manual bank), tidak ada top up/withdraw self-service lagi</p>
           </div>
         </div>
 
@@ -348,8 +382,7 @@ export default function AdminWalletPage() {
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {users.data.map(u => {
-                    const bal = u.wallet?.balance ?? 0
-                    const lck = u.wallet?.locked_balance ?? 0
+                    const bal = u.partner_ledger?.balance ?? null
                     return (
                       <div key={u.id} onClick={() => setSelected(u)}
                         style={{ background: 'var(--k-card)', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--k-border)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -362,8 +395,14 @@ export default function AdminWalletPage() {
                           <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0 }}>{u.email ?? u.phone}</p>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <p style={{ fontSize: 14, fontWeight: 900, color: bal < 0 ? 'var(--k-danger)' : '#10B981', margin: 0 }}>{fmtRp(bal)}</p>
-                          {lck > 0 && <p style={{ fontSize: 10, color: 'var(--k-warn)', margin: '2px 0 0' }}>🔒 {fmtRp(lck)}</p>}
+                          {bal === null ? (
+                            <p style={{ fontSize: 12, color: 'var(--k-muted)', margin: 0 }}>Belum ada ledger</p>
+                          ) : (
+                            <>
+                              <p style={{ fontSize: 14, fontWeight: 900, color: bal < 0 ? 'var(--k-danger)' : '#10B981', margin: 0 }}>{fmtRp(bal)}</p>
+                              {bal < 0 && <p style={{ fontSize: 10, color: 'var(--k-danger)', margin: '2px 0 0' }}>⚠️ Utang Komisi</p>}
+                            </>
+                          )}
                         </div>
                       </div>
                     )
@@ -391,17 +430,18 @@ export default function AdminWalletPage() {
             ) : log.data?.length === 0 ? (
               <div style={{ textAlign: 'center', padding: 40, background: 'var(--k-card)', borderRadius: 14, border: '1px solid var(--k-border)' }}>
                 <p style={{ fontSize: 28 }}>📋</p>
-                <p style={{ color: 'var(--k-muted)', fontSize: 13 }}>Belum ada penyesuaian saldo oleh admin</p>
+                <p style={{ color: 'var(--k-muted)', fontSize: 13 }}>Belum ada penyesuaian ledger oleh admin</p>
               </div>
             ) : (
               <>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {log.data.map(tx => {
-                    const isCredit = tx.type === 'admin_credit'
-                    const user     = tx.wallet?.user
+                    const meta = TYPE_LABEL[tx.type] ?? { label: tx.type, color: '#6B7280', rgb: '107,114,128', sign: '?' }
+                    const isCredit = meta.sign === '+'
+                    const user     = tx.partner_ledger?.user
                     return (
-                      <div key={tx.id} style={{ background: 'var(--k-card)', borderRadius: 14, padding: '14px 16px', border: `1px solid ${isCredit ? '#10B981' : '#C0435C'}33`, display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 12, background: isCredit ? 'rgba(16,185,129,0.12)' : 'rgba(var(--k-danger-rgb),0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
+                      <div key={tx.id} style={{ background: 'var(--k-card)', borderRadius: 14, padding: '14px 16px', border: `1px solid rgba(${meta.rgb},0.3)`, display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 12, background: `rgba(${meta.rgb},0.12)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
                           {isCredit ? '⬆️' : '⬇️'}
                         </div>
                         <div style={{ flex: 1 }}>
@@ -409,12 +449,12 @@ export default function AdminWalletPage() {
                             <p style={{ fontSize: 13, fontWeight: 800, color: 'var(--k-text)', margin: 0 }}>{user?.name ?? 'User'}</p>
                             {user && <RoleChip role={user.role} />}
                           </div>
-                          <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: '3px 0 0' }}>{tx.description || '-'}</p>
+                          <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: '3px 0 0' }}>{meta.label}{tx.description ? ` · ${tx.description}` : ''}</p>
                           <p style={{ fontSize: 10, color: 'var(--k-muted)', margin: '2px 0 0' }}>{fmtDt(tx.created_at)}</p>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <p style={{ fontSize: 14, fontWeight: 900, color: isCredit ? '#10B981' : 'var(--k-danger)', margin: 0 }}>
-                            {isCredit ? '+' : '-'}{fmtRp(tx.amount)}
+                          <p style={{ fontSize: 14, fontWeight: 900, color: meta.color, margin: 0 }}>
+                            {meta.sign}{fmtRp(tx.amount)}
                           </p>
                           <p style={{ fontSize: 10, color: 'var(--k-muted)', margin: '2px 0 0' }}>→ {fmtRp(tx.balance_after)}</p>
                         </div>
@@ -438,7 +478,7 @@ export default function AdminWalletPage() {
       </div>
 
       {selected && (
-        <UserWalletModal
+        <UserLedgerModal
           user={selected}
           onClose={() => setSelected(null)}
           onRefresh={refreshSelected}

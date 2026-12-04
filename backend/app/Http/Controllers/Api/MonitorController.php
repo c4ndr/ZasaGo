@@ -80,14 +80,13 @@ class MonitorController extends Controller
         $start     = $date === 'yesterday' ? $yesterday : $today;
         $end       = $start->copy()->endOfDay();
 
-        // Revenue per modul (platform_commission = pendapatan platform)
-        $revenuePerModul = \DB::table('wallet_transactions')
-            ->whereIn('type', ['platform_commission', 'order_payment', 'mart_payment'])
-            ->where('status', 'completed')
-            ->whereBetween('created_at', [$start, $end])
-            ->selectRaw('service_module, SUM(amount) as total, COUNT(*) as transaksi')
-            ->groupBy('service_module')
-            ->get();
+        // Revenue per modul — platform_commission langsung dari tabel order (bukan ledger lagi,
+        // sejak customer tidak lagi punya ledger/wallet; komisi tripay implisit di kolom order).
+        $revenuePerModul = collect([
+            ['service_module' => 'zasago',   'total' => (float) \DB::table('orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->sum('platform_commission'), 'transaksi' => \DB::table('orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->count()],
+            ['service_module' => 'zasafood', 'total' => (float) (\DB::table('food_orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->sum('platform_commission_food') + \DB::table('food_orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->sum('platform_commission_delivery')), 'transaksi' => \DB::table('food_orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->count()],
+            ['service_module' => 'zasamart', 'total' => (float) \DB::table('mart_orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->sum('platform_commission'), 'transaksi' => \DB::table('mart_orders')->where('status', 'completed')->whereBetween('created_at', [$start, $end])->count()],
+        ]);
 
         // Total order selesai per modul
         $ordersSelesai = [
@@ -117,11 +116,10 @@ class MonitorController extends Controller
             ->whereBetween('created_at', [$start, $end])
             ->count();
 
-        // Total topup
-        $totalTopup = \DB::table('wallet_transactions')
-            ->where('type', 'topup')
-            ->where('status', 'completed')
-            ->whereBetween('created_at', [$start, $end])
+        // Total refund yang diproses admin (dulu "total_topup" — topup sudah tidak ada)
+        $totalRefund = \DB::table('refund_requests')
+            ->where('status', 'processed')
+            ->whereBetween('processed_at', [$start, $end])
             ->sum('amount');
 
         $totalRevenue = $revenuePerModul->sum('total');
@@ -134,7 +132,7 @@ class MonitorController extends Controller
             'orders_batal'   => $ordersBatal,
             'user_baru'      => $userBaru,
             'mitra_baru'     => $mitraBaru,
-            'total_topup'    => (float) $totalTopup,
+            'total_refund'   => (float) $totalRefund,
             'checked_at'     => now()->toIso8601String(),
         ]);
     }

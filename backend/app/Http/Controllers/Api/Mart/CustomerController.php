@@ -12,10 +12,11 @@ use App\Models\MartOrderItem;
 use App\Models\MartProduct;
 use App\Models\MartReview;
 use App\Models\MartSeller;
-use App\Models\Wallet;
 use App\Services\NotificationService;
+use App\Services\PartnerLedgerService;
 use App\Services\PromoService;
-use App\Services\WalletService;
+use App\Services\RefundService;
+use App\Services\TripayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -144,17 +145,14 @@ class CustomerController extends Controller
             'delivery_phone'   => ['nullable', 'string', 'max:20'],
             'notes'            => ['nullable', 'string', 'max:500'],
             'shipping_fee'     => ['required', 'integer', 'min:0'],
-            'payment_method'   => ['nullable', 'in:wallet,cod'],
+            'payment_method'   => ['nullable', 'in:cod,tripay'],
+            'channel'          => ['required_if:payment_method,tripay', 'nullable', 'string', 'max:50'],
             'promo_code'       => ['nullable', 'string', 'max:50'],
             'cart_item_ids'    => ['nullable', 'array'],
             'cart_item_ids.*'  => ['integer'],
         ]);
 
-        $paymentMethod = $data['payment_method'] ?? 'wallet';
-
-        if ($paymentMethod === 'wallet' && !AdminSetting::walletEnabled()) {
-            return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
-        }
+        $paymentMethod = $data['payment_method'] ?? 'cod';
 
         $user   = $request->user();
         $seller = MartSeller::findOrFail($data['seller_id']);
@@ -202,16 +200,6 @@ class CustomerController extends Controller
             $commRate    = (float) AdminSetting::valueOf('mart_commission_percent', 5);
             $commission  = (int) round($total * $commRate / 100);
             $sellerIncome= $total - $commission;
-            $grandTotal  = $total + $handlingFee;
-
-            // Cek saldo di dalam transaksi tanpa lock manual — WalletService::debit() akan
-            // melakukan lockForUpdate sendiri saat debit, sehingga tidak terjadi nested lock
-            // yang berpotensi deadlock. Pengecekan ini hanya untuk early-abort yang cepat.
-            if ($paymentMethod === 'wallet') {
-                $userWallet = Wallet::where('user_id', $user->id)->first();
-                abort_if(!$userWallet || $userWallet->availableBalance() < $grandTotal, 422,
-                    'Saldo tidak cukup. Silakan top up atau pilih Bayar di Tempat.');
-            }
 
             $order = MartOrder::create([
                 'order_number'           => MartOrder::generateNumber(),
@@ -219,7 +207,6 @@ class CustomerController extends Controller
                 'seller_id'              => $seller->id,
                 'status'                 => 'pending',
                 'payment_method'         => $paymentMethod,
-                'paid_at'                => $paymentMethod === 'wallet' ? now() : null,
                 'seller_name_snapshot'   => $seller->name,
                 'seller_address_snapshot'=> $seller->address,
                 'seller_lat'             => $seller->lat,
@@ -240,6 +227,13 @@ class CustomerController extends Controller
                 'platform_commission'    => $commission,
                 'seller_income'          => $sellerIncome,
             ]);
+
+            // 'payment_status' belum ada di $fillable MartOrder (kolom baru) -- set langsung
+            // via attribute assignment supaya tidak perlu ubah model di luar scope tugas ini.
+            // Selalu 'pending' saat dibuat -- 'paid' baru valid setelah webhook Tripay (tripay)
+            // atau saat mitra selesaikan antar (cod).
+            $order->payment_status = 'pending';
+            $order->save();
 
             foreach ($cartItems as $item) {
                 MartOrderItem::create([
@@ -262,23 +256,39 @@ class CustomerController extends Controller
                 ->whereIn('id', $cartItems->pluck('id'))
                 ->delete();
 
-            // Debit wallet hanya jika metode pembayaran wallet -- termasuk biaya penanganan
-            if ($paymentMethod === 'wallet') {
-                app(WalletService::class)->debit(
-                    $user,
-                    $grandTotal,
-                    'mart_payment',
-                    "Pembayaran ZasaMart #{$order->order_number}",
-                    $order,
-                    'zasamart'
-                );
-            }
-
             return $order;
         });
 
         if ($validatedPromo) {
             app(PromoService::class)->use($validatedPromo, $user, 'zasamart', $order, $promoDiscount);
+        }
+
+        // Buat transaksi Tripay di luar DB transaction di atas (panggilan HTTP eksternal
+        // tidak boleh menahan row lock). Kalau gagal, lempar exception -- order yang sudah
+        // terbuat tetap 'pending' tanpa pembayaran, bisa di-retry/cancel oleh customer.
+        if ($paymentMethod === 'tripay') {
+            $grandTotal = (int) ($order->total + $order->handling_fee);
+            $tx = app(TripayService::class)->createForPayable(
+                $order,
+                $user,
+                $grandTotal,
+                $data['channel'],
+                [['name' => 'Pesanan ZasaMart #' . $order->order_number, 'price' => $grandTotal, 'quantity' => 1]]
+            );
+
+            $order->payment = [
+                'merchant_ref' => $tx->merchant_ref,
+                'method'       => $tx->method,
+                'amount'       => $tx->amount,
+                'status'       => $tx->status,
+                'reference'    => $tx->reference,
+                'pay_code'     => $tx->pay_code,
+                'pay_url'      => $tx->pay_url,
+                'qr_url'       => $tx->qr_url,
+                'checkout_url' => $tx->checkout_url,
+                'instructions' => $tx->instructions,
+                'expired_at'   => $tx->expired_at,
+            ];
         }
 
         $order->loadMissing(['seller.user', 'items']);
@@ -341,17 +351,17 @@ class CustomerController extends Controller
                 'cancelled_at' => now(),
             ]);
 
-            // ── Refund ke wallet customer (hanya jika bayar via wallet, bukan COD) --
-            // termasuk biaya penanganan, full refund sama seperti subtotal/ongkir.
+            // ── Refund (hanya jika sudah bayar via tripay, bukan COD/belum bayar) --
+            // bikin request refund manual, JANGAN auto-refund instan. Admin proses
+            // transfer baliknya. Termasuk biaya penanganan, full refund sama seperti
+            // subtotal/ongkir.
             $refundAmount = $order->total + $order->handling_fee;
-            if ($refundAmount > 0 && $order->payment_method === 'wallet') {
-                app(WalletService::class)->credit(
-                    $user,
-                    $refundAmount,
-                    'mart_refund',
-                    "Refund ZasaMart #{$order->order_number}",
+            if ($refundAmount > 0 && $order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+                app(RefundService::class)->requestRefund(
                     $order,
-                    'zasamart'
+                    $user,
+                    (float) $refundAmount,
+                    "Pembatalan ZasaMart #{$order->order_number}: " . ($data['reason'] ?? 'Dibatalkan oleh pembeli')
                 );
             }
         });
@@ -378,13 +388,12 @@ class CustomerController extends Controller
             $sellerUser = $locked->seller?->user;
             $mitra      = $locked->mitra_id ? $locked->mitra : null;
 
-            if ($locked->payment_method === 'wallet') {
-                // Wallet: customer sudah bayar saat checkout → credit income ke seller
+            if ($locked->payment_method === 'tripay') {
+                // Tripay: customer sudah bayar lunas via gateway → credit income ke seller
                 if ($sellerUser && $locked->seller_income > 0) {
-                    app(WalletService::class)->credit(
+                    app(PartnerLedgerService::class)->creditIncome(
                         $sellerUser,
                         $locked->seller_income,
-                        'order_income',
                         "Pendapatan ZasaMart #{$locked->order_number}",
                         $locked,
                         'zasamart'
@@ -392,14 +401,16 @@ class CustomerController extends Controller
                 }
             } else {
                 // COD: mitra sudah terima cash dari customer, dan bayar seller saat pickup.
-                // Platform ambil komisi dari wallet mitra (debitForce = boleh minus/hutang) --
+                $locked->payment_status = 'paid';
+                $locked->save();
+
+                // Platform ambil komisi dari ledger mitra (chargeCommission = boleh minus/hutang) --
                 // termasuk biaya penanganan, karena mitra pegang cash itu juga tapi bukan haknya.
                 $codDebit = $locked->platform_commission + $locked->handling_fee;
                 if ($mitra && $codDebit > 0) {
-                    app(WalletService::class)->debitForce(
+                    app(PartnerLedgerService::class)->chargeCommission(
                         $mitra,
                         $codDebit,
-                        'platform_commission',
                         "Komisi platform COD ZasaMart #{$locked->order_number}",
                         $locked,
                         'zasamart'

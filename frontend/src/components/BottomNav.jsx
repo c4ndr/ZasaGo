@@ -67,7 +67,7 @@ const MITRA_ITEMS = () => [
   { to: '/dashboard',       illustration: '/illustrations/nav_beranda.svg',  label: 'Beranda'    , exact: true },
   { to: '/mitra/aktivitas', illustration: '/illustrations/kirim_barang.svg', label: 'Aktivitas' },
   { to: '/mitra/gps',       illustration: '/illustrations/nav_gps.svg',      label: 'GPS' },
-  { to: '/wallet',          illustration: '/illustrations/nav_wallet.svg',   label: 'Penghasilan' },
+  { to: '/partner/earnings', illustration: '/illustrations/nav_wallet.svg',   label: 'Penghasilan' },
   { to: '/profile',         illustration: null,                              label: 'Akun',       avatar: true },
 ]
 

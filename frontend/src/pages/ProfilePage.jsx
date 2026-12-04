@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BottomNav from '../components/BottomNav'
 import api from '../services/api'
-import useAppInfo from '../hooks/useAppInfo'
 import { useTheme } from '../hooks/useTheme'
 import { isNative } from '../utils/nativePlatform'
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 import { compressImage } from '../utils/compressImage'
-import { SVC, svcShadow } from '../utils/svcTheme'
 
 // ── Baris notifikasi yang bisa diklik ────────────────────────────────────────
 function NotifRow() {
@@ -133,10 +131,8 @@ function Avatar({ name, photoUrl, avatarPreset, size = 72 }) {
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth()
   const navigate = useNavigate()
-  const { wallet_enabled: walletEnabled } = useAppInfo()
   const timerEditRef = useRef(null)
   const timerPassRef = useRef(null)
-  const [walletBalance, setWalletBalance] = useState(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deletePassword,  setDeletePassword]  = useState('')
   const [deleteError,     setDeleteError]     = useState('')
@@ -154,10 +150,6 @@ export default function ProfilePage() {
       clearTimeout(timerEditRef.current)
       clearTimeout(timerPassRef.current)
     }
-  }, [])
-
-  useEffect(() => {
-    api.get('/wallet/summary').then(r => setWalletBalance(r.data?.available ?? null)).catch(() => {})
   }, [])
 
   // ── State form edit profil ────────────────────────────────────────────────
@@ -517,33 +509,6 @@ export default function ProfilePage() {
             {serviceErr && <p style={{ padding: '0 18px 12px', color: 'var(--k-danger)', fontSize: 12 }}>⚠ {serviceErr}</p>}
           </div>
         )}
-
-        {/* Wallet */}
-        <button onClick={() => navigate('/wallet')} style={{
-          background: SVC.wallet.bg, border: 'none', borderRadius: 20,
-          padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          cursor: 'pointer', textAlign: 'left', width: '100%',
-          position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb),
-        }}>
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{
-              width: 42, height: 42, borderRadius: 13,
-              background: 'var(--k-surface)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20,
-              boxShadow: `0 3px 8px rgba(${SVC.wallet.rgb},0.28), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -3px 5px -3px rgba(${SVC.wallet.rgb},0.4)`,
-            }}>💳</div>
-            <div>
-              <p style={{ fontSize: 13, fontWeight: 700, color: SVC.wallet.fg, opacity: 0.8, marginBottom: 2 }}>Saldo Wallet</p>
-              <p style={{
-                fontSize: 18, fontWeight: 900, color: SVC.wallet.fg,
-                textShadow: '-1px -1px 0 rgba(255,255,255,0.4), 1px 2px 2px rgba(120,70,20,0.3)',
-              }}>
-                Rp {Number(walletBalance ?? user?.wallet?.balance ?? 0).toLocaleString('id-ID')}
-              </p>
-            </div>
-          </div>
-          <span style={{ position: 'relative', fontSize: 18, color: SVC.wallet.fg, opacity: 0.7 }}>›</span>
-        </button>
 
         {/* Pengaturan */}
         <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 20, overflow: 'hidden' }}>

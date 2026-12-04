@@ -117,7 +117,7 @@ class OtpController extends Controller
 
         return response()->json([
             'message' => 'Registrasi berhasil',
-            'user'    => $user->load('wallet', 'mitraDetail'),
+            'user'    => $user->load('partnerLedger', 'mitraDetail'),
             'token'   => $token,
         ], 201);
     }
@@ -179,7 +179,7 @@ class OtpController extends Controller
 
         return response()->json([
             'message' => 'Login berhasil',
-            'user'    => $user->load('wallet', 'mitraDetail'),
+            'user'    => $user->load('partnerLedger', 'mitraDetail'),
             'token'   => $token,
         ]);
     }

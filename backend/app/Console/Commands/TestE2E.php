@@ -79,7 +79,7 @@ class TestE2E extends Command
                 'item_description' => '[E2E TEST] Paket dokumen',
                 'vehicle_type'     => 'motor',
                 'shipping_fee'     => 15000,
-                'payment_method'   => 'wallet',
+                'payment_method'   => 'cod',
             ]);
             $this->step("Buat order #{$order->order_number}");
 
@@ -117,7 +117,7 @@ class TestE2E extends Command
                     'destination_lng'     => 106.820000,
                     'distance_km'         => 1.5,
                     'fare'                => 15000,
-                    'payment_method'      => 'wallet',
+                    'payment_method'      => 'cod',
                     'payment_status'      => 'unpaid',
                     'status'              => 'pending',
                 ]);
@@ -168,7 +168,7 @@ class TestE2E extends Command
                 'delivery_lat'     => -6.210000,
                 'delivery_lng'     => 106.820000,
                 'delivery_fee'     => 10000,
-                'payment_method'   => 'wallet',
+                'payment_method'   => 'cod',
             ]);
             $this->step("Buat order #{$order->order_number}");
 
@@ -222,7 +222,7 @@ class TestE2E extends Command
                     'subtotal'                 => $subtotal,
                     'shipping_fee'             => 10000,
                     'total'                    => $subtotal + 10000,
-                    'payment_method'           => 'wallet',
+                    'payment_method'           => 'cod',
                     'status'                   => 'pending',
                 ]);
                 $o->items()->create([

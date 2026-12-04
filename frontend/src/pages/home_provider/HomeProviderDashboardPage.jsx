@@ -207,7 +207,7 @@ function OrderCard({ order, onUpdateStatus }) {
           {/* Done state */}
           {order.status === 'completed' && (
             <div style={{ padding: '10px 14px', borderRadius: 12, background: 'rgba(var(--k-accent-rgb),0.08)', border: '1px solid rgba(var(--k-accent-rgb),0.25)', textAlign: 'center' }}>
-              <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-accent2)' }}>🎉 Order selesai! Pendapatan dikreditkan ke wallet.</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-accent2)' }}>🎉 Order selesai! Pendapatan tercatat di ledger pendapatanmu.</p>
             </div>
           )}
           {order.status === 'cancelled' && order.cancel_reason && (

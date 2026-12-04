@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\TopUpRequest;
+use App\Models\PartnerLedger;
+use App\Models\RefundRequest;
 use App\Models\User;
-use App\Models\Wallet;
-use App\Models\WithdrawRequest;
 use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
@@ -21,18 +20,14 @@ class DashboardController extends Controller
                 'suspended' => User::where('status', 'suspended')->count(),
                 'banned'    => User::where('status', 'banned')->count(),
             ],
-            'wallet' => [
-                'total_balance' => (float) Wallet::sum('balance'),
+            'ledger' => [
+                'total_balance' => (float) PartnerLedger::sum('balance'),
+                'total_debt'    => (float) PartnerLedger::where('balance', '<', 0)->sum('balance'),
             ],
-            'topup' => [
-                'pending'      => TopUpRequest::where('status', 'pending')->count(),
-                'today'        => TopUpRequest::where('status', 'confirmed')->whereDate('confirmed_at', today())->count(),
-                'today_amount' => (float) TopUpRequest::where('status', 'confirmed')->whereDate('confirmed_at', today())->sum('amount'),
-            ],
-            'withdraw' => [
-                'pending'      => WithdrawRequest::where('status', 'pending')->count(),
-                'today'        => WithdrawRequest::where('status', 'completed')->whereDate('processed_at', today())->count(),
-                'today_amount' => (float) WithdrawRequest::where('status', 'completed')->whereDate('processed_at', today())->sum('amount'),
+            'refunds' => [
+                'pending'      => RefundRequest::where('status', 'pending')->count(),
+                'today'        => RefundRequest::where('status', 'processed')->whereDate('processed_at', today())->count(),
+                'today_amount' => (float) RefundRequest::where('status', 'processed')->whereDate('processed_at', today())->sum('amount'),
             ],
         ]);
     }

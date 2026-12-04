@@ -10,20 +10,29 @@ return new class extends Migration
     public function up(): void
     {
         // Ubah kolom role agar support nilai 'serv_provider'
-        // MySQL/MariaDB: ubah ENUM dengan definisi baru
-        DB::statement("
-            ALTER TABLE users MODIFY COLUMN role ENUM(
-                'pelanggan','mitra_motor','mitra_mobil','merchant','seller','home_provider','serv_provider','admin'
-            ) NOT NULL DEFAULT 'pelanggan'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE users MODIFY COLUMN role ENUM(
+                    'pelanggan','mitra_motor','mitra_mobil','merchant','seller','home_provider','serv_provider','admin'
+                ) NOT NULL DEFAULT 'pelanggan'
+            ");
+        } else {
+            Schema::table('users', fn (Blueprint $t) => $t->dropColumn('role'));
+            Schema::table('users', fn (Blueprint $t) => $t->enum('role', ['pelanggan', 'mitra_motor', 'mitra_mobil', 'merchant', 'seller', 'home_provider', 'serv_provider', 'admin'])->default('pelanggan'));
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE users MODIFY COLUMN role ENUM(
-                'pelanggan','mitra_motor','mitra_mobil','merchant','seller','home_provider','admin'
-            ) NOT NULL DEFAULT 'pelanggan'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE users MODIFY COLUMN role ENUM(
+                    'pelanggan','mitra_motor','mitra_mobil','merchant','seller','home_provider','admin'
+                ) NOT NULL DEFAULT 'pelanggan'
+            ");
+        } else {
+            Schema::table('users', fn (Blueprint $t) => $t->dropColumn('role'));
+            Schema::table('users', fn (Blueprint $t) => $t->enum('role', ['pelanggan', 'mitra_motor', 'mitra_mobil', 'merchant', 'seller', 'home_provider', 'admin'])->default('pelanggan'));
+        }
     }
 };

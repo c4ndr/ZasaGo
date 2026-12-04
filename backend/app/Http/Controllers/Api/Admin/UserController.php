@@ -7,19 +7,21 @@ use App\Models\MitraDocument;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\NotificationService;
+use App\Services\PartnerLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
     public function __construct(
-        private AuditLogService     $auditLogService,
-        private NotificationService $notifService,
+        private AuditLogService      $auditLogService,
+        private NotificationService  $notifService,
+        private PartnerLedgerService $partnerLedgerService,
     ) {}
 
     public function index(Request $request): JsonResponse
     {
-        $users = User::with(['wallet', 'mitraDetail', 'foodMerchant', 'homeProvider', 'martSeller'])
+        $users = User::with(['partnerLedger', 'mitraDetail', 'foodMerchant', 'homeProvider', 'martSeller'])
             ->where('role', '!=', 'admin')
             ->when($request->role, fn($q) => $q->where('role', $request->role))
             ->when($request->status, fn($q) => $q->where('status', $request->status))
@@ -34,99 +36,105 @@ class UserController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $user = User::with(['wallet', 'mitraDetail', 'foodMerchant', 'homeProvider', 'martSeller'])->findOrFail($id);
+        $user = User::with(['partnerLedger', 'mitraDetail', 'foodMerchant', 'homeProvider', 'martSeller'])->findOrFail($id);
 
         $orders = \App\Models\Order::where(function($q) use ($user) {
                 $q->where('customer_id', $user->id)->orWhere('mitra_id', $user->id);
             })
             ->latest()->limit(10)->get(['id','order_number','status','shipping_fee','created_at','type']);
 
-        $transactions = \App\Models\WalletTransaction::where('wallet_id', $user->wallet?->id)
+        $entries = \App\Models\PartnerLedgerEntry::where('partner_ledger_id', $user->partnerLedger?->id)
             ->latest()->limit(10)->get(['type','amount','created_at','description']);
 
-        $topups = \App\Models\TopUpRequest::where('user_id', $user->id)
-            ->latest()->limit(5)->get(['method','amount','status','created_at']);
-
-        $withdraws = \App\Models\WithdrawRequest::where('user_id', $user->id)
-            ->latest()->limit(5)->get(['destination_type','amount','status','created_at']);
-
         $stats = [
-            'total_orders'  => \App\Models\Order::where('customer_id', $user->id)->count(),
-            'total_income'  => \App\Models\Order::where('mitra_id', $user->id)->where('status','completed')->sum('mitra_income'),
-            'total_spend'   => \App\Models\WalletTransaction::where('wallet_id', $user->wallet?->id)->where('type','order_payment')->sum('amount'),
-            'total_topup'   => \App\Models\TopUpRequest::where('user_id', $user->id)->where('status','confirmed')->sum('amount'),
-            'total_withdraw'=> \App\Models\WithdrawRequest::where('user_id', $user->id)->where('status','completed')->sum('amount'),
+            'total_orders' => \App\Models\Order::where('customer_id', $user->id)->count(),
+            'total_income' => \App\Models\Order::where('mitra_id', $user->id)->where('status','completed')->sum('mitra_income'),
+            'ledger_balance' => (float) ($user->partnerLedger?->balance ?? 0),
         ];
 
         return response()->json(array_merge($user->toArray(), [
-            'recent_orders'    => $orders,
-            'recent_transactions' => $transactions,
-            'recent_topups'    => $topups,
-            'recent_withdraws' => $withdraws,
-            'stats'            => $stats,
+            'recent_orders'       => $orders,
+            'recent_ledger_entries' => $entries,
+            'stats'               => $stats,
         ]));
     }
 
-    public function addBalance(Request $request, int $id): JsonResponse
+    // Koreksi manual generik (bukan payout/komisi formal) — misal salah hitung, kompensasi, dll
+    public function adjustBalance(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'not_in:0'], // boleh negatif (koreksi turun)
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+        $user = User::where('role', '!=', 'admin')->findOrFail($id);
+        $balanceBefore = (float) ($user->partnerLedger?->balance ?? 0);
+
+        $this->partnerLedgerService->adminAdjust($user, (float) $data['amount'], $data['reason'], $request->user());
+
+        $this->auditLogService->log($request->user(), 'adjust_balance', $user,
+            ['balance' => $balanceBefore], ['amount' => $data['amount'], 'reason' => $data['reason']]);
+        return response()->json(['message' => 'Ledger berhasil dikoreksi.']);
+    }
+
+    // Admin settle payout manual ke mitra (sudah transfer bank di luar sistem)
+    public function settlePayout(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:1000'],
             'note'   => ['nullable', 'string', 'max:255'],
         ]);
         $user = User::where('role', '!=', 'admin')->findOrFail($id);
-        $walletService = app(\App\Services\WalletService::class);
-        $walletBefore = $user->wallet?->balance ?? 0;
-        $walletService->credit(
-            $user, (float) $data['amount'], 'admin_credit',
-            $data['note'] ?? 'Penambahan saldo oleh admin', null
+        $balanceBefore = (float) ($user->partnerLedger?->balance ?? 0);
+
+        $this->partnerLedgerService->recordPayout(
+            $user, (float) $data['amount'],
+            $data['note'] ?? 'Payout disettle admin', $request->user()
         );
-        $this->auditLogService->log($request->user(), 'add_balance', $user,
-            ['balance' => $walletBefore], ['amount' => $data['amount'], 'note' => $data['note'] ?? null]);
-        return response()->json(['message' => 'Saldo berhasil ditambahkan.']);
+
+        $this->auditLogService->log($request->user(), 'settle_payout', $user,
+            ['balance' => $balanceBefore], ['amount' => $data['amount'], 'note' => $data['note'] ?? null]);
+        return response()->json(['message' => 'Payout berhasil disettle.']);
     }
 
-    public function deductBalance(Request $request, int $id): JsonResponse
+    // Admin catat mitra sudah bayar/lunasi utang komisi COD
+    public function collectCommission(Request $request, int $id): JsonResponse
     {
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:100'],
-            'reason' => ['required', 'string', 'max:255'],
+            'note'   => ['nullable', 'string', 'max:255'],
         ]);
         $user = User::where('role', '!=', 'admin')->findOrFail($id);
-        $walletService = app(\App\Services\WalletService::class);
-        $walletBefore = (float) ($user->wallet?->balance ?? 0);
-        if ($walletBefore < (float) $data['amount']) {
-            return response()->json([
-                'message' => "Saldo user tidak mencukupi. Saldo saat ini: Rp " . number_format($walletBefore, 0, ',', '.') . ".",
-            ], 422);
-        }
-        $walletService->debit(
-            $user, (float) $data['amount'], 'admin_debit',
-            $data['reason'], null
+        $balanceBefore = (float) ($user->partnerLedger?->balance ?? 0);
+
+        $this->partnerLedgerService->recordCommissionCollected(
+            $user, (float) $data['amount'],
+            $data['note'] ?? 'Komisi dilunasi mitra', $request->user()
         );
-        $this->auditLogService->log($request->user(), 'deduct_balance', $user,
-            ['balance' => $walletBefore], ['amount' => $data['amount'], 'reason' => $data['reason']]);
-        return response()->json(['message' => 'Saldo berhasil dikurangi.']);
+
+        $this->auditLogService->log($request->user(), 'collect_commission', $user,
+            ['balance' => $balanceBefore], ['amount' => $data['amount'], 'note' => $data['note'] ?? null]);
+        return response()->json(['message' => 'Komisi berhasil dicatat lunas.']);
     }
 
-    public function walletTransactions(Request $request, int $id): JsonResponse
+    public function ledgerEntries(Request $request, int $id): JsonResponse
     {
         $user = User::where('role', '!=', 'admin')->findOrFail($id);
-        $transactions = \App\Models\WalletTransaction::where('wallet_id', $user->wallet?->id)
+        $entries = \App\Models\PartnerLedgerEntry::where('partner_ledger_id', $user->partnerLedger?->id)
             ->latest()
             ->paginate(30);
-        return response()->json($transactions);
+        return response()->json($entries);
     }
 
-    public function walletSearch(Request $request): JsonResponse
+    public function ledgerSearch(Request $request): JsonResponse
     {
-        $users = User::with('wallet')
+        $users = User::with('partnerLedger')
             ->where('role', '!=', 'admin')
             ->when($request->search, fn($q) => $q->where(fn($q2) =>
                 $q2->where('name', 'like', "%{$request->search}%")
                    ->orWhere('email', 'like', "%{$request->search}%")
                    ->orWhere('phone', 'like', "%{$request->search}%")))
             ->when($request->role, fn($q) => $q->where('role', $request->role))
-            ->orderByDesc(fn($q) => $q->select('balance')->from('wallets')->whereColumn('user_id', 'users.id')->limit(1))
+            ->orderByDesc(fn($q) => $q->select('balance')->from('partner_ledgers')->whereColumn('user_id', 'users.id')->limit(1))
             ->latest()
             ->paginate(20);
         return response()->json($users);
@@ -134,8 +142,8 @@ class UserController extends Controller
 
     public function adminAdjustments(Request $request): JsonResponse
     {
-        $txs = \App\Models\WalletTransaction::with(['wallet.user:id,name,email,role'])
-            ->whereIn('type', ['admin_credit', 'admin_debit'])
+        $txs = \App\Models\PartnerLedgerEntry::with(['partnerLedger.user:id,name,email,role'])
+            ->whereIn('type', ['admin_credit', 'admin_debit', 'payout_settled', 'commission_collected'])
             ->latest()
             ->paginate(30);
         return response()->json($txs);

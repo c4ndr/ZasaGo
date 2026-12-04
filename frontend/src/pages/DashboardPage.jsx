@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext'
 import BottomNav from '../components/BottomNav'
 import ActiveOrdersCard from '../components/ActiveOrdersCard'
 import MitraAvailableOrdersCard from '../components/MitraAvailableOrdersCard'
-import api from '../services/api'
 import { requestNotifPermission } from '../utils/systemNotif'
 import useNotifCount from '../hooks/useNotifCount'
 import useActiveOrders from '../hooks/useActiveOrders'
@@ -14,7 +13,6 @@ import { useTheme } from '../hooks/useTheme'
 import useAppInfo from '../hooks/useAppInfo'
 import { SVC } from '../utils/svcTheme'
 import IconButton from '../components/shared/IconButton'
-import BalanceStrip from '../components/shared/BalanceStrip'
 import SectionTitle from '../components/shared/SectionTitle'
 import BottomSheet from '../components/shared/BottomSheet'
 import ListTile from '../components/shared/ListTile'
@@ -103,7 +101,6 @@ export default function DashboardPage() {
   const navigate = useNavigate()
   const isMitra = user?.role?.startsWith('mitra')
 
-  const [walletData, setWalletData] = useState(null)
   const [locationName, setLocationName] = useState(null)
   const [bannerIdx, setBannerIdx] = useState(0)
   const [promos, setPromos] = useState(DEFAULT_BANNERS)
@@ -119,11 +116,6 @@ export default function DashboardPage() {
   const greeting = getGreeting()
   const { orders: activeOrders } = useActiveOrders(!isMitra, feat)
   const { orders: availableOrders } = useMitraAvailableOrders(isMitra, feat)
-
-  useEffect(() => {
-    if (user?.role === 'admin') return
-    api.get('/wallet/summary').then(r => setWalletData(r.data)).catch(() => {})
-  }, [user])
 
   useEffect(() => {
     if (user?.role === 'admin') navigate('/admin', { replace: true })
@@ -170,8 +162,6 @@ export default function DashboardPage() {
     if (!searchQuery.trim()) return
     navigate(feat.zasamart !== false ? '/mart' : '/food')
   }
-
-  const lockedBalance = walletData?.locked_balance ?? user?.wallet?.locked_balance
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 120, position: 'relative', overflow: 'hidden' }}>
@@ -235,27 +225,6 @@ export default function DashboardPage() {
             style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontFamily: 'inherit', fontSize: 15, color: 'var(--k-text)' }}
           />
         </form>
-
-        {/* ── Strip Saldo ──────────────────────────── */}
-        <div>
-          <BalanceStrip
-            balance={`Rp ${formatRp(walletData?.available ?? user?.wallet?.balance)}`}
-            onTopUp={() => navigate('/topup')}
-            onHistory={() => navigate('/wallet')}
-            extra={isMitra && (
-              <Link to="/withdraw" style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: 64, padding: '8px 0',
-                border: '1px solid rgba(255,255,255,0.45)', borderRadius: 14, background: 'transparent', color: '#fff',
-                fontSize: 12, fontWeight: 700, textDecoration: 'none',
-              }}>Withdraw</Link>
-            )}
-          />
-          {lockedBalance > 0 && (
-            <p style={{ fontSize: 11, color: 'var(--k-sub)', marginTop: 8, paddingLeft: 4 }}>
-              🔒 Terkunci: Rp {formatRp(lockedBalance)}
-            </p>
-          )}
-        </div>
 
         {isMitra ? (
           <>

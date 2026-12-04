@@ -3,14 +3,22 @@ import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { GoogleMap, OverlayView } from '@react-google-maps/api'
 import { useAuth } from '../../context/AuthContext'
 import useAppInfo from '../../hooks/useAppInfo'
+import useTripayChannels from '../../hooks/useTripayChannels'
 import api from '../../services/api'
 import echo from '../../services/echo'
 import LocationSearch from '../../components/LocationSearch'
+import TripayPaymentPanel from '../../components/shared/TripayPaymentPanel'
 import { SVC, svcShadow, Gloss } from '../../utils/svcTheme'
 import { ServiceHeader } from '../../components/shared/ServiceHeroCard'
 
 const fmt = (n) => new Intl.NumberFormat('id-ID').format(n)
 const STORAGE = import.meta.env.VITE_STORAGE_URL || ((import.meta.env.VITE_API_URL || '') + '/storage')
+
+// Backend tidak konsisten nama field pembayaran antar endpoint -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
 
 function useRideTracking(orderId, hasMitra) {
   const [mitraLocation, setMitraLocation] = useState(null)
@@ -298,7 +306,7 @@ function ActiveRide({ order, onRefresh }) {
           {[
             { label: 'Jarak', value: `${order.distance_km} km` },
             { label: 'Ongkos', value: `Rp ${fmt(order.fare)}` },
-            { label: 'Bayar', value: order.payment_method === 'wallet' ? 'Wallet' : 'Tunai' },
+            { label: 'Bayar', value: order.payment_method === 'tripay' ? 'Tripay' : 'Tunai' },
             { label: 'Kendaraan', value: order.vehicle_type === 'mobil' ? 'Mobil' : 'Motor' },
           ].map(({ label, value }) => (
             <div key={label} style={{ background: 'var(--k-surface)', borderRadius: 10, padding: '8px 10px' }}>
@@ -326,7 +334,8 @@ function ActiveRide({ order, onRefresh }) {
 // ── Halaman utama ─────────────────────────────────────────────────────────────
 export default function RidePage() {
   const { user } = useAuth()
-  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
+  const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
   const navigate  = useNavigate()
   const location  = useLocation()
 
@@ -343,6 +352,8 @@ export default function RidePage() {
 
   const [estimate, setEstimate]   = useState(null)
   const [payMethod, setPayMethod] = useState('cod')
+  const [channel, setChannel]     = useState('')
+  const [tripayPayment, setTripayPayment] = useState(null)
   const [notes, setNotes]         = useState('')
   const [promoCode, setPromoCode] = useState('')
   const [promoInfo, setPromoInfo] = useState(null)
@@ -458,6 +469,7 @@ export default function RidePage() {
 
   const handleBook = async () => {
     if (!user) { navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`); return }
+    if (payMethod === 'tripay' && !channel) { setError('Pilih channel pembayaran.'); return }
     setLoading(true); setError(null)
     try {
       const res = await api.post('/ride/orders', {
@@ -468,13 +480,20 @@ export default function RidePage() {
         pickup_address: pickup, pickup_lat: pickupCoord.lat, pickup_lng: pickupCoord.lng,
         destination_address: dest, destination_lat: destCoord.lat, destination_lng: destCoord.lng,
         payment_method: payMethod,
+        ...(payMethod === 'tripay' ? { channel } : {}),
         promo_code: promoInfo ? promoCode.trim() : undefined,
         notes: notes || undefined,
       })
-      setActiveOrder(res.data)
+      const payment = extractPayment(res.data)
+      if (payment) {
+        setTripayPayment(payment)
+      } else {
+        setActiveOrder(res.data)
+      }
       setStep(1); setPickup(''); setDest(''); setPickupC(null); setDestC(null)
       setEstimate(null); setNotes(''); setPassenger(''); setSchool('')
       setRideType('regular'); setPromoCode(''); setPromoInfo(null); setPromoErr(null)
+      setChannel('')
     } catch (e) { setError(e.response?.data?.message || 'Gagal memesan.') }
     finally { setLoading(false) }
   }
@@ -502,15 +521,23 @@ export default function RidePage() {
         }
       />
 
+      {/* Pembayaran Tripay menunggu konfirmasi */}
+      {tripayPayment && !activeOrder && (
+        <div style={{ padding: '16px 16px 0' }}>
+          <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>Selesaikan Pembayaran</p>
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.zasaride.fg} onPaid={() => { setTripayPayment(null); checkActive() }} />
+        </div>
+      )}
+
       {/* Order aktif */}
-      {activeOrder && (
+      {activeOrder && !tripayPayment && (
         <div style={{ padding: '16px 16px 0' }}>
           <p style={{ fontSize: 11, color: 'var(--k-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>Perjalanan Aktif</p>
           <ActiveRide order={activeOrder} onRefresh={checkActive} />
         </div>
       )}
 
-      {!activeOrder && (
+      {!activeOrder && !tripayPayment && (
         <div style={{ padding: '20px 16px 40px' }}>
           {/* Step 1 — Form Rute */}
           {step === 1 && (
@@ -712,11 +739,11 @@ export default function RidePage() {
 
               {/* Metode bayar */}
               <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Metode Bayar</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: payMethod === 'tripay' ? 10 : 16 }}>
                 {[
-                  { method: 'cod',    illustration: '/illustrations/pay_cod.svg',  label: 'Tunai (COD)', sub: 'Bayar langsung ke driver' },
-                  { method: 'wallet', illustration: '/illustrations/nav_wallet.svg', label: 'Wallet',       sub: 'Bayar otomatis saat selesai' },
-                ].filter(v => v.method !== 'wallet' || walletEnabled).map(v => (
+                  { method: 'cod',    illustration: '/illustrations/pay_cod.svg',    label: 'Tunai (COD)', sub: 'Bayar langsung ke driver' },
+                  { method: 'tripay', illustration: '/illustrations/nav_wallet.svg', label: 'Bayar Online', sub: 'VA/QRIS/e-wallet/retail' },
+                ].map(v => (
                   <button key={v.method} onClick={() => setPayMethod(v.method)} style={{
                     background: payMethod === v.method ? `rgba(${SVC.zasaride.rgb},0.12)` : 'var(--k-card)',
                     border: `1.5px solid ${payMethod === v.method ? SVC.zasaride.fg : 'var(--k-border)'}`,
@@ -728,6 +755,20 @@ export default function RidePage() {
                   </button>
                 ))}
               </div>
+
+              {payMethod === 'tripay' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+                  {tripayChannels.length === 0 && (
+                    <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Memuat channel pembayaran...</p>
+                  )}
+                  {tripayChannels.map(ch => (
+                    <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${channel === ch.code ? SVC.zasaride.fg : 'var(--k-border)'}`, background: channel === ch.code ? `rgba(${SVC.zasaride.rgb},0.08)` : 'var(--k-card)' }}>
+                      <input type="radio" name="ride_channel" value={ch.code} checked={channel === ch.code} onChange={() => setChannel(ch.code)} style={{ accentColor: SVC.zasaride.fg }} />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--k-text)' }}>{ch.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
 
               {/* Kode Promo */}
               <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Kode Promo (Opsional)</p>
@@ -780,7 +821,7 @@ export default function RidePage() {
                   background: 'var(--k-card)', border: '1px solid var(--k-border)',
                   color: 'var(--k-text)', fontSize: 14, fontWeight: 700, cursor: 'pointer',
                 }}>← Kembali</button>
-                <button onClick={handleBook} disabled={loading} style={{
+                <button onClick={handleBook} disabled={loading || (payMethod === 'tripay' && !channel)} style={{
                   flex: 2, padding: '14px', borderRadius: 999,
                   background: 'var(--k-primary)', color: '#fff',
                   fontSize: 15, fontWeight: 800, border: 'none', cursor: 'pointer',

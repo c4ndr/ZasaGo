@@ -13,7 +13,6 @@ class EnsureUserActive
         'api/auth/me', 'api/auth/logout', 'api/auth/profile', 'api/auth/change-password',
         'api/mitra/onboarding',
         'api/notifications',
-        'api/wallet/summary',
     ];
 
     public function handle(Request $request, Closure $next): Response

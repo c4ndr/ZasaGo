@@ -68,7 +68,7 @@ function OrderDrawer({ order, onClose }) {
         {[
           ['Pelanggan',    order.customer?.name],
           ['Mitra',        order.mitra?.name ?? '— (belum assign)'],
-          ['Metode Bayar', order.payment_method === 'wallet' ? 'Saldo ZasaQu' : 'COD (Tunai)'],
+          ['Metode Bayar', order.payment_method === 'tripay' ? 'Tripay' : 'COD (Tunai)'],
           ['Status Bayar', order.payment_status],
         ].map(([l, v]) => v && (
           <div key={l} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 10 }}>

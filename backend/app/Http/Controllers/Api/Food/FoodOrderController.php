@@ -134,14 +134,12 @@ class FoodOrderController extends Controller
             'delivery_lat'     => ['required', 'numeric', 'between:-90,90'],
             'delivery_lng'     => ['required', 'numeric', 'between:-180,180'],
             'delivery_fee'     => ['required', 'integer', 'min:0'],
-            'payment_method'   => ['required', 'in:wallet,cod'],
+            'payment_method'   => ['required', 'in:cod,tripay'],
+            'channel'          => ['required_if:payment_method,tripay', 'nullable', 'string', 'max:50'],
             'promo_code'       => ['nullable', 'string', 'max:50'],
             'notes'            => ['nullable', 'string', 'max:500'],
         ]);
 
-        if ($data['payment_method'] === 'wallet' && !AdminSetting::walletEnabled()) {
-            return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
-        }
         try {
             $order = $this->foodOrderService->createOrder($request->user(), $data);
         } catch (\Exception $e) {
@@ -151,6 +149,7 @@ class FoodOrderController extends Controller
         return response()->json([
             'message' => 'Order berhasil dibuat.',
             'data'    => $order->load('items', 'merchant'),
+            'payment' => $order->payment ?? null,
         ], 201);
     }
 

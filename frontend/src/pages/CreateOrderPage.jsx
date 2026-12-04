@@ -8,9 +8,18 @@ import MapSatToggle from '../components/MapSatToggle'
 import useAppInfo from '../hooks/useAppInfo'
 import api from '../services/api'
 import useAddresses from '../hooks/useAddresses'
+import useTripayChannels from '../hooks/useTripayChannels'
 import VoucherInput from '../components/VoucherInput'
+import TripayPaymentPanel from '../components/shared/TripayPaymentPanel'
 import { ServiceHeader } from '../components/shared/ServiceHeroCard'
 import { SVC } from '../utils/svcTheme'
+
+// Backend tidak konsisten nama field pembayaran antar endpoint (payment vs
+// payment_transaction, top-level vs nested di data) -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
 
 // ── SVG Pin marker ───────────────────────────────────────────────────────────
 function PinMarker({ color }) {
@@ -181,7 +190,8 @@ function LocationPicker({ label, color, lat, lng, address, onchange }) {
 export default function CreateOrderPage() {
   const navigate = useNavigate()
   const { addresses } = useAddresses()
-  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
+  const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
   const [categories,  setCategories]  = useState([])
   const [catError,    setCatError]    = useState(false)
   const [catLoading,  setCatLoading]  = useState(false)
@@ -190,7 +200,7 @@ export default function CreateOrderPage() {
     dropoff_address: '', dropoff_lat: '', dropoff_lng: '',
     item_category_id: '', item_description: '', item_value: '',
     vehicle_type: 'motor', shipping_fee: '',
-    payment_method: 'cod', is_jastip_enabled: false,
+    payment_method: 'cod', channel: '', is_jastip_enabled: false,
     requires_disclaimer: false, require_photo: false, notes: '',
   })
   const [loading,    setLoading]    = useState(false)
@@ -198,6 +208,7 @@ export default function CreateOrderPage() {
   const [estimate,   setEstimate]   = useState(null)
   const [estimating, setEstimating] = useState(false)
   const [promo,      setPromo]      = useState({ promoCode: null, discountAmount: 0 })
+  const [tripayPayment, setTripayPayment] = useState(null)
 
   const fetchCategories = useCallback((isRetry = false) => {
     setCatError(false)
@@ -268,8 +279,10 @@ export default function CreateOrderPage() {
         dropoff_lng:  parseFloat(form.dropoff_lng),
         ...(promo.promoCode ? { promo_code: promo.promoCode } : {}),
       }
-      await api.post('/orders', payload)
-      navigate('/orders')
+      if (payload.payment_method !== 'tripay') delete payload.channel
+      const res = await api.post('/orders', payload)
+      const payment = extractPayment(res.data)
+      if (payment) { setTripayPayment(payment) } else { navigate('/orders') }
     } catch (err) {
       const errs = err.response?.data?.errors
       setError(errs ? Object.values(errs).flat().join(' ') : (err.response?.data?.message || 'Gagal membuat order.'))
@@ -290,6 +303,9 @@ export default function CreateOrderPage() {
 
         {error && <div className="error-box fade-in" style={{ marginBottom: 16 }}>{error}</div>}
 
+        {tripayPayment ? (
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.zasago.fg} onPaid={() => navigate('/orders')} />
+        ) : (
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
           <LocationPicker label="Lokasi Pickup" color="var(--k-accent)" lat={form.pickup_lat} lng={form.pickup_lng} address={form.pickup_address} onchange={onPickup} />
@@ -402,7 +418,7 @@ export default function CreateOrderPage() {
               <div>
                 <label className="label">Metode Pembayaran</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  {[{ v: 'wallet', illustration: '/illustrations/nav_wallet.svg', label: 'Saldo Wallet' }, { v: 'cod', illustration: '/illustrations/pay_cod.svg', label: 'COD / Tunai' }].filter(({ v }) => v !== 'wallet' || walletEnabled).map(({ v, illustration, label }) => (
+                  {[{ v: 'cod', illustration: '/illustrations/pay_cod.svg', label: 'COD / Tunai' }, { v: 'tripay', illustration: '/illustrations/nav_wallet.svg', label: 'Bayar Online' }].map(({ v, illustration, label }) => (
                     <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 14, cursor: 'pointer', border: `1.5px solid ${form.payment_method === v ? 'var(--k-accent)' : 'var(--k-border)'}`, background: form.payment_method === v ? 'var(--k-glow)' : 'var(--k-card2)', transition: 'all 0.2s' }}>
                       <input type="radio" name="payment_method" value={v} checked={form.payment_method === v} onChange={handleChange} style={{ display: 'none' }} />
                       <img src={illustration} alt="" style={{ width: 22, height: 22 }} />
@@ -411,6 +427,23 @@ export default function CreateOrderPage() {
                   ))}
                 </div>
               </div>
+
+              {form.payment_method === 'tripay' && (
+                <div>
+                  <label className="label">Pilih Channel Pembayaran</label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {tripayChannels.length === 0 && (
+                      <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Memuat channel pembayaran...</p>
+                    )}
+                    {tripayChannels.map(ch => (
+                      <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${form.channel === ch.code ? 'var(--k-accent)' : 'var(--k-border)'}`, background: form.channel === ch.code ? 'var(--k-glow)' : 'var(--k-card2)' }}>
+                        <input type="radio" name="channel" value={ch.code} checked={form.channel === ch.code} onChange={handleChange} style={{ accentColor: 'var(--k-accent)' }} />
+                        <span style={{ color: 'var(--k-text)', fontSize: 13, fontWeight: 600 }}>{ch.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {estimate && (
                 <VoucherInput
@@ -476,10 +509,11 @@ export default function CreateOrderPage() {
               style={{ width: '100%', background: 'var(--k-card2)', border: '1.5px solid var(--k-border)', color: 'var(--k-text)', padding: '12px 16px', borderRadius: 14, fontSize: 14, outline: 'none', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }} />
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading || !estimate || estimating}>
-            {loading ? 'Membuat Order...' : !estimate ? 'Pilih lokasi dulu' : 'Buat Order Sekarang'}
+          <button type="submit" className="btn-primary" disabled={loading || !estimate || estimating || (form.payment_method === 'tripay' && !form.channel)}>
+            {loading ? 'Membuat Order...' : !estimate ? 'Pilih lokasi dulu' : (form.payment_method === 'tripay' && !form.channel) ? 'Pilih channel pembayaran' : 'Buat Order Sekarang'}
           </button>
         </form>
+        )}
       </div>
     </div>
   )

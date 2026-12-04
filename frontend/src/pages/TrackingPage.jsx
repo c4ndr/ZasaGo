@@ -549,7 +549,7 @@ export default function TrackingPage() {
               <div style={{ textAlign: 'right' }}>
                 <p style={{ color: 'var(--k-muted)', fontSize: 11 }}>Bayar</p>
                 <p style={{ color: 'var(--k-text)', fontWeight: 700, fontSize: 14 }}>
-                  {order.payment_method === 'cod' ? 'COD' : 'Wallet'}
+                  {order.payment_method === 'cod' ? 'COD' : 'Tripay'}
                 </p>
               </div>
             </div>

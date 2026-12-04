@@ -9,6 +9,8 @@ use App\Models\ServProvider;
 use App\Models\ServService;
 use App\Models\User;
 use App\Services\NotificationService;
+use App\Services\PartnerLedgerService;
+use App\Services\RefundService;
 use App\Services\ServOrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -219,6 +221,17 @@ class ProviderController extends Controller
             return response()->json(['message' => "Tidak bisa ubah status dari {$current} ke {$next}."], 422);
         }
 
+        // Provider menerima order baru (pending -> confirmed): gate utang komisi +
+        // pastikan order sudah lunas (tripay) atau COD (dibayar tunai nanti).
+        if ($next === 'confirmed') {
+            if (!app(PartnerLedgerService::class)->canAcceptOrder($request->user())) {
+                return response()->json(['message' => 'Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.'], 422);
+            }
+            if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid') {
+                return response()->json(['message' => 'Pesanan belum dibayar.'], 422);
+            }
+        }
+
         DB::transaction(function () use ($order, $current, $next, $data) {
             $locked = ServOrder::lockForUpdate()->findOrFail($order->id);
 
@@ -242,7 +255,17 @@ class ProviderController extends Controller
         if ($next === 'completed') {
             $this->servOrderService->settle($order->fresh());
         } elseif ($next === 'cancelled') {
-            $this->servOrderService->releaseHold($order->fresh());
+            // Tidak ada reversal hold lagi. COD atau tripay belum dibayar: tidak ada
+            // reversal finansial. Tripay yang sudah paid: ajukan refund manual.
+            $freshForRefund = $order->fresh();
+            if ($freshForRefund->payment_method === 'tripay' && $freshForRefund->payment_status === 'paid') {
+                app(RefundService::class)->requestRefund(
+                    $freshForRefund,
+                    $freshForRefund->customer,
+                    (float) $freshForRefund->total_price,
+                    "Pembatalan order ZasaServis #{$freshForRefund->order_number}"
+                );
+            }
         }
 
         $fresh    = $order->fresh()->load('customer', 'items');

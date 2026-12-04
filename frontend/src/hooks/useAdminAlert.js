@@ -63,35 +63,6 @@ export async function playDepositSound() {
   try { navigator.vibrate?.([150, 80, 150, 80, 300]) } catch {}
 }
 
-export async function playWithdrawSound() {
-  await playTones([
-    [660,  0.00, 0.20], [880,  0.24, 0.20], [550,  0.48, 0.28],
-    [330,  0.48, 0.08, 'sawtooth', 0.3],
-    [660,  0.90, 0.20], [880,  1.14, 0.20], [550,  1.38, 0.30],
-  ])
-  try { navigator.vibrate?.([200, 80, 200, 80, 400]) } catch {}
-}
-
-// ── Notifikasi browser (via Service Worker agar muncul di background) ─────────
-function showBrowserNotif(title, body, tag) {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
-  const opts = {
-    body,
-    icon:             '/icon-192.png',
-    badge:            '/icon-72.png',
-    tag,
-    requireInteraction: true,
-    vibrate:          [200, 100, 200],
-    data:             { url: tag === 'deposit-alert' ? '/admin/topup' : '/admin/withdraw' },
-  }
-  try {
-    navigator.serviceWorker?.ready
-      .then(reg => reg.showNotification(title, opts))
-      .catch(() => new Notification(title, opts))
-  } catch {
-    try { new Notification(title, opts) } catch {}
-  }
-}
 
 // ── Service Worker ────────────────────────────────────────────────────────────
 async function registerSW() {
@@ -142,23 +113,5 @@ export default function useAdminAlert() {
     }
   }, [])
 
-  const alertDeposit = useCallback((count = 1) => {
-    playDepositSound()
-    showBrowserNotif(
-      '💰 Deposit Baru Masuk!',
-      `${count} permintaan top up menunggu konfirmasi`,
-      'deposit-alert',
-    )
-  }, [])
-
-  const alertWithdraw = useCallback((count = 1) => {
-    playWithdrawSound()
-    showBrowserNotif(
-      '💸 Withdraw Baru!',
-      `${count} permintaan withdraw mitra perlu diproses`,
-      'withdraw-alert',
-    )
-  }, [])
-
-  return { notifStatus, activate, alertDeposit, alertWithdraw }
+  return { notifStatus, activate }
 }

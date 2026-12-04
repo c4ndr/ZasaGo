@@ -1,16 +1,18 @@
 <?php
 namespace App\Http\Controllers\Api\Mitra;
 use App\Http\Controllers\Controller;
-use App\Models\AdminSetting;
 use App\Models\Order;
-use App\Models\Wallet;
 use App\Services\OrderService;
+use App\Services\PartnerLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class OrderController extends Controller
 {
-    public function __construct(private OrderService $orderService) {}
+    public function __construct(
+        private OrderService $orderService,
+        private PartnerLedgerService $partnerLedgerService,
+    ) {}
     public function available(Request $request): JsonResponse {
         if (!($request->user()->mitraDetail?->acceptsService('zasago') ?? true)) {
             return response()->json([]);
@@ -44,17 +46,9 @@ class OrderController extends Controller
 
         try {
             DB::transaction(function () use ($mitra, $id, $vehicleType) {
-                // Cek saldo minimum mitra sebelum accept
-                $minBalance = (float) (AdminSetting::where('key', 'wallet_minimum_mitra')->value('value') ?? 0);
-                if ($minBalance > 0) {
-                    $wallet = Wallet::lockForUpdate()->where('user_id', $mitra->id)->firstOrFail();
-                    if ($wallet->availableBalance() < $minBalance) {
-                        throw new \Exception(
-                            'Saldo tidak mencukupi. Minimum saldo untuk menerima order adalah Rp '
-                            . number_format($minBalance, 0, ',', '.') . '. '
-                            . 'Saldo Anda saat ini: Rp ' . number_format($wallet->availableBalance(), 0, ',', '.')
-                        );
-                    }
+                // Cek utang komisi mitra sebelum accept
+                if (!$this->partnerLedgerService->canAcceptOrder($mitra)) {
+                    throw new \Exception('Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.');
                 }
 
                 // Lock baris order agar tidak bisa di-accept dua mitra sekaligus
@@ -63,6 +57,11 @@ class OrderController extends Controller
                     ->whereNull('mitra_id')
                     ->lockForUpdate()
                     ->findOrFail($id);
+
+                // Order Tripay hanya bisa diterima jika sudah dibayar; COD selalu boleh
+                if ($order->payment_method === 'tripay' && $order->payment_status !== 'paid') {
+                    throw new \Exception('Order belum dibayar. Menunggu pembayaran Tripay dikonfirmasi.');
+                }
 
                 // Lock & cek active order mitra dalam satu transaksi
                 $activeOrder = Order::where('mitra_id', $mitra->id)

@@ -4,11 +4,10 @@ namespace App\Http\Controllers\Api\Ride;
 
 use App\Events\RideStatusUpdated;
 use App\Http\Controllers\Controller;
-use App\Models\AdminSetting;
 use App\Models\RideOrder;
-use App\Models\Wallet;
 use App\Services\NotificationService;
-use App\Services\WalletService;
+use App\Services\PartnerLedgerService;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +15,9 @@ use Illuminate\Support\Facades\DB;
 class MitraController extends Controller
 {
     public function __construct(
-        private WalletService       $walletService,
-        private NotificationService $notifService,
+        private PartnerLedgerService $partnerLedgerService,
+        private RefundService        $refundService,
+        private NotificationService  $notifService,
     ) {}
 
     // Order tersedia (pending, sesuai vehicle_type mitra)
@@ -54,16 +54,11 @@ class MitraController extends Controller
     {
         $user = $request->user();
 
-        // Cek saldo minimum (boleh di luar transaksi — hanya early-return, bukan guard final)
-        $minBalance = (float) (AdminSetting::where('key', 'wallet_minimum_mitra')->value('value') ?? 0);
-        if ($minBalance > 0) {
-            $wallet = Wallet::where('user_id', $user->id)->first();
-            if (!$wallet || $wallet->availableBalance() < $minBalance) {
-                return response()->json([
-                    'message' => 'Saldo tidak mencukupi untuk menerima order. Minimum: Rp '
-                        . number_format($minBalance, 0, ',', '.') . '.',
-                ], 422);
-            }
+        // Cek utang komisi (boleh di luar transaksi — hanya early-return, bukan guard final)
+        if (!$this->partnerLedgerService->canAcceptOrder($user)) {
+            return response()->json([
+                'message' => 'Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.',
+            ], 422);
         }
 
         try {
@@ -78,6 +73,12 @@ class MitraController extends Controller
                 }
 
                 $order = RideOrder::where('status', 'pending')->lockForUpdate()->findOrFail($id);
+
+                // Order Tripay hanya bisa diterima jika sudah dibayar; COD selalu boleh
+                if ($order->payment_method === 'tripay' && $order->payment_status !== 'paid') {
+                    throw new \Exception('Order belum dibayar. Menunggu pembayaran Tripay dikonfirmasi.');
+                }
+
                 $order->update([
                     'mitra_id'    => $user->id,
                     'status'      => 'accepted',
@@ -150,57 +151,49 @@ class MitraController extends Controller
 
             $locked->update(array_merge(['status' => $newStatus], $timestamps[$newStatus] ?? []));
 
-            // Lepas locked_balance customer saat mitra cancel order wallet
-            if ($newStatus === 'cancelled' && $locked->payment_method === 'wallet') {
-                $custWallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->first();
-                if ($custWallet) {
-                    $lockedAmount = (float) $locked->fare + (float) $locked->handling_fee;
-                    $custWallet->decrement('locked_balance', min($lockedAmount, (float) $custWallet->locked_balance));
-                }
+            // Mitra membatalkan order yang sudah dibayar via Tripay: uang customer sudah
+            // ditangkap gateway, ajukan refund request manual (diproses admin, bukan instan).
+            // COD atau Tripay yang belum dibayar: tidak ada reversal finansial.
+            if ($newStatus === 'cancelled' && $locked->payment_method === 'tripay' && $locked->payment_status === 'paid') {
+                $this->refundService->requestRefund(
+                    $locked,
+                    $locked->customer,
+                    (float) $locked->fare + (float) $locked->handling_fee,
+                    "Pembatalan ZasaRide #{$locked->order_number} oleh mitra: " . ($data['reason'] ?? 'Dibatalkan oleh mitra')
+                );
             }
 
-            // Selesaikan wallet saat order completed
+            // Selesaikan pembagian pendapatan saat order completed
             if ($newStatus === 'completed') {
-                $locked->load('mitra', 'customer');
-                $mitra    = $locked->mitra;
-                $customer = $locked->customer;
-                $fee      = (float) $locked->fare + (float) $locked->handling_fee;
+                $locked->load('mitra');
+                $mitra = $locked->mitra;
 
-                if ($locked->payment_method === 'wallet') {
-                    // Lepas locked_balance customer & debit pembayaran (termasuk biaya penanganan)
-                    $custWallet = Wallet::lockForUpdate()->where('user_id', $locked->customer_id)->first();
-                    if ($custWallet) {
-                        $custWallet->decrement('locked_balance', min($fee, (float) $custWallet->locked_balance));
+                // Customer sudah bayar penuh di awal (Tripay) atau tunai (COD) --
+                // tidak ada reversal/debit customer lagi di sini.
+                if ($mitra) {
+                    if ($locked->payment_method === 'cod') {
+                        // COD: mitra terima cash dari customer (termasuk biaya penanganan), potong
+                        // komisi platform + biaya penanganan (boleh bikin utang jika saldo minus)
+                        $commission = (float) $locked->platform_commission + (float) $locked->handling_fee;
+                        if ($commission > 0) {
+                            $this->partnerLedgerService->chargeCommission(
+                                $mitra,
+                                $commission,
+                                "Komisi platform ZasaRide #{$locked->order_number} (COD)",
+                                $locked,
+                                'zasaride'
+                            );
+                        }
+                    } else {
+                        // Tripay: credit income ke mitra (netto setelah komisi -- biaya penanganan bukan hak mitra)
+                        $this->partnerLedgerService->creditIncome(
+                            $mitra,
+                            (float) $locked->mitra_income,
+                            "Pendapatan ZasaRide #{$locked->order_number}",
+                            $locked,
+                            'zasaride'
+                        );
                     }
-                    $this->walletService->debit(
-                        $customer,
-                        $fee,
-                        'order_payment',
-                        "Pembayaran ZasaRide #{$locked->order_number}",
-                        $locked,
-                        'zasaride'
-                    );
-
-                    // Credit income ke mitra (netto setelah komisi -- biaya penanganan bukan hak mitra)
-                    $this->walletService->credit(
-                        $mitra,
-                        (float) $locked->mitra_income,
-                        'order_income',
-                        "Pendapatan ZasaRide #{$locked->order_number}",
-                        $locked,
-                        'zasaride'
-                    );
-                } elseif ($locked->payment_method === 'cod') {
-                    // COD: mitra terima cash dari customer (termasuk biaya penanganan), potong
-                    // komisi platform + biaya penanganan dari wallet mitra
-                    $this->walletService->debitForce(
-                        $mitra,
-                        (float) $locked->platform_commission + (float) $locked->handling_fee,
-                        'platform_commission',
-                        "Komisi platform ZasaRide #{$locked->order_number} (COD)",
-                        $locked,
-                        'zasaride'
-                    );
                 }
             }
 

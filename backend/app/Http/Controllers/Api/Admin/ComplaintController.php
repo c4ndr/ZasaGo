@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\OrderComplaint;
 use App\Services\AuditLogService;
 use App\Services\NotificationService;
-use App\Services\WalletService;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +16,7 @@ class ComplaintController extends Controller
     public function __construct(
         private AuditLogService     $auditLogService,
         private NotificationService $notifService,
-        private WalletService       $walletService,
+        private RefundService       $refundService,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -53,13 +53,12 @@ class ComplaintController extends Controller
 
         DB::transaction(function () use ($complaint, $data, $admin) {
             if (!empty($data['refund_amount']) && $data['refund_amount'] > 0) {
-                $this->walletService->credit(
+                $order = $complaint->order();
+                $this->refundService->requestRefund(
+                    $order ?? $complaint,
                     $complaint->customer,
                     (float) $data['refund_amount'],
-                    'refund',
-                    "Refund komplain #{$complaint->id} ({$complaint->order_type})",
-                    $complaint,
-                    $complaint->order_type
+                    "Komplain #{$complaint->id} ({$complaint->order_type})"
                 );
             }
 

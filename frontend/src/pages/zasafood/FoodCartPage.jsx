@@ -1,23 +1,35 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import useAppInfo from '../../hooks/useAppInfo'
+import useTripayChannels from '../../hooks/useTripayChannels'
 import api from '../../services/api'
 import AddressPicker from '../../components/AddressPicker'
 import VoucherInput from '../../components/VoucherInput'
+import TripayPaymentPanel from '../../components/shared/TripayPaymentPanel'
 import { SVC } from '../../utils/svcTheme'
 import PageHeader from '../../components/shared/PageHeader'
 
 function fmtRp(v) { return 'Rp ' + Number(v || 0).toLocaleString('id-ID') }
 
+// Backend tidak konsisten nama field pembayaran antar endpoint -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
+
 // ── Halaman keranjang ─────────────────────────────────────────────────────────
 export default function FoodCartPage() {
   const { state }  = useLocation()
   const navigate   = useNavigate()
-  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
+  const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
   const { merchant, cart, preSelectedSession } = state || {}
 
   const [deliveryInfo,    setDeliveryInfo]    = useState(null) // { address, lat, lng, recipient_name, recipient_phone, notes }
   const [payMethod,       setPayMethod]       = useState('cod')
+  const [channel,         setChannel]         = useState('')
+  const [tripayPayment,   setTripayPayment]   = useState(null)
+  const [paidOrderId,     setPaidOrderId]     = useState(null)
   const [notes,           setNotes]           = useState('')
   const [estimate,        setEstimate]        = useState(null)
   const [loadingEst,      setLoadingEst]      = useState(false)
@@ -69,6 +81,7 @@ export default function FoodCartPage() {
     if (!deliveryInfo?.address?.trim()) { setErr('Pilih alamat pengiriman terlebih dahulu.'); return }
     if (!deliveryInfo?.lat || !deliveryInfo?.lng) { setErr('Lokasi pengiriman belum terdeteksi.'); return }
     if (deliveryMode === 'jastip' && !selectedSession) { setErr('Pilih sesi hemat ongkir.'); return }
+    if (payMethod === 'tripay' && !channel) { setErr('Pilih channel pembayaran.'); return }
     setErr(''); setSubmitting(true)
     try {
       const res = await api.post('/food/orders', {
@@ -79,6 +92,7 @@ export default function FoodCartPage() {
         delivery_lng:     deliveryInfo.lng,
         delivery_fee:     deliveryFee,
         payment_method:   payMethod,
+        ...(payMethod === 'tripay' ? { channel } : {}),
         notes,
         ...(promo.promoCode ? { promo_code: promo.promoCode } : {}),
       })
@@ -93,7 +107,13 @@ export default function FoodCartPage() {
           return
         }
       }
-      navigate(`/food/orders/${orderId}`, { replace: true })
+      const payment = extractPayment(res.data)
+      if (payment) {
+        setPaidOrderId(orderId)
+        setTripayPayment(payment)
+      } else {
+        navigate(`/food/orders/${orderId}`, { replace: true })
+      }
     } catch (e) { setErr(e.response?.data?.message || 'Gagal membuat order.') }
     finally { setSubmitting(false) }
   }
@@ -101,6 +121,18 @@ export default function FoodCartPage() {
   const card = { padding: '16px', borderRadius: 14, background: 'var(--k-card)', border: '1.5px solid var(--k-border)', marginBottom: 12 }
   const isReady = !submitting && !loadingEst && estimate && deliveryInfo?.address?.trim() && deliveryInfo?.lat && deliveryInfo?.lng
     && (deliveryMode === 'regular' || (deliveryMode === 'jastip' && selectedSession))
+    && (payMethod !== 'tripay' || !!channel)
+
+  if (tripayPayment) {
+    return (
+      <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 40 }}>
+        <PageHeader title="Pembayaran" />
+        <div style={{ padding: '14px', maxWidth: 520, margin: '0 auto' }}>
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.zasafood.fg} onPaid={() => navigate(`/food/orders/${paidOrderId}`, { replace: true })} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ minHeight: '100dvh', background: 'var(--k-bg)', paddingBottom: 100 }}>
@@ -206,7 +238,7 @@ export default function FoodCartPage() {
         <div style={card}>
           <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 12 }}>Metode Pembayaran</div>
           <div style={{ display: 'flex', gap: 10 }}>
-            {[['wallet','💳','Saldo ZasaQu'],['cod','💵','Bayar di Tempat']].filter(([v]) => v !== 'wallet' || walletEnabled).map(([v,e,l]) => (
+            {[['cod','💵','Bayar di Tempat'],['tripay','💳','Bayar Online']].map(([v,e,l]) => (
               <button key={v} onClick={() => setPayMethod(v)} style={{
                 flex: 1, padding: '12px 8px', borderRadius: 12, cursor: 'pointer', textAlign: 'center',
                 border: `2px solid ${payMethod === v ? 'var(--k-primary)' : 'var(--k-border)'}`,
@@ -217,6 +249,20 @@ export default function FoodCartPage() {
               </button>
             ))}
           </div>
+
+          {payMethod === 'tripay' && (
+            <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {tripayChannels.length === 0 && (
+                <p style={{ fontSize: 12, color: 'var(--k-sub)' }}>Memuat channel pembayaran...</p>
+              )}
+              {tripayChannels.map(ch => (
+                <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, cursor: 'pointer', border: `2px solid ${channel === ch.code ? 'var(--k-primary)' : 'var(--k-border)'}`, background: channel === ch.code ? 'var(--k-primary-bg)' : 'transparent' }}>
+                  <input type="radio" name="food_channel" value={ch.code} checked={channel === ch.code} onChange={() => setChannel(ch.code)} style={{ accentColor: 'var(--k-primary)' }} />
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>{ch.name}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* ── Kode Promo ── */}
@@ -306,6 +352,7 @@ export default function FoodCartPage() {
             : !deliveryInfo?.lat || !deliveryInfo?.lng ? 'Tentukan lokasi dulu'
             : !estimate ? 'Menghitung ongkir...'
             : deliveryMode === 'jastip' && !selectedSession ? 'Pilih sesi hemat ongkir'
+            : payMethod === 'tripay' && !channel ? 'Pilih channel pembayaran'
             : `Pesan Sekarang · ${fmtRp(total)}${promo.discountAmount > 0 ? ' 🎟' : ''}`}
         </button>
       </div>

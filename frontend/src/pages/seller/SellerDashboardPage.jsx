@@ -21,7 +21,7 @@ export default function SellerDashboardPage() {
 
   const load = useCallback(() => {
     api.get('/mart/seller/profile').then(r => setProfile(r.data))
-    api.get('/wallet/summary').then(r => setWallet(r.data)).catch(() => {})
+    api.get('/partner/summary').then(r => setWallet(r.data)).catch(() => {})
     // Stats: ambil beberapa tab order untuk hitung
     Promise.all([
       api.get('/mart/seller/orders', { params: { status: 'pending', page: 1 } }),
@@ -130,18 +130,18 @@ export default function SellerDashboardPage() {
         </div>
 
         {/* ── Saldo dompet ──────────────────────────────────────────────── */}
-        <div onClick={() => navigate('/seller/wallet')} style={{ borderRadius: 20, padding: '16px 18px', background: 'var(--k-wallet-bg)', cursor: 'pointer', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
+        <div onClick={() => navigate('/seller/earnings')} style={{ borderRadius: 20, padding: '16px 18px', background: 'var(--k-wallet-bg)', cursor: 'pointer', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.75, fontSize: 11, fontWeight: 700 }}>💰 Saldo Dompet</p>
+              <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.75, fontSize: 11, fontWeight: 700 }}>💰 Pendapatan</p>
               <p style={{ color: 'var(--k-wallet-fg)', fontSize: 24, fontWeight: 900, letterSpacing: '-0.5px', textShadow: '0 1px 0 rgba(255,255,255,0.4)' }}>
-                {wallet ? fmtRp(wallet.available ?? wallet.balance) : '—'}
+                {wallet ? fmtRp(wallet.balance) : '—'}
               </p>
-              {wallet?.locked > 0 && <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.65, fontSize: 11, marginTop: 2 }}>🔒 Rp {Number(wallet.locked).toLocaleString('id-ID')} dikunci</p>}
+              {wallet?.balance < 0 && <p style={{ color: 'var(--k-wallet-fg)', opacity: 0.65, fontSize: 11, marginTop: 2 }}>⚠️ Utang komisi ke platform</p>}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
               <span style={{ color: 'var(--k-wallet-fg)', opacity: 0.5, fontSize: 18 }}>›</span>
-              <span style={{ fontSize: 11, color: 'var(--k-wallet-fg)', opacity: 0.75, background: 'rgba(255,255,255,0.35)', padding: '3px 8px', borderRadius: 8, fontWeight: 600 }}>Tarik saldo</span>
+              <span style={{ fontSize: 11, color: 'var(--k-wallet-fg)', opacity: 0.75, background: 'rgba(255,255,255,0.35)', padding: '3px 8px', borderRadius: 8, fontWeight: 600 }}>Riwayat</span>
             </div>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function SellerDashboardPage() {
               { emoji: '🛍️', label: 'Produk',   to: '/seller/products',    badge: null },
               { emoji: '💬', label: 'Chat',      to: '/seller/mart/chats',  badge: null },
               { emoji: '⚙️', label: 'Pengaturan', to: '/seller/settings',   badge: null },
-              { emoji: '💰', label: 'Dompet',   to: '/seller/wallet',       badge: null },
+              { emoji: '💰', label: 'Pendapatan', to: '/seller/earnings',    badge: null },
             ].map(m => (
               <button key={m.label} onClick={() => navigate(m.to)}
                 style={{ borderRadius: 14, padding: '14px 6px', background: 'var(--k-card)', border: '1px solid var(--k-border)', cursor: 'pointer', textAlign: 'center', position: 'relative' }}>

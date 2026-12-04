@@ -5,8 +5,8 @@ namespace App\Console\Commands;
 use App\Events\RideStatusUpdated;
 use App\Models\AdminSetting;
 use App\Models\RideOrder;
-use App\Models\Wallet;
 use App\Services\NotificationService;
+use App\Services\RefundService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -15,8 +15,10 @@ class AutoCancelRidePending extends Command
     protected $signature   = 'ride:auto-cancel-pending';
     protected $description = 'Auto-cancel ZasaRide order pending yang tidak diambil mitra melebihi batas waktu';
 
-    public function __construct(private NotificationService $notif)
-    {
+    public function __construct(
+        private NotificationService $notif,
+        private RefundService       $refundService,
+    ) {
         parent::__construct();
     }
 
@@ -38,12 +40,16 @@ class AutoCancelRidePending extends Command
                         'cancelled_at'  => now(),
                     ]);
 
-                    // Lepas locked_balance jika pembayaran wallet
-                    if ($order->payment_method === 'wallet') {
-                        $wallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->first();
-                        if ($wallet && $wallet->locked_balance > 0) {
-                            $wallet->decrement('locked_balance', min((float) $order->fare, (float) $wallet->locked_balance));
-                        }
+                    // Order Tripay yang SUDAH dibayar sebelum timeout (customer bayar lalu
+                    // tidak ada mitra yang accept): uang sudah ditangkap gateway, ajukan
+                    // refund request manual. COD atau Tripay belum dibayar: tidak ada reversal.
+                    if ($order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+                        $this->refundService->requestRefund(
+                            $order,
+                            $order->customer,
+                            (float) $order->fare + (float) $order->handling_fee,
+                            "Auto-cancel ZasaRide #{$order->order_number}: tidak ada driver yang tersedia."
+                        );
                     }
                 });
 

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import useAppInfo from '../../hooks/useAppInfo'
+import useTripayChannels from '../../hooks/useTripayChannels'
 import api from '../../services/api'
 import AddressPicker from '../../components/AddressPicker'
 import VoucherInput from '../../components/VoucherInput'
+import TripayPaymentPanel from '../../components/shared/TripayPaymentPanel'
 import { SVC } from '../../utils/svcTheme'
 import PageHeader from '../../components/shared/PageHeader'
 
@@ -17,14 +19,21 @@ const haversine = (lat1, lng1, lat2, lng2) => {
 }
 
 const PAYMENT_METHODS = [
-  { key: 'wallet', icon: '💳', label: 'Saldo ZasaQu', desc: 'Bayar langsung dari saldo' },
   { key: 'cod',    icon: '💵', label: 'Bayar di Tempat', desc: 'Bayar saat barang tiba (COD)' },
+  { key: 'tripay', icon: '💳', label: 'Bayar Online', desc: 'VA/QRIS/e-wallet/retail via Tripay' },
 ]
+
+// Backend tidak konsisten nama field pembayaran antar endpoint -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
 
 export default function MartCheckoutPage() {
   const navigate     = useNavigate()
   const location     = useLocation()
-  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
+  const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
   const seller_id    = location.state?.seller_id
   const cartItemIds  = location.state?.cart_item_ids ?? null
 
@@ -35,7 +44,9 @@ export default function MartCheckoutPage() {
   const [placing,      setPlacing]      = useState(false)
   const [err,          setErr]          = useState('')
   const [payMethod,    setPayMethod]    = useState('cod')
-  const [balance,      setBalance]      = useState(null)
+  const [channel,      setChannel]      = useState('')
+  const [tripayPayment, setTripayPayment] = useState(null)
+  const [paidOrderId,  setPaidOrderId]  = useState(null)
   const [promo,        setPromo]        = useState({ promoCode: null, discountAmount: 0 })
 
   useEffect(() => {
@@ -46,7 +57,6 @@ export default function MartCheckoutPage() {
       setItems(filtered)
       if (filtered.length > 0) setSeller(filtered[0].seller)
     })
-    api.get('/wallet/summary').then(r => setBalance(r.data.available ?? null)).catch(() => {})
   }, [seller_id]) // eslint-disable-line
 
   const subtotal = items.reduce((s, i) => s + (i.product?.price || 0) * i.quantity, 0)
@@ -60,10 +70,7 @@ export default function MartCheckoutPage() {
 
   const place = async () => {
     if (!deliveryInfo?.address?.trim()) { setErr('Pilih alamat pengiriman terlebih dahulu.'); return }
-    if (payMethod === 'wallet' && balance !== null && balance < total) {
-      setErr(`Saldo tidak cukup. Saldo kamu ${fmtRp(balance)}, dibutuhkan ${fmtRp(total)}. Pilih Bayar di Tempat atau top up dulu.`)
-      return
-    }
+    if (payMethod === 'tripay' && !channel) { setErr('Pilih channel pembayaran.'); return }
     setPlacing(true); setErr('')
     try {
       const r = await api.post('/mart/checkout', {
@@ -76,16 +83,34 @@ export default function MartCheckoutPage() {
         notes: notes || deliveryInfo.notes || undefined,
         shipping_fee: shippingFee,
         payment_method: payMethod,
+        ...(payMethod === 'tripay' ? { channel } : {}),
         cart_item_ids: cartItemIds ?? undefined,
         ...(promo.promoCode ? { promo_code: promo.promoCode } : {}),
       })
       window.dispatchEvent(new CustomEvent('mart-cart-updated'))
-      navigate(`/mart/orders/${r.data.id}`, { replace: true })
+      const payment = extractPayment(r.data)
+      if (payment) {
+        setPaidOrderId(r.data.id)
+        setTripayPayment(payment)
+      } else {
+        navigate(`/mart/orders/${r.data.id}`, { replace: true })
+      }
     } catch (e) { setErr(e.response?.data?.message || 'Gagal membuat pesanan.') }
     finally { setPlacing(false) }
   }
 
   const card = { background: 'var(--k-card)', borderRadius: 20, border: '1px solid var(--k-border)', marginBottom: 14, overflow: 'hidden' }
+
+  if (tripayPayment) {
+    return (
+      <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 40 }}>
+        <PageHeader title="Pembayaran" />
+        <div style={{ padding: '16px' }}>
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.zasashop.fg} onPaid={() => navigate(`/mart/orders/${paidOrderId}`, { replace: true })} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ background: 'var(--k-bg)', minHeight: '100dvh', paddingBottom: 110 }}>
@@ -140,7 +165,7 @@ export default function MartCheckoutPage() {
         <div style={{ ...card, padding: '14px' }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 12 }}>💳 Metode Pembayaran</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {PAYMENT_METHODS.filter(m => m.key !== 'wallet' || walletEnabled).map(m => (
+            {PAYMENT_METHODS.map(m => (
               <div key={m.key} onClick={() => setPayMethod(m.key)} style={{
                 display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
                 border: `2px solid ${payMethod === m.key ? SVC.zasashop.fg : 'var(--k-border)'}`,
@@ -149,9 +174,7 @@ export default function MartCheckoutPage() {
                 <span style={{ fontSize: 22, flexShrink: 0 }}>{m.icon}</span>
                 <div style={{ flex: 1 }}>
                   <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)' }}>{m.label}</p>
-                  <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>
-                    {m.key === 'wallet' && balance !== null ? `${m.desc} · Saldo ${fmtRp(balance)}` : m.desc}
-                  </p>
+                  <p style={{ fontSize: 11, color: 'var(--k-muted)' }}>{m.desc}</p>
                 </div>
                 <div style={{
                   width: 20, height: 20, borderRadius: '50%', border: `2px solid ${payMethod === m.key ? SVC.zasashop.fg : 'var(--k-border)'}`,
@@ -163,9 +186,17 @@ export default function MartCheckoutPage() {
               </div>
             ))}
           </div>
-          {payMethod === 'wallet' && balance !== null && balance < total && (
-            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(var(--k-danger-rgb),0.08)', border: '1px solid rgba(var(--k-danger-rgb),0.2)', fontSize: 12, color: 'var(--k-danger)' }}>
-              ⚠ Saldo tidak cukup (kurang {fmtRp(total - balance)}). Pilih Bayar di Tempat atau top up dulu.
+          {payMethod === 'tripay' && (
+            <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {tripayChannels.length === 0 && (
+                <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Memuat channel pembayaran...</p>
+              )}
+              {tripayChannels.map(ch => (
+                <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, cursor: 'pointer', border: `2px solid ${channel === ch.code ? SVC.zasashop.fg : 'var(--k-border)'}`, background: channel === ch.code ? `rgba(${SVC.zasashop.rgb},0.07)` : 'var(--k-bg)' }}>
+                  <input type="radio" name="mart_channel" value={ch.code} checked={channel === ch.code} onChange={() => setChannel(ch.code)} style={{ accentColor: SVC.zasashop.fg }} />
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>{ch.name}</span>
+                </label>
+              ))}
             </div>
           )}
         </div>
@@ -216,7 +247,7 @@ export default function MartCheckoutPage() {
             <p style={{ fontSize: 18, fontWeight: 900, color: SVC.zasashop.fg, textShadow: '0 1px 0 rgba(255,255,255,0.6), 0 2px 3px rgba(0,0,0,0.12)' }}>{fmtRp(total)}</p>
           </div>
           <p style={{ fontSize: 11, color: 'var(--k-muted)', marginTop: 4 }}>
-            Bayar via: {payMethod === 'wallet' ? '💳 Saldo ZasaQu' : '💵 Bayar di Tempat'}
+            Bayar via: {payMethod === 'tripay' ? '💳 Bayar Online (Tripay)' : '💵 Bayar di Tempat'}
           </p>
         </div>
 
@@ -228,9 +259,9 @@ export default function MartCheckoutPage() {
       </div>
 
       <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 480, background: 'var(--k-surface)', borderTop: '1px solid var(--k-border)', padding: '12px 16px', paddingBottom: 'calc(12px + env(safe-area-inset-bottom,0px))' }}>
-        <button onClick={place} disabled={placing || items.length === 0}
+        <button onClick={place} disabled={placing || items.length === 0 || (payMethod === 'tripay' && !channel)}
           style={{ width: '100%', padding: '14px', borderRadius: 999, border: 'none', background: placing ? 'var(--k-muted)' : 'var(--k-primary)', color: '#fff', fontWeight: 800, fontSize: 15, cursor: placing ? 'default' : 'pointer', boxShadow: placing ? 'none' : '0 4px 10px -2px rgba(30,40,55,0.4), inset 0 1px 0 rgba(255,255,255,0.15)' }}>
-          {placing ? 'Memproses...' : `Buat Pesanan · ${fmtRp(total)}${promo.discountAmount > 0 ? ' 🎟' : ''}`}
+          {placing ? 'Memproses...' : (payMethod === 'tripay' && !channel) ? 'Pilih channel pembayaran' : `Buat Pesanan · ${fmtRp(total)}${promo.discountAmount > 0 ? ' 🎟' : ''}`}
         </button>
       </div>
 

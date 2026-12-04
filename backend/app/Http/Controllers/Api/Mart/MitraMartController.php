@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Api\Mart;
 
 use App\Http\Controllers\Controller;
-use App\Models\AdminSetting;
 use App\Models\MartOrder;
-use App\Models\Wallet;
 use App\Services\NotificationService;
-use App\Services\WalletService;
+use App\Services\PartnerLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,21 +58,12 @@ class MitraMartController extends Controller
     {
         $mitra = $request->user();
 
-        $minBalance = (float) (AdminSetting::where('key', 'wallet_minimum_mitra')->value('value') ?? 0);
+        if (!app(PartnerLedgerService::class)->canAcceptOrder($mitra)) {
+            return response()->json(['message' => 'Utang komisi melebihi batas. Lunasi dulu sebelum menerima pengiriman baru.'], 422);
+        }
 
         try {
-            DB::transaction(function () use ($mitra, $id, $minBalance) {
-                // Cek saldo minimum dengan lock agar tidak lolos concurrent accept
-                if ($minBalance > 0) {
-                    $wallet    = Wallet::where('user_id', $mitra->id)->lockForUpdate()->first();
-                    $available = $wallet ? $wallet->availableBalance() : 0;
-                    if ($available < $minBalance) {
-                        throw new \Exception('Saldo tidak mencukupi untuk menerima pengiriman. '
-                            . 'Minimum: Rp ' . number_format($minBalance, 0, ',', '.') . '. '
-                            . 'Saldo Anda: Rp ' . number_format($available, 0, ',', '.') . '.');
-                    }
-                }
-
+            DB::transaction(function () use ($mitra, $id) {
                 // Cek mitra sudah punya order aktif
                 $active = MartOrder::where('mitra_id', $mitra->id)
                     ->whereNotIn('status', ['delivered', 'completed', 'cancelled'])
@@ -89,6 +78,10 @@ class MitraMartController extends Controller
                     ->whereNull('mitra_id')
                     ->lockForUpdate()
                     ->findOrFail($id);
+
+                if ($order->payment_method === 'tripay' && $order->payment_status !== 'paid') {
+                    throw new \Exception('Pesanan belum dibayar oleh pelanggan.');
+                }
 
                 $order->update([
                     'mitra_id'   => $mitra->id,
@@ -158,24 +151,25 @@ class MitraMartController extends Controller
             if ($actualStatus === 'completed') {
                 $sellerUser = $locked->seller?->user;
 
-                if ($locked->payment_method === 'wallet') {
+                if ($locked->payment_method === 'tripay') {
                     if ($sellerUser && $locked->seller_income > 0) {
-                        app(WalletService::class)->credit(
+                        app(PartnerLedgerService::class)->creditIncome(
                             $sellerUser,
                             $locked->seller_income,
-                            'order_income',
                             "Pendapatan ZasaMart #{$locked->order_number}",
                             $locked,
                             'zasamart'
                         );
                     }
                 } else {
-                    // COD: debit komisi platform dari wallet mitra
+                    // COD: tandai lunas + bebankan komisi platform ke ledger mitra
+                    $locked->payment_status = 'paid';
+                    $locked->save();
+
                     if ($locked->platform_commission > 0) {
-                        app(WalletService::class)->debitForce(
+                        app(PartnerLedgerService::class)->chargeCommission(
                             $mitra,
                             $locked->platform_commission,
-                            'platform_commission',
                             "Komisi platform COD ZasaMart #{$locked->order_number}",
                             $locked,
                             'zasamart'

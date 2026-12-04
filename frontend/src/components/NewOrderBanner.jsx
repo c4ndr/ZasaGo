@@ -32,7 +32,7 @@ function OrderDetail({ order, module }) {
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--k-border)', flexWrap: 'wrap' }}>
           <span style={{ padding: '3px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700, background: 'var(--k-card)', color: 'var(--k-sub)' }}>
-            {order.payment_method === 'cod' ? '💵 COD' : '💳 Wallet'}
+            {order.payment_method === 'cod' ? '💵 COD' : '💳 Tripay'}
           </span>
           {order.require_photo && (
             <span style={{ padding: '3px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700, background: 'rgba(246,173,85,0.1)', color: '#F6AD55', border: '1px solid rgba(246,173,85,0.25)' }}>
@@ -56,7 +56,7 @@ function OrderDetail({ order, module }) {
       )}
       <div style={{ display: 'flex', gap: 8, paddingTop: 10, borderTop: '1px solid var(--k-border)', flexWrap: 'wrap' }}>
         <span style={{ padding: '3px 10px', borderRadius: 100, fontSize: 11, fontWeight: 700, background: 'var(--k-card)', color: 'var(--k-sub)' }}>
-          {order.payment_method === 'cod' ? '💵 COD' : '💳 Wallet'}
+          {order.payment_method === 'cod' ? '💵 COD' : '💳 Tripay'}
         </span>
       </div>
     </div>

@@ -7,7 +7,7 @@ const CANCELLATION = [
     service: '🛵 ZasaGo (Ojek & Kurir)',
     color: 'var(--k-warn)',
     policies: [
-      { status: 'Sebelum mitra accept', action: 'Bisa dibatalkan bebas, saldo dikembalikan penuh' },
+      { status: 'Sebelum mitra accept', action: 'Bisa dibatalkan bebas, dana dikembalikan penuh' },
       { status: 'Setelah mitra accept', action: 'Bisa dibatalkan, namun dikenakan biaya pembatalan sesuai jarak tempuh mitra' },
       { status: 'Mitra sudah tiba di pickup', action: 'Pembatalan dikenakan biaya penuh ongkos minimum' },
     ],
@@ -16,7 +16,7 @@ const CANCELLATION = [
     service: '🍔 ZasaFood (Pesan Makanan)',
     color: 'var(--k-danger)',
     policies: [
-      { status: 'Merchant belum konfirmasi', action: 'Bisa dibatalkan, saldo dikembalikan penuh' },
+      { status: 'Merchant belum konfirmasi', action: 'Bisa dibatalkan, dana dikembalikan penuh' },
       { status: 'Merchant sudah konfirmasi & masak', action: 'Tidak bisa dibatalkan — makanan sudah disiapkan' },
       { status: 'Pesanan dalam pengiriman', action: 'Tidak bisa dibatalkan' },
     ],
@@ -25,16 +25,16 @@ const CANCELLATION = [
     service: '🛒 ZasaMart (Belanja Produk)',
     color: 'var(--k-accent)',
     policies: [
-      { status: 'Penjual belum konfirmasi', action: 'Bisa dibatalkan, saldo dikembalikan penuh' },
+      { status: 'Penjual belum konfirmasi', action: 'Bisa dibatalkan, dana dikembalikan penuh' },
       { status: 'Penjual sudah konfirmasi', action: 'Tidak bisa dibatalkan kecuali produk tidak tersedia' },
-      { status: 'Produk tidak tersedia', action: 'Otomatis dibatalkan, saldo dikembalikan penuh' },
+      { status: 'Produk tidak tersedia', action: 'Otomatis dibatalkan, dana dikembalikan penuh' },
     ],
   },
   {
     service: '🏠 ZasaHome (Jasa Rumah)',
     color: 'var(--k-primary)',
     policies: [
-      { status: '> 2 jam sebelum jadwal', action: 'Bisa dibatalkan, saldo dikembalikan penuh' },
+      { status: '> 2 jam sebelum jadwal', action: 'Bisa dibatalkan, dana dikembalikan penuh' },
       { status: '< 2 jam sebelum jadwal', action: 'Dibatalkan dengan potongan 25% sebagai biaya cadangan' },
       { status: 'Penyedia jasa sudah tiba', action: 'Tidak bisa dibatalkan — dikenakan biaya penuh' },
     ],
@@ -44,8 +44,8 @@ const CANCELLATION = [
 const REFUND_STEPS = [
   { num: '1', title: 'Hubungi CS ZasaQu', desc: 'Laporkan kendala melalui email support@zasaqu.uk atau WhatsApp resmi dengan menyertakan nomor order.' },
   { num: '2', title: 'Verifikasi Klaim', desc: 'Tim ZasaQu akan memverifikasi laporan dalam 1 x 24 jam kerja. Siapkan bukti pendukung jika diperlukan.' },
-  { num: '3', title: 'Keputusan Refund', desc: 'Jika klaim disetujui, refund diproses ke ZasaWallet Anda dalam waktu maksimal 3 hari kerja.' },
-  { num: '4', title: 'Saldo Dikembalikan', desc: 'Saldo ZasaWallet akan bertambah sesuai nominal yang disetujui. Cek halaman Wallet untuk konfirmasi.' },
+  { num: '3', title: 'Keputusan Refund', desc: 'Jika klaim disetujui, tim admin akan memproses refund secara manual ke rekening/metode pembayaran asal Anda.' },
+  { num: '4', title: 'Dana Dikembalikan', desc: 'Dana akan dikembalikan ke metode pembayaran asal (Tripay) sesuai nominal yang disetujui, dalam beberapa hari kerja. Untuk pesanan COD, tidak ada dana yang perlu dikembalikan karena belum ada pembayaran yang diterima platform.' },
 ]
 
 const DISPUTE_STEPS = [
@@ -146,7 +146,7 @@ export default function RefundPage() {
           {[
             { label: 'Batas lapor masalah', value: 'Maks. 24 jam setelah order selesai' },
             { label: 'Verifikasi klaim CS', value: '1 x 24 jam kerja' },
-            { label: 'Proses refund ke wallet', value: 'Maks. 3 hari kerja' },
+            { label: 'Proses refund oleh admin', value: 'Beberapa hari kerja' },
             { label: 'Mediasi sengketa', value: 'Maks. 5 hari kerja' },
           ].map(r => (
             <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, marginBottom: 10, borderBottom: '1px solid var(--k-border)' }}>
@@ -154,7 +154,7 @@ export default function RefundPage() {
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--k-text)', textAlign: 'right', flex: 1 }}>{r.value}</span>
             </div>
           ))}
-          <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0, lineHeight: 1.6 }}>Refund hanya diproses ke ZasaWallet, bukan ke rekening bank langsung (kecuali saldo berasal dari top up yang sama).</p>
+          <p style={{ fontSize: 11, color: 'var(--k-muted)', margin: 0, lineHeight: 1.6 }}>Refund diproses secara manual oleh tim admin ke rekening/metode pembayaran asal customer, karena pembayaran online ditangkap langsung oleh Tripay dan tidak ada saldo tersimpan di platform.</p>
         </div>
 
         {/* Dispute resolution */}

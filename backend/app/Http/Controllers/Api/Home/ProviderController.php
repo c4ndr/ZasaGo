@@ -8,6 +8,7 @@ use App\Models\HomeOrder;
 use App\Models\HomeProvider;
 use App\Models\HomeService;
 use App\Services\HomeOrderService;
+use App\Services\PartnerLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -230,6 +231,17 @@ class ProviderController extends Controller
             return response()->json(['message' => "Tidak bisa ubah status dari {$current} ke {$next}."], 422);
         }
 
+        // Provider menerima order baru (pending -> confirmed): gate utang komisi +
+        // pastikan order sudah lunas (tripay) atau COD (dibayar tunai nanti).
+        if ($next === 'confirmed') {
+            if (!app(PartnerLedgerService::class)->canAcceptOrder($request->user())) {
+                return response()->json(['message' => 'Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.'], 422);
+            }
+            if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid') {
+                return response()->json(['message' => 'Pesanan belum dibayar.'], 422);
+            }
+        }
+
         \Illuminate\Support\Facades\DB::transaction(function () use ($order, $current, $next, $data) {
             // Lock baris order agar concurrent update tidak double-settle
             $locked = HomeOrder::lockForUpdate()->findOrFail($order->id);
@@ -255,7 +267,19 @@ class ProviderController extends Controller
         if ($next === 'completed') {
             $this->homeOrderService->settle($order->fresh());
         } elseif ($next === 'cancelled') {
-            $this->homeOrderService->releaseHold($order->fresh());
+            // Tidak ada reversal hold lagi (tidak ada lock saldo). COD atau tripay yang
+            // belum dibayar: tidak ada reversal finansial. Tripay yang sudah terbayar
+            // (webhook bisa masuk kapan saja, termasuk saat order masih pending/confirmed
+            // sebelum provider sempat menolak): ajukan refund manual.
+            $fresh = $order->fresh();
+            if ($fresh->payment_method === 'tripay' && $fresh->payment_status === 'paid') {
+                app(\App\Services\RefundService::class)->requestRefund(
+                    $fresh,
+                    $fresh->customer,
+                    (float) $fresh->total_price,
+                    "Pembatalan order ZasaHome #{$fresh->order_number}"
+                );
+            }
         }
 
         return response()->json([

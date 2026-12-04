@@ -5,22 +5,20 @@ namespace Tests\Feature;
 use App\Models\HomeOrder;
 use App\Models\HomeProvider;
 use App\Models\OrderComplaint;
+use App\Models\RefundRequest;
 use App\Models\User;
-use App\Models\Wallet;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class OrderComplaintTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     private function makeCustomer(): User
     {
-        $user = User::factory()->create(['role' => 'pelanggan']);
-        Wallet::create(['user_id' => $user->id, 'balance' => 0, 'locked_balance' => 0]);
-        return $user;
+        return User::factory()->create(['role' => 'pelanggan']);
     }
 
     private function makeAdmin(): User
@@ -31,7 +29,6 @@ class OrderComplaintTest extends TestCase
     private function makeCompletedOrder(User $customer, ?\Carbon\Carbon $completedAt = null): HomeOrder
     {
         $providerUser = User::factory()->create(['role' => 'home_provider']);
-        Wallet::create(['user_id' => $providerUser->id, 'balance' => 0, 'locked_balance' => 0]);
         $provider = HomeProvider::create([
             'user_id' => $providerUser->id,
             'name'    => 'Laundry Test',
@@ -150,7 +147,7 @@ class OrderComplaintTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function test_admin_resolve_with_refund_credits_customer_wallet(): void
+    public function test_admin_resolve_with_refund_creates_refund_request(): void
     {
         $customer = $this->makeCustomer();
         $order    = $this->makeCompletedOrder($customer);
@@ -173,20 +170,22 @@ class OrderComplaintTest extends TestCase
 
         $response->assertStatus(200);
 
-        $customer->wallet->refresh();
         $complaint->refresh();
 
-        $this->assertSame(90_000.0, (float) $customer->wallet->balance);
         $this->assertSame('resolved', $complaint->status);
         $this->assertSame($admin->id, $complaint->resolved_by);
-        $this->assertDatabaseHas('wallet_transactions', [
-            'wallet_id' => $customer->wallet->id,
-            'type'      => 'refund',
-            'amount'    => 90000,
+        // Refund tidak lagi instan lewat wallet — cuma bikin pending request yang
+        // nanti disettle manual oleh admin (uangnya sudah di Tripay/bank, bukan ledger internal).
+        $this->assertDatabaseHas('refund_requests', [
+            'payable_type' => HomeOrder::class,
+            'payable_id'   => $order->id,
+            'user_id'      => $customer->id,
+            'amount'       => 90000,
+            'status'       => 'pending',
         ]);
     }
 
-    public function test_admin_reject_does_not_credit_wallet(): void
+    public function test_admin_reject_does_not_create_refund_request(): void
     {
         $customer = $this->makeCustomer();
         $order    = $this->makeCompletedOrder($customer);
@@ -208,11 +207,10 @@ class OrderComplaintTest extends TestCase
 
         $response->assertStatus(200);
 
-        $customer->wallet->refresh();
         $complaint->refresh();
 
-        $this->assertSame(0.0, (float) $customer->wallet->balance);
         $this->assertSame('rejected', $complaint->status);
+        $this->assertSame(0, RefundRequest::where('payable_id', $order->id)->count());
     }
 
     public function test_already_resolved_complaint_cannot_be_resolved_again(): void
@@ -239,7 +237,6 @@ class OrderComplaintTest extends TestCase
 
         $response->assertStatus(404);
 
-        $customer->wallet->refresh();
-        $this->assertSame(0.0, (float) $customer->wallet->balance, 'tidak boleh double-refund lewat resolve dua kali');
+        $this->assertSame(0, RefundRequest::where('payable_id', $order->id)->count(), 'tidak boleh double-refund lewat resolve dua kali');
     }
 }

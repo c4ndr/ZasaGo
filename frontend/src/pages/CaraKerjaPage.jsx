@@ -31,7 +31,7 @@ const CUSTOMER_STEPS = [
     num: '4',
     icon: '💳',
     title: 'Pilih Pembayaran',
-    desc: 'Bayar dengan ZasaWallet (saldo digital) atau tunai (COD) sesuai yang Anda prefer.',
+    desc: 'Bayar online via Tripay (VA, QRIS, e-wallet, atau retail) atau tunai (COD) sesuai yang Anda prefer.',
     color: 'var(--k-danger)', rgb: '192,67,92',
   },
   {
@@ -68,8 +68,8 @@ const MITRA_STEPS = [
   {
     num: '3',
     icon: '💰',
-    title: 'Isi Saldo Mitra',
-    desc: 'Pastikan saldo ZasaWallet Anda minimal Rp 5.000 sebagai jaminan. Saldo digunakan untuk komisi platform.',
+    title: 'Pahami Sistem Komisi',
+    desc: 'Komisi platform dari setiap order tercatat otomatis di ledger mitra. Tidak perlu isi saldo apapun untuk mulai — cukup lunasi utang komisi (dari order COD) sebelum batas yang ditentukan admin agar tetap bisa menerima order baru.',
     color: 'var(--k-warn)', rgb: '184,134,11',
   },
   {
@@ -90,7 +90,7 @@ const MITRA_STEPS = [
     num: '6',
     icon: '💵',
     title: 'Terima Pendapatan',
-    desc: 'Pendapatan masuk ke ZasaWallet setelah order selesai. Tarik ke rekening bank kapan saja sesuai ketentuan penarikan.',
+    desc: 'Pendapatan tercatat otomatis di ledger mitra setelah order selesai, lalu disettle (ditransfer) oleh admin ZasaQu ke rekening bank Anda secara berkala.',
     color: 'var(--k-warn)', rgb: '184,134,11',
   },
 ]
@@ -102,15 +102,15 @@ const FAQS = [
   },
   {
     q: 'Bagaimana jika pesanan tidak ada mitra?',
-    a: 'Jika tidak ada mitra tersedia dalam waktu tertentu, pesanan akan otomatis dibatalkan dan saldo dikembalikan penuh ke ZasaWallet.',
+    a: 'Jika tidak ada mitra tersedia dalam waktu tertentu, pesanan akan otomatis dibatalkan. Untuk pembayaran online (Tripay), dana akan dikembalikan penuh dan diproses oleh tim admin.',
   },
   {
-    q: 'Apa itu ZasaWallet?',
-    a: 'ZasaWallet adalah dompet digital dalam aplikasi ZasaQu. Isi saldo melalui transfer bank atau QRIS, dan gunakan untuk semua transaksi.',
+    q: 'Bagaimana cara pembayaran di ZasaQu?',
+    a: 'Setiap pesanan dibayar langsung per-transaksi, baik online melalui Tripay (Virtual Account, QRIS, e-wallet, atau gerai retail) maupun tunai (COD). ZasaQu tidak lagi menyediakan saldo tersimpan seperti ZasaWallet.',
   },
   {
     q: 'Berapa biaya bergabung sebagai mitra?',
-    a: 'Bergabung sebagai mitra ZasaQu GRATIS. Anda hanya perlu memastikan saldo minimal Rp 5.000 di ZasaWallet sebagai jaminan operasional.',
+    a: 'Bergabung sebagai mitra ZasaQu GRATIS, tanpa perlu isi saldo apapun. Anda hanya perlu melunasi utang komisi platform (dari order COD) sebelum batas yang ditentukan admin, agar tetap bisa menerima order baru.',
   },
   {
     q: 'Apakah ada batas wilayah layanan?',
@@ -221,7 +221,7 @@ export default function CaraKerjaPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {[
                 'Aktifkan GPS untuk akurasi lokasi yang lebih baik',
-                'Isi ZasaWallet untuk transaksi lebih mudah & cepat',
+                'Pilih metode pembayaran Tripay favorit agar checkout lebih cepat',
                 'Cek ulasan merchant/mitra sebelum memesan',
                 'Simpan alamat favorit agar tidak perlu ketik ulang',
               ].map(t => (

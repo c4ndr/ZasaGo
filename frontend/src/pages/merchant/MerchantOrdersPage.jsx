@@ -330,7 +330,7 @@ function OrderCard({ order, onAccept, onReject, onAction, onDetail }) {
                 fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20,
                 background: order.payment_method === 'cod' ? `rgba(${SVC.zasafood.rgb},0.1)` : 'rgba(var(--k-accent-rgb),0.1)',
                 color: order.payment_method === 'cod' ? SVC.zasafood.fg : '#027A48',
-              }}>{order.payment_method === 'cod' ? '💵 COD' : '💳 Wallet'}</span>
+              }}>{order.payment_method === 'cod' ? '💵 COD' : '💳 Tripay'}</span>
             </div>
             <div style={{ fontSize: 11, color: '#9CA3AF', fontFamily: 'monospace' }}>#{order.order_number}</div>
             {order.delivery_address && (

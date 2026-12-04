@@ -60,9 +60,7 @@ const LoginPage              = lazy_(() => import('./pages/LoginPage'))
 const RegisterPage           = lazy_(() => import('./pages/RegisterPage'))
 const ForgotPasswordPage     = lazy_(() => import('./pages/ForgotPasswordPage'))
 const DashboardPage          = lazy_(() => import('./pages/DashboardPage'))
-const WalletPage             = lazy_(() => import('./pages/WalletPage'))
-const TopUpPage              = lazy_(() => import('./pages/TopUpPage'))
-const WithdrawPage           = lazy_(() => import('./pages/WithdrawPage'))
+const PartnerEarningsPage    = lazy_(() => import('./pages/PartnerEarningsPage'))
 const ProfilePage            = lazy_(() => import('./pages/ProfilePage'))
 const NotificationsPage      = lazy_(() => import('./pages/NotificationsPage'))
 const AddressesPage          = lazy_(() => import('./pages/AddressesPage'))
@@ -89,10 +87,9 @@ const RefundPage             = lazy_(() => import('./pages/RefundPage'))
 // Admin
 const AdminDashboardPage         = lazy_(() => import('./pages/admin/AdminDashboardPage'))
 const AdminPendingReviewPage     = lazy_(() => import('./pages/admin/AdminPendingReviewPage'))
-const AdminTopUpPage             = lazy_(() => import('./pages/admin/AdminTopUpPage'))
-const AdminWithdrawPage          = lazy_(() => import('./pages/admin/AdminWithdrawPage'))
+const AdminRefundPage            = lazy_(() => import('./pages/admin/AdminRefundPage'))
 const AdminComplaintsPage        = lazy_(() => import('./pages/admin/AdminComplaintsPage'))
-const AdminWalletPage            = lazy_(() => import('./pages/admin/AdminWalletPage'))
+const AdminLedgerPage            = lazy_(() => import('./pages/admin/AdminLedgerPage'))
 const AdminUsersPage             = lazy_(() => import('./pages/admin/AdminUsersPage'))
 const AdminSettingsPage          = lazy_(() => import('./pages/admin/AdminSettingsPage'))
 const AdminAuditLogPage          = lazy_(() => import('./pages/admin/AdminAuditLogPage'))
@@ -164,7 +161,7 @@ const SellerDashboardPage    = lazy_(() => import('./pages/seller/SellerDashboar
 const SellerOrdersPage       = lazy_(() => import('./pages/seller/SellerOrdersPage'))
 const SellerProductsPage     = lazy_(() => import('./pages/seller/SellerProductsPage'))
 const SellerSettingsPage     = lazy_(() => import('./pages/seller/SellerSettingsPage'))
-const SellerWalletPage       = lazy_(() => import('./pages/seller/SellerWalletPage'))
+const SellerEarningsPage     = lazy_(() => import('./pages/seller/SellerEarningsPage'))
 const SellerMartChatsPage    = lazy_(() => import('./pages/seller/SellerMartChatsPage'))
 
 // Merchant
@@ -325,9 +322,7 @@ function AppRoutes() {
       <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
       <Route path="/forgot-password" element={<GuestRoute><ForgotPasswordPage /></GuestRoute>} />
       <Route path="/dashboard" element={<DashboardRedirect />} />
-      <Route path="/wallet" element={<PrivateRoute><WalletPage /></PrivateRoute>} />
-      <Route path="/topup" element={<PrivateRoute><TopUpPage /></PrivateRoute>} />
-      <Route path="/withdraw" element={<PrivateRoute><WithdrawPage /></PrivateRoute>} />
+      <Route path="/partner/earnings" element={<PrivateRoute><PartnerEarningsPage /></PrivateRoute>} />
 
       {/* Admin Panel */}
       <Route path="/orders" element={<PrivateRoute><OrdersPage /></PrivateRoute>} />
@@ -398,10 +393,9 @@ function AppRoutes() {
       <Route path="/admin/serv/providers" element={<AdminRoute><AdminServProvidersPage /></AdminRoute>} />
       <Route path="/admin/serv/review" element={<AdminRoute><AdminServProviderReviewPage /></AdminRoute>} />
       <Route path="/admin/serv/orders" element={<AdminRoute><AdminServOrdersPage /></AdminRoute>} />
-      <Route path="/admin/topup" element={<AdminRoute><AdminTopUpPage /></AdminRoute>} />
-      <Route path="/admin/withdraw" element={<AdminRoute><AdminWithdrawPage /></AdminRoute>} />
+      <Route path="/admin/refunds" element={<AdminRoute><AdminRefundPage /></AdminRoute>} />
       <Route path="/admin/complaints" element={<AdminRoute><AdminComplaintsPage /></AdminRoute>} />
-      <Route path="/admin/wallet" element={<AdminRoute><AdminWalletPage /></AdminRoute>} />
+      <Route path="/admin/ledger" element={<AdminRoute><AdminLedgerPage /></AdminRoute>} />
       <Route path="/admin/users" element={<AdminRoute><AdminUsersPage /></AdminRoute>} />
       <Route path="/admin/promos" element={<AdminRoute><AdminPromosPage /></AdminRoute>} />
       <Route path="/admin/vouchers" element={<AdminRoute><AdminVouchersPage /></AdminRoute>} />
@@ -424,7 +418,7 @@ function AppRoutes() {
       <Route path="/seller/orders" element={<SellerRoute><SellerOrdersPage /></SellerRoute>} />
       <Route path="/seller/products" element={<SellerRoute><SellerProductsPage /></SellerRoute>} />
       <Route path="/seller/settings" element={<SellerRoute><SellerSettingsPage /></SellerRoute>} />
-      <Route path="/seller/wallet" element={<SellerRoute><SellerWalletPage /></SellerRoute>} />
+      <Route path="/seller/earnings" element={<SellerRoute><SellerEarningsPage /></SellerRoute>} />
       <Route path="/seller/mart/chats" element={<SellerRoute><SellerMartChatsPage /></SellerRoute>} />
       <Route path="/seller/mart/chats/:id" element={<SellerRoute><ChatPage /></SellerRoute>} />
 

@@ -8,7 +8,6 @@ use App\Models\MartSeller;
 use App\Models\ServProvider;
 use App\Models\MitraDetail;
 use App\Models\User;
-use App\Models\Wallet;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -29,8 +28,6 @@ class AuthService
             'status'            => $isPending ? 'pending_review' : 'active',
             'email_verified_at' => now(),
         ]);
-
-        $this->createWallet($user);
 
         if ($user->isMitra()) {
             $this->createMitraDetail($user, $data);
@@ -71,8 +68,6 @@ class AuthService
             'phone_verified_at' => now(),
         ]);
 
-        $this->createWallet($user);
-
         if ($user->isMitra()) {
             $this->createMitraDetail($user, $data);
         }
@@ -94,16 +89,6 @@ class AuthService
         }
 
         return $user;
-    }
-
-    private function createWallet(User $user): void
-    {
-        if ($user->isAdmin()) return; // admin tidak punya wallet
-
-        Wallet::create([
-            'user_id' => $user->id,
-            'balance' => 0,
-        ]);
     }
 
     private function createMerchant(User $user, array $data): void

@@ -2,9 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\OtpController;
-use App\Http\Controllers\Api\TopUpController;
-use App\Http\Controllers\Api\WalletController;
-use App\Http\Controllers\Api\WithdrawController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PartnerLedgerController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderPhotoController;
 use App\Http\Controllers\Api\ComplaintController;
@@ -17,8 +16,7 @@ use App\Http\Controllers\Api\Mitra\OrderController as MitraOrderController;
 use App\Http\Controllers\Api\Mitra\GpsController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\CallController;
-use App\Http\Controllers\Api\Admin\TopUpController as AdminTopUpController;
-use App\Http\Controllers\Api\Admin\WithdrawController as AdminWithdrawController;
+use App\Http\Controllers\Api\Admin\RefundController as AdminRefundController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
@@ -90,9 +88,8 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// ─── Webhook Midtrans & iPaymu (publik, tanpa auth) ────────────────────────
-Route::post('topup/midtrans/callback', [TopUpController::class, 'midtransCallback']);
-Route::post('topup/ipaymu/callback',   [TopUpController::class, 'ipaymuCallback']);
+// ─── Webhook Tripay (publik, tanpa auth, verifikasi signature di controller) ──
+Route::post('payment/tripay/callback', [PaymentController::class, 'tripayCallback']);
 
 // ─── Promo publik (tanpa auth) ─────────────────────────────────────────────
 Route::get('promos', function () {
@@ -117,7 +114,7 @@ Route::middleware('auth:sanctum')->post('promos/validate', [PromoValidateControl
 
 // ─── Info aplikasi publik (tanpa auth) ─────────────────────────────────────
 Route::get('app-info', function () {
-    $keys = ['app_name', 'app_tagline', 'app_logo_path', 'maintenance_mode', 'wallet_enabled', 'app_min_version', 'handling_fee'];
+    $keys = ['app_name', 'app_tagline', 'app_logo_path', 'maintenance_mode', 'app_min_version', 'handling_fee'];
     $rows = \App\Models\AdminSetting::whereIn('key', $keys)->get()->keyBy('key');
     $logoPath = $rows['app_logo_path']->value ?? '';
 
@@ -145,7 +142,6 @@ Route::get('app-info', function () {
         'app_tagline'      => $rows['app_tagline']->value      ?? '',
         'app_logo_url'     => $logoDataUrl,
         'maintenance_mode' => ($rows['maintenance_mode']->value ?? '0') === '1',
-        'wallet_enabled'   => ($rows['wallet_enabled']->value  ?? '0') === '1',
         'app_min_version'  => $rows['app_min_version']->value  ?? '1.0.0',
         'handling_fee'     => (int) ($rows['handling_fee']->value ?? 0),
         'features'         => $features,
@@ -167,34 +163,16 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('{id}/set-default', [AddressController::class, 'setDefault']);
     });
 
-    // Wallet
-    Route::prefix('wallet')->group(function () {
-        Route::get('summary', [WalletController::class, 'summary']);
-        Route::get('transactions', [WalletController::class, 'transactions']);
+    // Ledger pendapatan/komisi mitra/provider/seller/merchant sendiri — read-only
+    Route::prefix('partner')->group(function () {
+        Route::get('summary', [PartnerLedgerController::class, 'summary']);
+        Route::get('entries', [PartnerLedgerController::class, 'entries']);
     });
 
-    // Top Up
-    Route::prefix('topup')->group(function () {
-        Route::get('bank-accounts', [TopUpController::class, 'bankAccounts']);
-        Route::get('history', [TopUpController::class, 'history']);
-        Route::get('ipaymu/{id}/status', [TopUpController::class, 'checkIpaymuStatus']);
-        // POST top up: maks 5 permintaan/menit per user
-        Route::middleware('throttle:5,1')->group(function () {
-            Route::post('manual',          [TopUpController::class, 'createManual']);
-            Route::post('virtual-account', [TopUpController::class, 'createVirtualAccount']);
-            Route::post('midtrans',        [TopUpController::class, 'createMidtrans']);
-            Route::post('ipaymu/va',       [TopUpController::class, 'createIpaymuVA']);
-            Route::post('ipaymu/qris',     [TopUpController::class, 'createIpaymuQRIS']);
-        });
-        if (!app()->isProduction()) {
-            Route::post('{id}/simulate-va', [TopUpController::class, 'simulateVaCallback']);
-        }
-    });
-
-    // Withdraw (mitra only) — maks 5 permintaan/menit
-    Route::prefix('withdraw')->group(function () {
-        Route::get('history', [WithdrawController::class, 'history']);
-        Route::post('/', [WithdrawController::class, 'create'])->middleware('throttle:5,1');
+    // Tripay: channel list (checkout) + status polling by merchant_ref — dipakai semua modul
+    Route::prefix('payment/tripay')->group(function () {
+        Route::get('channels', [PaymentController::class, 'channels']);
+        Route::get('status/{merchantRef}', [PaymentController::class, 'status']);
     });
 
     // Kategori barang
@@ -318,15 +296,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // ─── Admin ─────────────────────────────────────────────────────────────
     Route::prefix('admin')->middleware(['role:admin', 'throttle:60,1'])->group(function () {
 
-        Route::prefix('topup')->group(function () {
-            Route::get('/', [AdminTopUpController::class, 'index']);
-            Route::post('{id}/confirm', [AdminTopUpController::class, 'confirm']);
-            Route::post('{id}/reject', [AdminTopUpController::class, 'reject']);
-        });
-
-        Route::prefix('withdraw')->group(function () {
-            Route::get('/', [AdminWithdrawController::class, 'index']);
-            Route::post('{id}/process', [AdminWithdrawController::class, 'process']);
+        Route::prefix('refunds')->group(function () {
+            Route::get('/', [AdminRefundController::class, 'index']);
+            Route::post('{id}/process', [AdminRefundController::class, 'process']);
         });
 
         Route::prefix('complaints')->group(function () {
@@ -365,13 +337,14 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::get('/', [AdminUserController::class, 'index']);
             Route::get('{id}', [AdminUserController::class, 'show']);
             Route::patch('{id}/status', [AdminUserController::class, 'updateStatus']);
-            Route::post('{id}/add-balance', [AdminUserController::class, 'addBalance']);
-            Route::post('{id}/deduct-balance', [AdminUserController::class, 'deductBalance']);
-            Route::get('{id}/wallet-transactions', [AdminUserController::class, 'walletTransactions']);
+            Route::post('{id}/adjust-balance', [AdminUserController::class, 'adjustBalance']);
+            Route::post('{id}/settle-payout', [AdminUserController::class, 'settlePayout']);
+            Route::post('{id}/collect-commission', [AdminUserController::class, 'collectCommission']);
+            Route::get('{id}/ledger-entries', [AdminUserController::class, 'ledgerEntries']);
         });
 
-        Route::prefix('wallet')->group(function () {
-            Route::get('search', [AdminUserController::class, 'walletSearch']);
+        Route::prefix('ledger')->group(function () {
+            Route::get('search', [AdminUserController::class, 'ledgerSearch']);
             Route::get('adjustments', [AdminUserController::class, 'adminAdjustments']);
         });
 

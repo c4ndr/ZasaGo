@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\FoodMerchant;
 use App\Models\FoodOrder;
 use App\Models\User;
-use App\Models\Wallet;
 use App\Services\AuditLogService;
 use App\Services\FoodOrderService;
 use Illuminate\Http\JsonResponse;
@@ -46,8 +45,6 @@ class FoodController extends Controller
                 'role'     => 'merchant',
                 'status'   => 'active',
             ]);
-
-            Wallet::create(['user_id' => $user->id, 'balance' => 0, 'locked_balance' => 0]);
 
             $merchant = FoodMerchant::create([
                 'user_id'              => $user->id,

@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
-use App\Models\AdminSetting;
 use App\Models\ItemCategory;
 use App\Models\Order;
 use App\Services\OrderService;
@@ -64,22 +63,20 @@ class OrderController extends Controller
             'item_value'=>['nullable','numeric','min:0'],
             'vehicle_type'=>['required','in:motor,mobil'],
             'shipping_fee'=>['required','numeric','min:1000'],
-            'payment_method'=>['required','in:wallet,cod'],
+            'payment_method'=>['required','in:cod,tripay'],
+            'channel'=>['required_if:payment_method,tripay','string','max:50'],
             'promo_code'=>['nullable','string','max:50'],
             'is_jastip_enabled'=>['boolean'],
             'requires_disclaimer'=>['boolean'],
             'require_photo'=>['boolean'],
             'notes'=>['nullable','string'],
         ]);
-        if ($data['payment_method'] === 'wallet' && !AdminSetting::walletEnabled()) {
-            return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
-        }
         try {
             $order = $this->orderService->createMasterOrder($request->user(), $data);
         } catch (\Exception $e) {
             return response()->json(['message'=>$e->getMessage()], 422);
         }
-        return response()->json(['message'=>'Order berhasil dibuat.','data'=>$order->load('itemCategory')], 201);
+        return response()->json(['message'=>'Order berhasil dibuat.','data'=>$order->load('itemCategory'),'payment'=>$order->payment ?? null], 201);
     }
     public function cancel(Request $request, int $id): JsonResponse {
         $order = Order::where('customer_id', $request->user()->id)->findOrFail($id);

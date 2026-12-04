@@ -460,7 +460,7 @@ function CancelModal({ order, onConfirm, onClose }) {
           <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--k-danger)', marginBottom: 4 }}>❌ Batalkan Order</p>
           <p style={{ fontSize: 12, color: 'var(--k-muted)', marginBottom: 20 }}>
             Order <span style={{ fontFamily: 'monospace', color: 'var(--k-sub)' }}>{order.order_number}</span> akan dibatalkan.
-            {order.payment_method === 'wallet' && ' Saldo wallet akan dikembalikan.'}
+            {order.payment_method === 'tripay' && ' Dana akan diproses pengembalian oleh admin.'}
           </p>
 
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--k-sub)', marginBottom: 8 }}>

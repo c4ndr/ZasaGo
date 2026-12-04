@@ -2,14 +2,22 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import useAppInfo from '../hooks/useAppInfo'
+import useTripayChannels from '../hooks/useTripayChannels'
 import BottomNav from '../components/BottomNav'
 import LocationSearch from '../components/LocationSearch'
 import SessionRouteMap from '../components/SessionRouteMap'
 import VoucherInput from '../components/VoucherInput'
+import TripayPaymentPanel from '../components/shared/TripayPaymentPanel'
 import { SVC } from '../utils/svcTheme'
 import { ServiceHeader } from '../components/shared/ServiceHeroCard'
 
 const fmt = (v) => 'Rp ' + Number(v ?? 0).toLocaleString('id-ID')
+
+// Backend tidak konsisten nama field pembayaran antar endpoint -- ambil apa pun yang ada.
+function extractPayment(resData) {
+  return resData?.data?.payment ?? resData?.payment
+    ?? resData?.data?.payment_transaction ?? resData?.payment_transaction ?? null
+}
 
 const VEHICLE_TYPES = [
   { value: 'motor', label: 'Motor', icon: '🏍️' },
@@ -18,7 +26,8 @@ const VEHICLE_TYPES = [
 
 export default function JastipPage() {
   const navigate = useNavigate()
-  const { wallet_enabled: walletEnabled, handling_fee: handlingFee } = useAppInfo()
+  const { handling_fee: handlingFee } = useAppInfo()
+  const { channels: tripayChannels } = useTripayChannels()
 
   const [step, setStep] = useState('results')
 
@@ -44,12 +53,14 @@ export default function JastipPage() {
   const [itemDesc,    setItemDesc]    = useState('')
   const [itemValue,   setItemValue]   = useState('')
   const [payMethod,   setPayMethod]   = useState('cod')
+  const [channel,     setChannel]     = useState('')
   const [shippingFee, setShippingFee] = useState(null)
   const [feeLoading,  setFeeLoading]  = useState(false)
   const [feeError,    setFeeError]    = useState('')
   const [submitting,  setSubmitting]  = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [promo,       setPromo]       = useState({ promoCode: null, discountAmount: 0 })
+  const [tripayPayment, setTripayPayment] = useState(null)
 
   // ── Load sesi saat pertama buka & saat vehicle type berubah ───────────────
   useEffect(() => { loadSessions(vehicleType) }, [vehicleType]) // eslint-disable-line
@@ -84,7 +95,7 @@ export default function JastipPage() {
     setSelectedSession(sess)
     setPickupAddr(''); setPickupLat(''); setPickupLng('')
     setDestAddr('');   setDestLat('');   setDestLng('')
-    setItemDesc('');   setItemValue(''); setPayMethod('wallet')
+    setItemDesc('');   setItemValue(''); setPayMethod('cod'); setChannel('')
     setShippingFee(null); setFeeError(''); setSubmitError('')
     setStep('order')
   }
@@ -136,10 +147,11 @@ export default function JastipPage() {
     if (!destLat || !destLng)     { setSubmitError('Pilih lokasi tujuan dari saran.'); return }
     if (!itemDesc.trim())         { setSubmitError('Deskripsi barang wajib diisi.'); return }
     if (!shippingFee)             { setSubmitError('Ongkir belum dihitung. Tunggu sebentar.'); return }
+    if (payMethod === 'tripay' && !channel) { setSubmitError('Pilih channel pembayaran.'); return }
 
     setSubmitting(true); setSubmitError('')
     try {
-      await api.post(`/jastip/sessions/${selectedSession.id}/order`, {
+      const res = await api.post(`/jastip/sessions/${selectedSession.id}/order`, {
         pickup_address:   pickupAddr,
         pickup_lat:       parseFloat(pickupLat),
         pickup_lng:       parseFloat(pickupLng),
@@ -150,9 +162,11 @@ export default function JastipPage() {
         item_value:       itemValue ? parseFloat(itemValue) : undefined,
         shipping_fee:     shippingFee,
         payment_method:   payMethod,
+        ...(payMethod === 'tripay' ? { channel } : {}),
         ...(promo.promoCode ? { promo_code: promo.promoCode } : {}),
       })
-      navigate('/orders')
+      const payment = extractPayment(res.data)
+      if (payment) { setTripayPayment(payment) } else { navigate('/orders') }
     } catch (e) {
       setSubmitError(e?.response?.data?.message ?? 'Gagal membuat order. Coba lagi.')
     } finally {
@@ -389,7 +403,10 @@ export default function JastipPage() {
         )}
 
         {/* ════════ ORDER FORM ════════ */}
-        {step === 'order' && selectedSession && (
+        {step === 'order' && selectedSession && tripayPayment && (
+          <TripayPaymentPanel payment={tripayPayment} accentColor={SVC.jastip.fg} onPaid={() => navigate('/orders')} />
+        )}
+        {step === 'order' && selectedSession && !tripayPayment && (
           <form onSubmit={handleSubmitOrder} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
             {/* Info sesi terpilih */}
@@ -525,7 +542,7 @@ export default function JastipPage() {
                 Metode Pembayaran
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
-                {[{ value: 'wallet', label: 'Wallet', icon: '💳' }, { value: 'cod', label: 'COD', icon: '💵' }].filter(m => m.value !== 'wallet' || walletEnabled).map(m => (
+                {[{ value: 'cod', label: 'COD', icon: '💵' }, { value: 'tripay', label: 'Bayar Online', icon: '💳' }].map(m => (
                   <button key={m.value} type="button" onClick={() => setPayMethod(m.value)} style={{
                     flex: 1, padding: '12px 8px', borderRadius: 14,
                     border: payMethod === m.value ? '2px solid var(--k-accent)' : '1.5px solid var(--k-border)',
@@ -538,6 +555,20 @@ export default function JastipPage() {
                   </button>
                 ))}
               </div>
+
+              {payMethod === 'tripay' && (
+                <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {tripayChannels.length === 0 && (
+                    <p style={{ fontSize: 12, color: 'var(--k-muted)' }}>Memuat channel pembayaran...</p>
+                  )}
+                  {tripayChannels.map(ch => (
+                    <label key={ch.code} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, cursor: 'pointer', border: `1.5px solid ${channel === ch.code ? 'var(--k-accent)' : 'var(--k-border)'}`, background: channel === ch.code ? 'rgba(var(--k-accent-rgb),0.08)' : 'var(--k-card2)' }}>
+                      <input type="radio" name="jastip_channel" value={ch.code} checked={channel === ch.code} onChange={() => setChannel(ch.code)} style={{ accentColor: 'var(--k-accent)' }} />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--k-text)' }}>{ch.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* ── Kode Promo ── */}
@@ -589,7 +620,7 @@ export default function JastipPage() {
               </div>
             )}
 
-            <button type="submit" disabled={submitting} style={{
+            <button type="submit" disabled={submitting || (payMethod === 'tripay' && !channel)} style={{
               width: '100%', padding: '16px', borderRadius: 16, border: 'none',
               background: submitting ? 'var(--k-border)' : 'var(--k-accent)',
               color: submitting ? 'var(--k-muted)' : '#0C0C16',

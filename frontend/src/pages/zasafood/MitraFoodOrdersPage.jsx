@@ -713,7 +713,7 @@ export default function MitraFoodOrdersPage() {
                                   <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.total_amount)}</div>
                                 </div>
                                 <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong komisimu</div>
                                   <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
                                 </div>
                               </div>
@@ -846,7 +846,7 @@ export default function MitraFoodOrdersPage() {
                                   <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>{fmtRp(order.total_amount)}</div>
                                 </div>
                                 <div style={{ flex: 1, background: 'rgba(var(--k-danger-rgb),0.08)', borderRadius: 7, padding: '6px 8px' }}>
-                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong walletmu</div>
+                                  <div style={{ fontSize: 10, color: 'var(--k-danger)', fontWeight: 700, marginBottom: 2 }}>Potong komisimu</div>
                                   <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--k-danger)' }}>−{fmtRp((order.platform_commission_food ?? 0) + (order.platform_commission_delivery ?? 0))}</div>
                                 </div>
                               </div>

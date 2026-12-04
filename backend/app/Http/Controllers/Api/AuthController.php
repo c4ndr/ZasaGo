@@ -66,7 +66,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Registrasi berhasil',
-            'user'    => $user->load('wallet', 'mitraDetail', 'martSeller'),
+            'user'    => $user->load('partnerLedger', 'mitraDetail', 'martSeller'),
             'token'   => $token,
         ], 201);
     }
@@ -91,7 +91,7 @@ class AuthController extends Controller
             $token = $this->authService->createToken($user);
             return response()->json([
                 'message' => 'Login berhasil. Akun Anda sedang dalam proses verifikasi.',
-                'user'    => $user->load('wallet', 'mitraDetail', 'martSeller'),
+                'user'    => $user->load('partnerLedger', 'mitraDetail', 'martSeller'),
                 'token'   => $token,
             ]);
         }
@@ -107,7 +107,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Login berhasil',
-            'user'    => $user->load('wallet', 'mitraDetail', 'martSeller'),
+            'user'    => $user->load('partnerLedger', 'mitraDetail', 'martSeller'),
             'token'   => $token,
         ]);
     }
@@ -122,7 +122,7 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'user' => $request->user()->load('wallet', 'mitraDetail', 'martSeller'),
+            'user' => $request->user()->load('partnerLedger', 'mitraDetail', 'martSeller'),
         ]);
     }
 
@@ -163,7 +163,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Profil berhasil diperbarui.',
-            'user'    => $user->fresh()->load('wallet', 'mitraDetail', 'martSeller'),
+            'user'    => $user->fresh()->load('partnerLedger', 'mitraDetail', 'martSeller'),
         ]);
     }
 
@@ -276,9 +276,9 @@ class AuthController extends Controller
             return response()->json(['message' => 'Password tidak sesuai.'], 422);
         }
 
-        if ($user->wallet && $user->wallet->balance > 0) {
+        if ($user->partnerLedger && (float) $user->partnerLedger->balance != 0) {
             return response()->json([
-                'message' => 'Saldo dompet Anda masih Rp' . number_format($user->wallet->balance, 0, ',', '.') . '. Tarik saldo terlebih dahulu sebelum menutup akun.',
+                'message' => 'Ledger pendapatan/komisi Anda masih ada saldo/utang (Rp' . number_format($user->partnerLedger->balance, 0, ',', '.') . '). Selesaikan dengan admin terlebih dahulu sebelum menutup akun.',
             ], 422);
         }
 

@@ -33,8 +33,8 @@ const ORDER_STATUS = {
   pending:'#F6AD55', accepted:'#63B3ED', on_pickup:'#F6AD55', picked_up:'#F6AD55',
   on_delivery:'#B794F4', delivered:'#00C896', completed:'#00C896', cancelled:'#F56565',
 }
-const TX_EMOJI = { topup:'⬇️', withdraw:'⬆️', order_payment:'💳', order_income:'💰', commission:'🏷️', refund:'↩️', jastip_discount:'⚡' }
-const TX_CREDIT = ['topup','order_income','refund','jastip_discount']
+const TX_EMOJI = { order_income:'💰', platform_commission:'🏷️', payout_settled:'⬆️', commission_collected:'⬇️', admin_credit:'➕', admin_debit:'➖' }
+const TX_CREDIT = ['order_income', 'commission_collected', 'admin_credit']
 
 function Badge({ label, color, bg }) {
   return (
@@ -89,8 +89,8 @@ function UserDetailDrawer({ userId, onClose, onStatusChange }) {
     if (!addBal || Number(addBal) < 1000) return
     setActing(true); setAddMsg('')
     try {
-      await api.post(`/admin/users/${userId}/add-balance`, { amount: Number(addBal), note: addNote || 'Penambahan saldo admin' })
-      setAddMsg('✓ Saldo berhasil ditambahkan')
+      await api.post(`/admin/users/${userId}/adjust-balance`, { amount: Number(addBal), reason: addNote || 'Koreksi saldo admin' })
+      setAddMsg('✓ Ledger berhasil dikoreksi')
       setAddBal(''); setAddNote('')
       const updated = await api.get(`/admin/users/${userId}`)
       setUser(updated.data)
@@ -187,8 +187,8 @@ function UserDetailDrawer({ userId, onClose, onStatusChange }) {
             {/* Saldo & Tambah Saldo */}
             <div style={{ background: SVC.wallet.bg, borderRadius: 20, padding: '18px 20px', position: 'relative', overflow: 'hidden', boxShadow: svcShadow(SVC.wallet.rgb, true) }}>
               <div style={{ position: 'relative' }}>
-                <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 11, fontWeight: 700, marginBottom: 4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Saldo Wallet</p>
-                <p style={{ color: SVC.wallet.fg, fontSize: 26, fontWeight: 900, marginBottom: 12 }}>{fmtRp(user.wallet?.balance)}</p>
+                <p style={{ color: SVC.wallet.fg, opacity: 0.75, fontSize: 11, fontWeight: 700, marginBottom: 4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Saldo Ledger</p>
+                <p style={{ color: SVC.wallet.fg, fontSize: 26, fontWeight: 900, marginBottom: 12 }}>{fmtRp(user.partner_ledger?.balance)}</p>
 
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input type="number" value={addBal} onChange={e => setAddBal(e.target.value)} placeholder="Nominal (min. 1.000)"
@@ -249,11 +249,11 @@ function UserDetailDrawer({ userId, onClose, onStatusChange }) {
             )}
 
             {/* Riwayat Transaksi */}
-            {user.recent_transactions?.length > 0 && (
+            {user.recent_ledger_entries?.length > 0 && (
               <div>
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--k-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Transaksi Terakhir</p>
                 <div style={{ background: 'var(--k-card)', border: '1px solid var(--k-border)', borderRadius: 14, overflow: 'hidden' }}>
-                  {user.recent_transactions.map((tx, i) => (
+                  {user.recent_ledger_entries.map((tx, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--k-border)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <span style={{ fontSize: 16 }}>{TX_EMOJI[tx.type] ?? '💫'}</span>
@@ -407,7 +407,7 @@ export default function AdminUsersPage() {
                 </div>
                 <p style={{ fontSize: 12, color: 'var(--k-muted)', marginBottom: 3 }}>{user.email}</p>
                 <p style={{ fontSize: 12, color: 'var(--k-sub)' }}>
-                  Saldo: <strong style={{ color: 'var(--k-text)' }}>{fmtRp(user.wallet?.balance)}</strong>
+                  Saldo: <strong style={{ color: 'var(--k-text)' }}>{fmtRp(user.partner_ledger?.balance)}</strong>
                   <span style={{ color: 'var(--k-muted)', marginLeft: 10 }}>· {fmtDate(user.created_at)}</span>
                 </p>
               </div>

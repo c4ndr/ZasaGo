@@ -19,8 +19,4 @@ class AdminSetting extends Model
         return $setting ? $setting->value : $default;
     }
 
-    public static function walletEnabled(): bool
-    {
-        return static::where('key', 'wallet_enabled')->value('value') === '1';
-    }
 }

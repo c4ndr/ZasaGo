@@ -15,7 +15,7 @@ function dataUrlToFile(dataUrl, filename) {
 const STORAGE_URL = (import.meta.env.VITE_API_URL || '') + '/storage'
 
 const GROUPS = [
-  { label: '🏷️ Identitas Aplikasi',  keys: ['app_name', 'app_tagline', 'maintenance_mode', 'wallet_enabled', 'app_min_version', 'app_logo_path'] },
+  { label: '🏷️ Identitas Aplikasi',  keys: ['app_name', 'app_tagline', 'maintenance_mode', 'app_min_version', 'app_logo_path'] },
   { label: '🚚 Tarif Ongkos Kirim',   keys: ['shipping_motor_base', 'shipping_motor_per_km', 'shipping_mobil_base', 'shipping_mobil_per_km'] },
   { label: '💰 Komisi & Diskon',      keys: ['commission_master_percent', 'commission_jastip_percent', 'discount_master_percent'] },
   { label: '💳 Biaya Tambahan',       keys: ['handling_fee'] },
@@ -24,7 +24,7 @@ const GROUPS = [
   { label: '🛒 ZasaShop',             keys: ['mart_commission_percent'] },
   { label: '🏠 ZasaHome',             keys: ['home_commission_percent'] },
   { label: '🔧 ZasaServis',           keys: ['serv_commission_percent', 'serv_consultation_enabled'] },
-  { label: '⚙️ Umum ZasaGo',          keys: ['wallet_minimum_mitra', 'auto_confirm_minutes', 'cod_confirm_timeout_minutes', 'insurance_max_value'] },
+  { label: '⚙️ Umum ZasaGo',          keys: ['commission_debt_limit', 'auto_confirm_minutes', 'cod_confirm_timeout_minutes', 'insurance_max_value'] },
   { label: '🚗 ZasaRide',             keys: ['ride_pending_timeout_minutes'] },
   { label: '📸 Penyimpanan Foto',     keys: ['photos_expire_days'] },
 ]

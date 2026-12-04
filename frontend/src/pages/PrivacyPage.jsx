@@ -5,7 +5,7 @@ const LAST_UPDATED = '12 Juni 2026'
 const SECTIONS = [
   {
     title: '1. Data yang Kami Kumpulkan',
-    body: `ZasaQu mengumpulkan data berikut saat Anda menggunakan layanan kami:\n• Data Identitas: nama lengkap, nomor telepon, alamat email\n• Data Lokasi: koordinat GPS real-time (hanya saat layanan aktif digunakan)\n• Data Transaksi: riwayat pesanan, top up, penarikan saldo\n• Data Perangkat: model HP, sistem operasi, token FCM untuk notifikasi push\n• Foto & Dokumen: foto profil, foto bukti pengiriman, dokumen verifikasi mitra\n• Data Interaksi: chat antara customer dan mitra (disimpan untuk penyelesaian sengketa)`,
+    body: `ZasaQu mengumpulkan data berikut saat Anda menggunakan layanan kami:\n• Data Identitas: nama lengkap, nomor telepon, alamat email\n• Data Lokasi: koordinat GPS real-time (hanya saat layanan aktif digunakan)\n• Data Transaksi: riwayat pesanan dan riwayat pembayaran\n• Data Perangkat: model HP, sistem operasi, token FCM untuk notifikasi push\n• Foto & Dokumen: foto profil, foto bukti pengiriman, dokumen verifikasi mitra\n• Data Interaksi: chat antara customer dan mitra (disimpan untuk penyelesaian sengketa)`,
   },
   {
     title: '2. Bagaimana Kami Menggunakan Data',
@@ -13,7 +13,7 @@ const SECTIONS = [
   },
   {
     title: '3. Berbagi Data dengan Pihak Ketiga',
-    body: `ZasaQu TIDAK menjual data pribadi Anda kepada pihak ketiga manapun untuk tujuan komersial.\n\nData dibagikan hanya dalam kondisi berikut:\n• Mitra ojek/kurir: nama dan nomor telepon customer untuk keperluan pengantaran\n• Merchant/pedagang: nama dan alamat pengiriman untuk pemenuhan pesanan\n• Penyedia pembayaran (iPaymu): data transaksi untuk pemrosesan pembayaran\n• Firebase (Google): token FCM untuk pengiriman notifikasi push\n• Pihak berwenang: jika diwajibkan oleh hukum atau putusan pengadilan yang sah`,
+    body: `ZasaQu TIDAK menjual data pribadi Anda kepada pihak ketiga manapun untuk tujuan komersial.\n\nData dibagikan hanya dalam kondisi berikut:\n• Mitra ojek/kurir: nama dan nomor telepon customer untuk keperluan pengantaran\n• Merchant/pedagang: nama dan alamat pengiriman untuk pemenuhan pesanan\n• Penyedia pembayaran (Tripay): data transaksi untuk pemrosesan pembayaran\n• Firebase (Google): token FCM untuk pengiriman notifikasi push\n• Pihak berwenang: jika diwajibkan oleh hukum atau putusan pengadilan yang sah`,
   },
   {
     title: '4. Data Lokasi (GPS)',

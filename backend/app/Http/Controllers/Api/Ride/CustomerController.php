@@ -8,11 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
 use App\Models\RideFare;
 use App\Models\RideOrder;
-use App\Models\Wallet;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\PromoService;
-use App\Services\WalletService;
+use App\Services\RefundService;
+use App\Services\TripayService;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,9 +21,10 @@ use Illuminate\Support\Facades\DB;
 class CustomerController extends Controller
 {
     public function __construct(
-        private WalletService $walletService,
         private NotificationService $notifService,
         private PromoService $promoService,
+        private TripayService $tripayService,
+        private RefundService $refundService,
     ) {}
     // Estimasi harga sebelum pesan
     public function estimate(Request $request): JsonResponse
@@ -70,7 +71,8 @@ class CustomerController extends Controller
             'destination_address' => ['required', 'string', 'max:255'],
             'destination_lat'     => ['required', 'numeric', 'between:-90,90'],
             'destination_lng'     => ['required', 'numeric', 'between:-180,180'],
-            'payment_method'      => ['required', 'in:wallet,cod'],
+            'payment_method'      => ['required', 'in:cod,tripay'],
+            'channel'             => ['required_if:payment_method,tripay', 'string', 'max:50'],
             'promo_code'          => ['nullable', 'string', 'max:50'],
             'notes'               => ['nullable', 'string', 'max:255'],
         ]);
@@ -127,26 +129,11 @@ class CustomerController extends Controller
         $finalCommission  = (int) round($finalFare * $commissionRate / 100);
         $finalMitraIncome = $finalFare - $finalCommission;
 
-        // Cek & kunci saldo wallet kalau bayar wallet
-        if ($data['payment_method'] === 'wallet') {
-            if (!AdminSetting::walletEnabled()) {
-                return response()->json(['message' => 'Pembayaran via wallet sementara tidak tersedia.'], 422);
-            }
-            $wallet = Wallet::where('user_id', $user->id)->first();
-            if (!$wallet || $wallet->availableBalance() < $finalFare + $handlingFee) {
-                return response()->json(['message' => 'Saldo wallet tidak cukup.'], 422);
-            }
-        }
+        // Tripay: tidak ada penahanan saldo -- uang customer ditangkap gateway saat bayar.
+        // COD: bayar tunai saat sampai tujuan, tidak ada reversal finansial platform.
 
         try {
             $order = DB::transaction(function () use ($data, $user, $calc, $promoDiscount, $finalFare, $finalCommission, $finalMitraIncome, $validatedPromo, $handlingFee) {
-                // Kunci saldo agar tidak bisa dipakai order lain (termasuk biaya penanganan)
-                if ($data['payment_method'] === 'wallet') {
-                    Wallet::lockForUpdate()->where('user_id', $user->id)
-                        ->first()
-                        ->increment('locked_balance', $finalFare + $handlingFee);
-                }
-
                 $order = RideOrder::create([
                     'order_number'        => RideOrder::generateNumber(),
                     'customer_id'         => $user->id,
@@ -180,6 +167,32 @@ class CustomerController extends Controller
 
         if ($validatedPromo) {
             $this->promoService->use($validatedPromo, $user, 'zasaride', $order, $promoDiscount);
+        }
+
+        // Buat transaksi Tripay DI LUAR DB transaction (panggilan HTTP eksternal) —
+        // hasil pay info ditempel ke $order agar ikut terserialisasi di response API.
+        if ($order->payment_method === 'tripay') {
+            $amount = (int) ($order->fare + $order->handling_fee);
+            $tx = $this->tripayService->createForPayable(
+                $order,
+                $user,
+                $amount,
+                $data['channel'],
+                [['name' => 'ZasaRide #' . $order->order_number, 'price' => $amount, 'quantity' => 1]]
+            );
+            $order->payment = [
+                'merchant_ref' => $tx->merchant_ref,
+                'method'       => $tx->method,
+                'amount'       => $tx->amount,
+                'status'       => $tx->status,
+                'pay_code'     => $tx->pay_code,
+                'pay_url'      => $tx->pay_url,
+                'qr_url'       => $tx->qr_url,
+                'checkout_url' => $tx->checkout_url,
+                'instructions' => $tx->instructions,
+                'reference'    => $tx->reference,
+                'expired_at'   => $tx->expired_at,
+            ];
         }
 
         broadcast(new RideOrderPlaced($order))->toOthers();
@@ -227,20 +240,24 @@ class CustomerController extends Controller
             ->findOrFail($id);
 
         $prev = $order->status;
-        DB::transaction(function () use ($order, $request) {
+        $reason = $request->input('reason', 'Dibatalkan oleh pelanggan');
+        DB::transaction(function () use ($order, $reason) {
             $order->update([
                 'status'        => 'cancelled',
-                'cancel_reason' => $request->input('reason', 'Dibatalkan oleh pelanggan'),
+                'cancel_reason' => $reason,
                 'cancelled_at'  => now(),
             ]);
 
-            // Lepas locked_balance saat order wallet dibatalkan (termasuk biaya penanganan)
-            if ($order->payment_method === 'wallet') {
-                $wallet = Wallet::lockForUpdate()->where('user_id', $order->customer_id)->first();
-                if ($wallet) {
-                    $lockedAmount = (float) $order->fare + (float) $order->handling_fee;
-                    $wallet->decrement('locked_balance', min($lockedAmount, (float) $wallet->locked_balance));
-                }
+            // COD atau Tripay yang belum dibayar: tidak ada reversal finansial.
+            // Tripay yang sudah paid: uang sudah ditangkap gateway, ajukan refund
+            // request manual (diproses admin, bukan instan).
+            if ($order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+                $this->refundService->requestRefund(
+                    $order,
+                    $order->customer,
+                    (float) $order->fare + (float) $order->handling_fee,
+                    "Pembatalan ZasaRide #{$order->order_number} oleh pelanggan: {$reason}"
+                );
             }
         });
 

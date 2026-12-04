@@ -41,10 +41,10 @@ const MITRA_TYPES = [
 
 const BENEFITS = [
   { icon: '💵', title: 'Penghasilan Fleksibel', desc: 'Kerja sesuai waktu luang Anda. Tidak ada target minimum — Anda yang atur jadwal.' },
-  { icon: '⚡', title: 'Pendapatan Langsung', desc: 'Pendapatan masuk ke ZasaWallet setiap order selesai, bukan menunggu akhir bulan.' },
+  { icon: '⚡', title: 'Pendapatan Tercatat Otomatis', desc: 'Pendapatan tercatat di ledger mitra setiap order selesai, lalu disettle (ditransfer) admin secara berkala — bukan menunggu akhir bulan.' },
   { icon: '🗺️', title: 'Navigasi Terintegrasi', desc: 'Peta navigasi rute terpendek sudah tersedia di aplikasi. Tidak perlu app tambahan.' },
   { icon: '💬', title: 'Komunikasi Aman', desc: 'Chat & telepon dengan pelanggan langsung di aplikasi, tanpa perlu tukar nomor pribadi.' },
-  { icon: '📊', title: 'Laporan Pendapatan', desc: 'Pantau riwayat order dan pendapatan kapan saja dari halaman wallet mitra.' },
+  { icon: '📊', title: 'Laporan Pendapatan', desc: 'Pantau riwayat order dan pendapatan kapan saja dari halaman ledger mitra.' },
   { icon: '🛡️', title: 'Dukungan Tim ZasaQu', desc: 'Tim support siap membantu jika ada kendala orderan atau masalah teknis.' },
 ]
 

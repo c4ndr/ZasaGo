@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Home;
 use App\Http\Controllers\Controller;
 use App\Models\HomeOrder;
 use App\Services\HomeOrderService;
+use App\Services\PartnerLedgerService;
+use App\Services\RefundService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +76,14 @@ class MitraController extends Controller
                     ->lockForUpdate()
                     ->findOrFail($id);
 
+                if (!app(PartnerLedgerService::class)->canAcceptOrder($user)) {
+                    throw new \Exception('Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.');
+                }
+
+                if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid') {
+                    throw new \Exception('Pesanan belum dibayar.');
+                }
+
                 $order->update([
                     'mitra_id'    => $user->id,
                     'status'      => 'confirmed',
@@ -141,7 +151,17 @@ class MitraController extends Controller
         if ($next === 'completed') {
             $this->homeOrderService->settle($order->fresh());
         } elseif ($next === 'cancelled') {
-            $this->homeOrderService->releaseHold($order->fresh());
+            // Tidak ada reversal hold lagi. COD atau tripay belum dibayar: tidak ada
+            // reversal finansial. Tripay yang sudah paid: ajukan refund manual.
+            $fresh = $order->fresh();
+            if ($fresh->payment_method === 'tripay' && $fresh->payment_status === 'paid') {
+                app(RefundService::class)->requestRefund(
+                    $fresh,
+                    $fresh->customer,
+                    (float) $fresh->total_price,
+                    "Pembatalan order ZasaHome #{$fresh->order_number}"
+                );
+            }
         }
 
         return response()->json([

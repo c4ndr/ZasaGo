@@ -7,12 +7,10 @@ use App\Models\FoodOrder;
 use App\Models\HomeOrder;
 use App\Models\MartOrder;
 use App\Models\Order;
+use App\Models\PartnerLedger;
+use App\Models\RefundRequest;
 use App\Models\ServOrder;
-use App\Models\TopUpRequest;
 use App\Models\User;
-use App\Models\Wallet;
-use App\Models\WalletTransaction;
-use App\Models\WithdrawRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,18 +92,14 @@ class StatController extends Controller
                     ServOrder::where('status', 'completed')->where('completed_at', '>=', $thisMonth)->sum('platform_commission')
                 ),
             ],
-            'topup' => [
-                'pending'       => TopUpRequest::where('status', 'pending')->count(),
-                'today_amount'  => (float) TopUpRequest::where('status', 'confirmed')->whereDate('confirmed_at', $today)->sum('amount'),
-                'month_amount'  => (float) TopUpRequest::where('status', 'confirmed')->where('confirmed_at', '>=', $thisMonth)->sum('amount'),
+            'refunds' => [
+                'pending'       => RefundRequest::where('status', 'pending')->count(),
+                'today_amount'  => (float) RefundRequest::where('status', 'processed')->whereDate('processed_at', $today)->sum('amount'),
+                'month_amount'  => (float) RefundRequest::where('status', 'processed')->where('processed_at', '>=', $thisMonth)->sum('amount'),
             ],
-            'withdraw' => [
-                'pending'       => WithdrawRequest::where('status', 'pending')->count(),
-                'today_amount'  => (float) WithdrawRequest::where('status', 'completed')->whereDate('processed_at', $today)->sum('amount'),
-                'month_amount'  => (float) WithdrawRequest::where('status', 'completed')->where('processed_at', '>=', $thisMonth)->sum('amount'),
-            ],
-            'wallet' => [
-                'total_balance' => (float) Wallet::sum('balance'),
+            'ledger' => [
+                'total_balance' => (float) PartnerLedger::sum('balance'),
+                'total_debt'    => (float) PartnerLedger::where('balance', '<', 0)->sum('balance'),
             ],
         ]);
     }
@@ -162,7 +156,7 @@ class StatController extends Controller
         $zgTotal    = (float) (clone $zgQ)->sum('platform_commission');
         $zgCount    = (int)   (clone $zgQ)->count();
         $zgCod      = (float) (clone $zgQ)->where('payment_method', 'cod')->sum('platform_commission');
-        $zgWallet   = (float) (clone $zgQ)->where('payment_method', 'wallet')->sum('platform_commission');
+        $zgTripay   = (float) (clone $zgQ)->where('payment_method', 'tripay')->sum('platform_commission');
 
         $foodTotal  = (float) ((clone $foodQ)->sum('platform_commission_food') + (clone $foodQ)->sum('platform_commission_delivery'));
         $foodCount  = (int)   (clone $foodQ)->count();
@@ -181,7 +175,7 @@ class StatController extends Controller
         $modules = [
             ['key'=>'zasago', 'label'=>'ZasaGo',   'emoji'=>'🏍️', 'color'=>'#00C896',
              'total'=>$zgTotal,   'count'=>$zgCount,   'avg'=>$zgCount>0   ? round($zgTotal/$zgCount)   : 0,
-             'cod'=>$zgCod, 'wallet'=>$zgWallet],
+             'cod'=>$zgCod, 'tripay'=>$zgTripay],
             ['key'=>'food',   'label'=>'ZasaFood',  'emoji'=>'🍜', 'color'=>'#F97316',
              'total'=>$foodTotal, 'count'=>$foodCount, 'avg'=>$foodCount>0 ? round($foodTotal/$foodCount) : 0],
             ['key'=>'mart',   'label'=>'ZasaMart',  'emoji'=>'🛒', 'color'=>'#3B82F6',

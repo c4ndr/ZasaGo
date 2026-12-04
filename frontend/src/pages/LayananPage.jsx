@@ -17,7 +17,7 @@ const SERVICES = [
       'Antar jemput penumpang',
       'Pengiriman dokumen & paket',
       'Jastip (jasa titip) belanja',
-      'Pembayaran COD atau ZasaWallet',
+      'Pembayaran COD atau Tripay (VA/QRIS/e-wallet/retail)',
       'Tracking real-time di peta',
     ],
     howto: [
@@ -38,7 +38,7 @@ const SERVICES = [
       'Ratusan menu dari merchant lokal',
       'Pengiriman oleh mitra terverifikasi',
       'Estimasi waktu & tracking pengiriman',
-      'Pembayaran COD & ZasaWallet',
+      'Pembayaran COD atau Tripay (VA/QRIS/e-wallet/retail)',
       'Fitur Jastip untuk belanja titip',
     ],
     howto: [
@@ -102,7 +102,7 @@ const SERVICES = [
       'Tarif transparan sebelum pesan',
       'Driver terverifikasi & berpengalaman',
       'Tracking perjalanan real-time',
-      'Pembayaran COD atau ZasaWallet',
+      'Pembayaran COD atau Tripay (VA/QRIS/e-wallet/retail)',
     ],
     howto: [
       'Masukkan lokasi penjemputan & tujuan',

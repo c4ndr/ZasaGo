@@ -58,9 +58,9 @@ class User extends Authenticatable
             : null;
     }
 
-    public function wallet()
+    public function partnerLedger()
     {
-        return $this->hasOne(Wallet::class);
+        return $this->hasOne(PartnerLedger::class);
     }
 
     public function mitraDetail()

@@ -189,7 +189,7 @@ function OrderCard({ order, onTrack, onConfirm, onReorder, onRate, confirming, i
           fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 20,
           background: order.payment_method === 'cod' ? 'rgba(var(--k-warn-rgb),0.1)' : 'rgba(var(--k-accent-rgb),0.1)',
           color: order.payment_method === 'cod' ? 'var(--k-warn)' : 'var(--k-accent)',
-        }}>{order.payment_method === 'cod' ? 'COD' : 'Wallet'}</span>
+        }}>{order.payment_method === 'cod' ? 'COD' : 'Tripay'}</span>
       </div>
 
       {/* ── Daftar item ── */}

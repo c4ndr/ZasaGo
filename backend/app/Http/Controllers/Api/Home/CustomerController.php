@@ -10,6 +10,8 @@ use App\Models\HomeProvider;
 use App\Models\HomeService;
 use App\Services\HomeOrderService;
 use App\Services\PromoService;
+use App\Services\RefundService;
+use App\Services\TripayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -65,6 +67,8 @@ class CustomerController extends Controller
             'items.*.service_id'  => ['required', 'exists:home_services,id'],
             'items.*.quantity'    => ['required', 'numeric', 'min:0.1'],
             'promo_code'          => ['nullable', 'string', 'max:50'],
+            'payment_method'      => ['required', 'in:cod,tripay'],
+            'channel'             => ['required_if:payment_method,tripay', 'nullable', 'string', 'max:50'],
         ]);
 
         $provider = HomeProvider::findOrFail($data['provider_id']);
@@ -146,12 +150,6 @@ class CustomerController extends Controller
         $handlingFee = (int) AdminSetting::valueOf('handling_fee', 0);
         $grandTotal += $handlingFee;
 
-        try {
-            $this->homeOrderService->placeHold($user, $grandTotal);
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
-        }
-
         $order = HomeOrder::create([
             'order_number'        => HomeOrder::generateNumber(),
             'customer_id'         => $user->id,
@@ -175,6 +173,8 @@ class CustomerController extends Controller
             'platform_commission' => $commission,
             'provider_income'     => $providerIncome,
             'mitra_income'        => $mitraIncome,
+            'payment_method'      => $data['payment_method'],
+            'payment_status'      => 'pending',
         ]);
 
         if ($validatedPromo) {
@@ -186,9 +186,21 @@ class CustomerController extends Controller
             HomeOrderItem::create($item);
         }
 
+        $payment = null;
+        if ($data['payment_method'] === 'tripay') {
+            $payment = app(TripayService::class)->createForPayable(
+                $order,
+                $user,
+                (int) $order->total_price,
+                $data['channel'],
+                [['name' => 'Jasa #' . $order->order_number, 'price' => (int) $order->total_price, 'quantity' => 1]]
+            );
+        }
+
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',
             'data'    => $order->load('items', 'provider'),
+            'payment' => $payment,
         ], 201);
     }
 
@@ -232,7 +244,17 @@ class CustomerController extends Controller
             'cancel_reason' => $data['reason'] ?? 'Dibatalkan oleh pelanggan',
         ]);
 
-        $this->homeOrderService->releaseHold($order);
+        // COD atau Tripay yang belum dibayar: tidak ada reversal finansial (platform
+        // belum pernah memegang uangnya). Tripay yang sudah paid: ajukan refund manual
+        // (uang sudah ditangkap gateway, bukan sekadar lepas wallet lock seperti dulu).
+        if ($order->payment_method === 'tripay' && $order->payment_status === 'paid') {
+            app(RefundService::class)->requestRefund(
+                $order,
+                $order->customer,
+                (float) $order->total_price,
+                "Pembatalan order ZasaHome #{$order->order_number}"
+            );
+        }
 
         return response()->json([
             'message' => 'Pesanan dibatalkan.',

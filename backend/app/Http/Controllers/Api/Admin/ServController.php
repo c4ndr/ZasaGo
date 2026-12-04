@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ServOrder;
 use App\Models\ServProvider;
 use App\Models\User;
-use App\Models\Wallet;
 use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,8 +90,6 @@ class ServController extends Controller
                 'role'     => 'serv_provider',
                 'status'   => 'active',
             ]);
-
-            Wallet::create(['user_id' => $user->id, 'balance' => 0]);
 
             $provider = ServProvider::create([
                 'user_id'    => $user->id,

@@ -32,11 +32,11 @@ class AdminSettingsSeeder extends Seeder
                 'description' => 'Persentase diskon dari total ongkir jastip untuk pelanggan master',
             ],
             [
-                'key'         => 'wallet_minimum_mitra',
+                'key'         => 'commission_debt_limit',
                 'value'       => '10000',
                 'type'        => 'integer',
-                'label'       => 'Saldo Minimum Mitra (Rp)',
-                'description' => 'Saldo minimum yang harus dimiliki mitra',
+                'label'       => 'Batas Utang Komisi Mitra (Rp)',
+                'description' => 'Mitra diblokir terima order baru jika utang komisi (dari order COD) melebihi batas ini',
             ],
             [
                 'key'         => 'corridor_default_meters',
@@ -201,13 +201,6 @@ class AdminSettingsSeeder extends Seeder
                 'type'        => 'boolean',
                 'label'       => 'Mode Maintenance',
                 'description' => 'Aktifkan untuk menutup akses pelanggan & mitra sementara',
-            ],
-            [
-                'key'         => 'wallet_enabled',
-                'value'       => '0',
-                'type'        => 'boolean',
-                'label'       => 'Wallet Aktif',
-                'description' => 'Aktifkan fitur wallet: top up, withdraw, dan pembayaran via saldo. Nonaktifkan jika payment gateway belum siap.',
             ],
             [
                 'key'         => 'app_min_version',

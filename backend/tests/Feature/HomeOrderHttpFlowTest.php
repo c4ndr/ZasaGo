@@ -6,16 +6,17 @@ use App\Models\AdminSetting;
 use App\Models\HomeOrder;
 use App\Models\HomeProvider;
 use App\Models\HomeService;
+use App\Models\RefundRequest;
 use App\Models\User;
-use App\Models\Wallet;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use App\Services\PartnerLedgerService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class HomeOrderHttpFlowTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -26,17 +27,9 @@ class HomeOrderHttpFlowTest extends TestCase
         AdminSetting::updateOrCreate(['key' => 'handling_fee'], ['value' => '0', 'type' => 'integer']);
     }
 
-    private function makeCustomer(float $balance): User
-    {
-        $user = User::factory()->create(['role' => 'pelanggan']);
-        Wallet::create(['user_id' => $user->id, 'balance' => $balance, 'locked_balance' => 0]);
-        return $user;
-    }
-
     private function makeProviderWithService(int $price): array
     {
         $user = User::factory()->create(['role' => 'home_provider']);
-        Wallet::create(['user_id' => $user->id, 'balance' => 0, 'locked_balance' => 0]);
         $provider = HomeProvider::create([
             'user_id' => $user->id,
             'name'    => 'Laundry Test',
@@ -55,9 +48,9 @@ class HomeOrderHttpFlowTest extends TestCase
         return [$user, $provider, $service];
     }
 
-    public function test_place_order_rejects_when_wallet_balance_is_insufficient(): void
+    public function test_place_order_rejects_tripay_without_channel(): void
     {
-        $customer = $this->makeCustomer(10_000);
+        $customer = User::factory()->create(['role' => 'pelanggan']);
         [, $provider, $service] = $this->makeProviderWithService(50_000);
         Sanctum::actingAs($customer);
 
@@ -65,29 +58,30 @@ class HomeOrderHttpFlowTest extends TestCase
             'provider_id'    => $provider->id,
             'pickup_address' => 'Jl. Rumah Saya',
             'items'          => [['service_id' => $service->id, 'quantity' => 1]],
+            'payment_method' => 'tripay',
+            // 'channel' sengaja tidak dikirim
         ]);
 
         $response->assertStatus(422);
         $this->assertDatabaseMissing('home_orders', ['customer_id' => $customer->id]);
     }
 
-    public function test_full_lifecycle_via_http_settles_wallet_correctly(): void
+    public function test_full_lifecycle_cod_charges_commission_to_provider(): void
     {
-        $customer = $this->makeCustomer(100_000);
+        $customer = User::factory()->create(['role' => 'pelanggan']);
         [$providerUser, $provider, $service] = $this->makeProviderWithService(50_000);
 
-        // 1) Pelanggan buat order (2kg @ 50.000 = 100.000)
+        // 1) Pelanggan buat order COD (2kg @ 50.000 = 100.000) — tidak perlu Tripay sama sekali
         Sanctum::actingAs($customer);
         $create = $this->postJson('/api/home/orders', [
             'provider_id'    => $provider->id,
             'pickup_address' => 'Jl. Rumah Saya',
             'items'          => [['service_id' => $service->id, 'quantity' => 2]],
+            'payment_method' => 'cod',
         ]);
         $create->assertStatus(201);
         $orderId = $create->json('data.id');
-
-        $customer->wallet->refresh();
-        $this->assertSame(100_000.0, (float) $customer->wallet->locked_balance, 'saldo harus ditahan sebesar total order');
+        $this->assertNull($create->json('payment'), 'COD tidak membuat payment transaction Tripay');
 
         // 2) Provider proses sampai completed (laundry -> alur non on-site: confirmed -> picked_up -> processing -> ready -> completed)
         Sanctum::actingAs($providerUser);
@@ -99,17 +93,41 @@ class HomeOrderHttpFlowTest extends TestCase
         $order = HomeOrder::find($orderId);
         $this->assertNotNull($order->settled_at);
 
-        $customer->wallet->refresh();
-        $providerUser->wallet->refresh();
-
-        $this->assertSame(0.0, (float) $customer->wallet->locked_balance, 'hold harus dilepas setelah settle');
-        $this->assertSame(0.0, (float) $customer->wallet->balance, '100.000 - 100.000 (order) = 0');
-        $this->assertSame(90_000.0, (float) $providerUser->wallet->balance, 'provider dapat 90% (komisi default 10%)');
+        // COD: provider pegang cash penuh dari customer (100.000), berutang komisi platform
+        // (10%) ke ledger -- tidak ada apa pun yang menyentuh saldo customer (tidak ada lagi).
+        // Re-fetch user (bukan $providerUser lama) -- Sanctum::actingAs() dipakai berkali-kali
+        // dengan instance yang sama, dan relasi partnerLedger-nya sudah ter-cache null dari
+        // pengecekan canAcceptOrder() paling awal (sebelum ledger pernah dibuat).
+        $this->assertSame(-10_000.0, (float) User::find($providerUser->id)->partnerLedger->balance, 'provider berutang 10% komisi ke platform');
     }
 
-    public function test_customer_cancel_releases_hold_via_http(): void
+    public function test_provider_cannot_confirm_order_when_commission_debt_exceeds_limit(): void
     {
-        $customer = $this->makeCustomer(100_000);
+        $customer = User::factory()->create(['role' => 'pelanggan']);
+        [$providerUser, $provider, $service] = $this->makeProviderWithService(50_000);
+
+        // Provider sudah punya utang komisi jauh di atas ambang batas (default 10.000)
+        app(PartnerLedgerService::class)->chargeCommission($providerUser, 100_000, 'Utang komisi lama (simulasi tes)', null, 'zasahome');
+
+        Sanctum::actingAs($customer);
+        $create = $this->postJson('/api/home/orders', [
+            'provider_id'    => $provider->id,
+            'pickup_address' => 'Jl. Rumah Saya',
+            'items'          => [['service_id' => $service->id, 'quantity' => 1]],
+            'payment_method' => 'cod',
+        ]);
+        $orderId = $create->json('data.id');
+
+        Sanctum::actingAs($providerUser);
+        $resp = $this->patchJson("/api/home/provider/orders/{$orderId}/status", ['status' => 'confirmed']);
+
+        $resp->assertStatus(422);
+        $this->assertSame('pending', HomeOrder::find($orderId)->status, 'order tidak boleh maju status kalau provider diblokir utang');
+    }
+
+    public function test_customer_cancel_before_payment_creates_no_refund_request(): void
+    {
+        $customer = User::factory()->create(['role' => 'pelanggan']);
         [, $provider, $service] = $this->makeProviderWithService(50_000);
 
         Sanctum::actingAs($customer);
@@ -117,17 +135,50 @@ class HomeOrderHttpFlowTest extends TestCase
             'provider_id'    => $provider->id,
             'pickup_address' => 'Jl. Rumah Saya',
             'items'          => [['service_id' => $service->id, 'quantity' => 1]],
+            'payment_method' => 'cod',
         ]);
         $orderId = $create->json('data.id');
-
-        $customer->wallet->refresh();
-        $this->assertSame(50_000.0, (float) $customer->wallet->locked_balance);
 
         $cancel = $this->postJson("/api/home/orders/{$orderId}/cancel", []);
         $cancel->assertStatus(200);
 
-        $customer->wallet->refresh();
-        $this->assertSame(0.0, (float) $customer->wallet->locked_balance, 'hold harus dilepas saat dibatalkan');
-        $this->assertSame(100_000.0, (float) $customer->wallet->balance, 'saldo tidak berkurang karena order dibatalkan');
+        $this->assertSame(0, RefundRequest::where('payable_type', HomeOrder::class)->where('payable_id', $orderId)->count());
+    }
+
+    public function test_customer_cancel_after_tripay_paid_creates_refund_request(): void
+    {
+        $customer = User::factory()->create(['role' => 'pelanggan']);
+        [, $provider, $service] = $this->makeProviderWithService(50_000);
+
+        // Simulasi order yang sudah dibayar via Tripay (webhook sudah masuk sebelumnya) --
+        // dibuat langsung lewat Eloquent supaya tes ini tidak butuh panggilan nyata ke API Tripay.
+        $order = HomeOrder::create([
+            'order_number'        => HomeOrder::generateNumber(),
+            'customer_id'         => $customer->id,
+            'provider_id'         => $provider->id,
+            'status'              => 'confirmed',
+            'pickup_address'      => 'Jl. Rumah Saya',
+            'pickup_type'         => 'mandiri',
+            'pickup_fee'          => 0,
+            'total_price'         => 50_000,
+            'commission_rate'     => 10,
+            'platform_commission' => 5_000,
+            'provider_income'     => 45_000,
+            'mitra_income'        => 0,
+            'payment_method'      => 'tripay',
+            'payment_status'      => 'paid',
+        ]);
+
+        Sanctum::actingAs($customer);
+        $cancel = $this->postJson("/api/home/orders/{$order->id}/cancel", []);
+        $cancel->assertStatus(200);
+
+        $this->assertDatabaseHas('refund_requests', [
+            'payable_type' => HomeOrder::class,
+            'payable_id'   => $order->id,
+            'user_id'      => $customer->id,
+            'amount'       => 50000,
+            'status'       => 'pending',
+        ]);
     }
 }

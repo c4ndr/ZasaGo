@@ -146,7 +146,7 @@ function ActiveRideCard({ order, onUpdate }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 14 }}>
         {[
           { label: 'Jarak', value: `${order.distance_km} km` },
-          { label: 'Bayar', value: order.payment_method === 'wallet' ? 'Wallet' : 'Tunai' },
+          { label: 'Bayar', value: order.payment_method === 'tripay' ? 'Tripay' : 'Tunai' },
           { label: 'Pendapatan', value: `Rp ${fmt(order.mitra_income)}` },
         ].map(({ label, value }) => (
           <div key={label} style={{ background: 'var(--k-surface)', borderRadius: 10, padding: '8px 10px' }}>
@@ -287,7 +287,7 @@ function AvailableCard({ order, onAccept }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: 10 }}>
           <span style={{ fontSize: 12, color: 'var(--k-muted)' }}>{order.distance_km} km</span>
-          <span style={{ fontSize: 12, color: 'var(--k-muted)' }}>{order.payment_method === 'wallet' ? '💳 Wallet' : '💵 Tunai'}</span>
+          <span style={{ fontSize: 12, color: 'var(--k-muted)' }}>{order.payment_method === 'tripay' ? '💳 Tripay' : '💵 Tunai'}</span>
         </div>
         <button onClick={accept} disabled={loading} style={{
           background: 'var(--k-primary)', color: '#fff',

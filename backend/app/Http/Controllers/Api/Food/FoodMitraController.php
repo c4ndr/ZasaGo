@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api\Food;
 use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
 use App\Models\FoodOrder;
-use App\Models\Wallet;
 use App\Services\FoodOrderService;
+use App\Services\PartnerLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
@@ -71,17 +71,12 @@ class FoodMitraController extends Controller
         $order = FoodOrder::findOrFail($id);
         $mitra = $request->user();
 
-        $minBalance = (float) (AdminSetting::where('key', 'wallet_minimum_mitra')->value('value') ?? 0);
-        if ($minBalance > 0) {
-            $wallet = Wallet::where('user_id', $mitra->id)->first();
-            $available = $wallet ? $wallet->availableBalance() : 0;
-            if ($available < $minBalance) {
-                return response()->json([
-                    'message' => 'Saldo tidak mencukupi untuk menerima order. '
-                        . 'Minimum: Rp ' . number_format($minBalance, 0, ',', '.') . '. '
-                        . 'Saldo Anda: Rp ' . number_format($available, 0, ',', '.') . '.',
-                ], 422);
-            }
+        if (!app(PartnerLedgerService::class)->canAcceptOrder($mitra)) {
+            return response()->json(['message' => 'Utang komisi melebihi batas. Lunasi dulu sebelum menerima order baru.'], 422);
+        }
+
+        if ($order->payment_method === 'tripay' && $order->payment_status !== 'paid') {
+            return response()->json(['message' => 'Order belum dibayar oleh pelanggan.'], 422);
         }
 
         try {
