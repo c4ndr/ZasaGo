@@ -57,12 +57,17 @@ const EMPTY_FORM = {
 export default function RegisterPage() {
   const [searchParams] = useSearchParams()
   const initType = searchParams.get('type') === 'mitra' ? 'mitra' : null
+  // Prefill dari link "ZasaQu" di Portal Warga rt.zasaqu.uk -- cuma isi
+  // form, BUKAN SSO sungguhan (dua app beda database), jadi tetap lewat
+  // OTP normal, cuma skip ketik nama/HP ulang & langsung ke alur pelanggan.
+  const prefillName  = searchParams.get('name')  || ''
+  const prefillPhone = searchParams.get('phone') || ''
 
-  const [accountType, setAccountType] = useState(initType)
+  const [accountType, setAccountType] = useState(initType || (prefillPhone ? 'pelanggan' : null))
   const [mitraRole,   setMitraRole]   = useState(null)
-  const [method,      setMethod]      = useState('email')
+  const [method,      setMethod]      = useState(prefillPhone ? 'phone' : 'email')
   const [step,        setStep]        = useState(1)
-  const [form,        setForm]        = useState(EMPTY_FORM)
+  const [form,        setForm]        = useState(() => ({ ...EMPTY_FORM, name: prefillName, phone: prefillPhone }))
   const [error,       setError]       = useState('')
   const [loading,     setLoading]     = useState(false)
   const [demoOtp,     setDemoOtp]     = useState('')
